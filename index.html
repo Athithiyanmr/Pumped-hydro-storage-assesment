@@ -151,6 +151,28 @@ table.pt i{width:8px;height:8px;margin-right:5px}
 .body{display:flex;flex-direction:column}
 #gifbox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;margin-top:10px;text-align:center}
 #gifbox img{display:block;margin:0 auto;max-width:100%;height:auto}
+/* ===== LCOE formula, inline legend, larger prices ===== */
+.formula{background:#F2F8FD;border:1px solid #BAD7F2;border-radius:8px;padding:8px 8px 6px;margin-bottom:10px;font-size:10px;font-weight:600;color:var(--navy);display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;text-align:center}
+.formula .fl{font-weight:800;color:var(--lcoe);font-size:12px}
+.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1.25}
+.frac>span:first-child{border-bottom:1.5px solid var(--navy);padding:0 4px 2px}
+.frac>span:last-child{padding:2px 4px 0}
+.formula .fu{width:100%;font-size:9px;color:var(--muted);margin-top:2px}
+.legend{display:flex;flex-wrap:wrap;gap:2px 14px}
+.legend span{display:inline-flex;align-items:center;margin:2px 0;white-space:nowrap}
+.mini b{font-size:18px;margin-top:2px}
+.mini .u{font-size:10px}
+/* ===== LCOE cards ===== */
+.sect{font-size:10px;font-weight:700;letter-spacing:.5px;color:var(--muted);margin:0 0 6px}
+.mini{gap:8px}
+.mini .lc{background:#fff;border:1px solid var(--line);border-top:3px solid var(--c);border-radius:8px;padding:7px 4px 6px;text-align:center}
+.mini .lc span{display:block;font-size:9.5px;font-weight:700;letter-spacing:.6px;color:var(--muted)}
+.mini .lc b{display:block;font-size:21px;line-height:1.15;color:var(--c);margin:3px 0 1px;font-variant-numeric:tabular-nums}
+.mini .lc small{display:block;font-size:9.5px;font-weight:700;color:var(--muted)}
+/* ===== criteria titles & buttons in black ===== */
+.tcell b,.tcell.indigo b,.tcell small{color:#000}
+.tcell button.b,.tcell button.b:hover{color:#000}
+body.editing #bEdit{background:#DCFCE7;color:#000;border-color:var(--power)}
 </style></head><body>
 
 <header>
@@ -189,8 +211,12 @@ table.pt i{width:8px;height:8px;margin-right:5px}
  <div class="mid">
   <div class="card col"><div class="hd">LCOE SUMMARY & REFERENCE</div>
    <div class="body">
-    <div style="font-size:10px;color:var(--muted);margin-bottom:6px">Annualised CAPEX + O&amp;M per kWh delivered, plus charging tariff ÷ round-trip efficiency (₹/kWh).</div>
-    <div class="mini"><div>MINIMUM<b id="lMin" style="color:var(--power)">-</b></div><div>AVERAGE<b id="lAvg" style="color:var(--lcoe)">-</b></div><div>MAXIMUM<b id="lMax" style="color:#B91C1C">-</b></div></div>
+    <div class="sect">LCOE ACROSS FILTERED PAIRS</div>
+    <div class="mini">
+     <div class="lc" style="--c:var(--power)"><span>MINIMUM</span><b id="lMin">-</b><small>₹ / kWh</small></div>
+     <div class="lc" style="--c:var(--lcoe)"><span>AVERAGE</span><b id="lAvg">-</b><small>₹ / kWh</small></div>
+     <div class="lc" style="--c:#B91C1C"><span>MAXIMUM</span><b id="lMax">-</b><small>₹ / kWh</small></div>
+    </div>
     <div style="font-size:10px;font-weight:700;color:var(--muted);margin-top:12px">MAP LEGEND</div>
     <div class="legend"><span style="color:#0284C7">■ Upper reservoir</span><span style="color:#D97706">■ Lower reservoir</span><span style="color:#8B4513">― Shortest distance</span><span style="color:#475569"><i class="sw" style="border:2px solid #94A3B8;background:rgba(148,163,184,.3)"></i>District boundary</span><span style="color:#475569"><i class="sw" style="border:3px solid #EAB308;background:transparent"></i>Selected district</span></div>
     <button class="b" id="bExp" style="width:100%;margin-top:8px">⬇ Export CSV</button>
@@ -215,10 +241,13 @@ table.pt i{width:8px;height:8px;margin-right:5px}
  <div class="gg"><div>
   <div class="card gc"><div class="hd">CLOSED-LOOP PHES SCHEMATIC</div><div style="padding:8px 12px;color:var(--muted)">Off-peak electricity pumps water from the lower quarry to the upper quarry. At peak demand, water flows back down through a penstock and turbine to generate power.</div><img src="data/phes.gif" alt="" onerror="this.style.display='none'"></div>
   <div class="card gc"><div class="hd">HOW TO USE</div><dl>
-   <dt>1. District &amp; unit</dt><dd>Pick a district from the top bar or click it on the map. Districts without data are marked "yet to be added": selecting one zooms there and shows "no data"; choose Kollam to return. Choose the energy unit (kWh / MWh / GWh) beside it.</dd>
-   <dt>2. Criteria</dt><dd>Type values into the boxes. Everything updates instantly. "Advanced" reveals H/D and LCOE inputs; "Reset" restores defaults.</dd>
-   <dt>3. Inspect</dt><dd>Click a table row or a quarry on the map to zoom to that pair. Click empty map to clear.</dd>
-   <dt>4. Export</dt><dd>"Export CSV" downloads the filtered, ranked pairs.</dd></dl></div>
+   <dt>1. District &amp; unit</dt><dd>Pick a district from the dropdown or click it on the map. Districts without data are marked "yet to be added": selecting one zooms there and shows "no data"; choose Kollam to return. Choose the energy unit (kWh / MWh / GWh) beside the district.</dd>
+   <dt>2. Edit criteria</dt><dd>Criteria are shown as read-only values. Click <b>✎ Edit</b> to reveal an input box under each one, type a new value (results update instantly), then click <b>✓ Done</b> to hide the boxes.</dd>
+   <dt>3. Advanced criteria</dt><dd>Click <b>⚙ Advanced</b> to show the additional criteria: Head / Distance, Charging cost, Project life (n) and Annual cycles. They use the same <b>✎ Edit</b> button, and they change both the filtering and the LCOE. <b>↺ Reset</b> restores every value to its default.</dd>
+   <dt>4. Inspect a pair</dt><dd>Click <b>View</b> on a row in the Ranked Pairs table, or click a quarry on the map, to zoom to that pair and open its details card. Click ✕ or an empty part of the map to clear. Use the search box to find a quarry ID, and the sort menu to rank by energy, LCOE, head, H/D, volume or distance.</dd>
+   <dt>5. Insights</dt><dd>Click <b>📊 Show Insights</b> below the map and table to open charts of energy and number of pairs against H/D ratio, usable volume and head.</dd>
+   <dt>6. Export</dt><dd><b>⬇ Export CSV</b> downloads the filtered, ranked pairs for the selected district.</dd>
+  </dl></div>
  </div><div>
   <div class="card gc"><div class="hd">DEFINITIONS</div><dl>
    <dt>Head (m)</dt><dd>Elevation difference between upper and lower reservoir.</dd>
@@ -230,9 +259,9 @@ table.pt i{width:8px;height:8px;margin-right:5px}
    <dt>H/D (%)</dt><dd>Head ÷ distance × 100: hydraulic slope and relative penstock cost.</dd></dl></div>
   <div class="card gc"><div class="hd">LCOE ASSUMPTIONS</div><dl>
    <dt>LCOE (₹/kWh)</dt><dd>Annualised CAPEX (powerhouse, reservoirs, penstock) + O&M per kWh delivered, plus charging cost ÷ round-trip efficiency.</dd>
-   <dt>Charging cost</dt><dd>Off-peak tariff for pumping (default ₹2.50/kWh).</dd>
-   <dt>Project life n</dt><dd>Years used to annualise capital cost (default 40).</dd>
-   <dt>Annual cycles</dt><dd>Full cycles per year (default 300).</dd></dl></div>
+   <dt>Charging cost</dt><dd>Off-peak tariff for pumping (default ₹2.50/kWh). Editable under Advanced → ✎ Edit.</dd>
+   <dt>Project life n</dt><dd>Years used to annualise capital cost (default 40). Editable under Advanced → ✎ Edit.</dd>
+   <dt>Annual cycles</dt><dd>Full cycles per year (default 300). Editable under Advanced → ✎ Edit.</dd></dl></div>
  </div></div>
 </div></div>
 
@@ -422,9 +451,9 @@ function apply(fit){
   $('kPairs').textContent = fmt(cur.length);
   $('kEnergy').textContent = cur.length ? fmtE(tE) : '0';
   $('kPower').textContent = cur.length ? fmtP(tE/HOURS) : '0';
-  $('lMin').innerHTML = cur.length ? '₹'+fmt(mn,2)+'<span class="u">/kWh</span>' : '-';
-  $('lAvg').innerHTML = cur.length ? '₹'+fmt(wL/tE,2)+'<span class="u">/kWh</span>' : '-';
-  $('lMax').innerHTML = cur.length ? '₹'+fmt(mx,2)+'<span class="u">/kWh</span>' : '-';
+  $('lMin').textContent = cur.length ? fmt(mn,2) : '-';
+  $('lAvg').textContent = cur.length ? fmt(wL/tE,2) : '-';
+  $('lMax').textContent = cur.length ? fmt(mx,2) : '-';
   page = 0; renderTable(); renderCharts(); renderMap(); popup();
 }
 
