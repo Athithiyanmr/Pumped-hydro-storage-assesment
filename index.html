@@ -126,6 +126,8 @@ table.pt i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-
 table.pt.pt1 td:nth-child(2){text-align:left}
 table.pt.pt1 td:nth-child(3){text-align:right;color:var(--text)}
 .lim{color:var(--energy);font-size:9.5px;font-weight:700}
+#nodata{display:none;position:absolute;z-index:950;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.97);border:1px solid var(--line);border-top:4px solid #EAB308;border-radius:10px;padding:14px 22px;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.3)}
+#nodata b{display:block;font-size:16px;color:var(--navy)}#nodata span{display:block;color:var(--muted);margin:4px 0 10px;font-weight:600}
 </style></head><body>
 
 <header>
@@ -171,7 +173,8 @@ table.pt.pt1 td:nth-child(3){text-align:right;color:var(--text)}
     <div id="gifbox"><div style="font-size:10px;font-weight:700;color:var(--muted);margin-bottom:4px">CLOSED-LOOP PHES SCHEMATIC</div><img id="gif" src="data/phes.gif" alt="PHES schematic" onerror="this.parentNode.style.display='none'"></div>
    </div></div>
 
-  <div class="card col" id="mapwrap"><div class="hd">INTERACTIVE RESERVOIR & LINK MAP</div><div id="map"></div><div id="info"></div><div id="diag"></div></div>
+  <div class="card col" id="mapwrap"><div class="hd">INTERACTIVE RESERVOIR & LINK MAP</div><div id="map"></div><div id="info"></div><div id="diag"></div>
+   <div id="nodata"><b id="ndT"></b><span>Data for this district has not been added yet.</span><button class="b" id="bBack">← Back to Kollam</button></div></div>
 
   <div class="card col"><div class="tb"><b id="tTitle" style="flex:1;font-size:10.5px;letter-spacing:.4px">RANKED PAIRS (0)</b>
     <input id="q" placeholder="Search quarry ID…" style="width:120px"><select id="sort"></select></div>
@@ -187,7 +190,7 @@ table.pt.pt1 td:nth-child(3){text-align:right;color:var(--text)}
  <div class="gg"><div>
   <div class="card gc"><div class="hd">CLOSED-LOOP PHES SCHEMATIC</div><div style="padding:8px 12px;color:var(--muted)">Off-peak electricity pumps water from the lower quarry to the upper quarry. At peak demand, water flows back down through a penstock and turbine to generate power.</div><img src="data/phes.gif" alt="" onerror="this.style.display='none'"></div>
   <div class="card gc"><div class="hd">HOW TO USE</div><dl>
-   <dt>1. District &amp; unit</dt><dd>Pick a district from the top bar or click it on the map. Districts without data are marked "yet to be added". Choose the energy unit (kWh / MWh / GWh) beside it.</dd>
+   <dt>1. District &amp; unit</dt><dd>Pick a district from the top bar or click it on the map. Districts without data are marked "yet to be added": selecting one zooms there and shows "no data"; choose Kollam to return. Choose the energy unit (kWh / MWh / GWh) beside it.</dd>
    <dt>2. Criteria</dt><dd>Type values into the boxes. Everything updates instantly. "Advanced" reveals H/D and LCOE inputs; "Reset" restores defaults.</dd>
    <dt>3. Inspect</dt><dd>Click a table row or a quarry on the map to zoom to that pair. Click empty map to clear.</dd>
    <dt>4. Export</dt><dd>"Export CSV" downloads the filtered, ranked pairs.</dd></dl></div>
@@ -211,7 +214,20 @@ table.pt.pt1 td:nth-child(3){text-align:right;color:var(--text)}
 <script>
 // ================= CONFIG =================
 const BOUNDARY_URL = 'data/boundary.geojson';   // file with all 14 districts (attribute: DISTRICT)
-const DATA = {Kollam:{pairs:'data/pairs.geojson', quarries:'data/quarries.geojson', center:[8.93,76.84], zoom:10}};
+// ---- District registry: one entry per district. Add data by setting ready:true and a folder containing pairs.geojson + quarries.geojson ----
+//   data/boundary.geojson          (all 14 districts, shared)
+//   data/phes.gif                  (schematic, shared)
+//   data/kollam/pairs.geojson      data/kollam/quarries.geojson
+//   data/<district>/...            (add later, same file names)
+const DEFAULT_DISTRICT = 'Kollam';
+const DISTRICTS = {
+  'Kollam':             {ready:true, folder:'data/kollam', center:[8.93,76.84], zoom:10},
+  'Thiruvananthapuram': {ready:false}, 'Pathanamthitta': {ready:false}, 'Alappuzha': {ready:false},
+  'Kottayam':           {ready:false}, 'Idukki':         {ready:false}, 'Ernakulam': {ready:false},
+  'Thrissur':           {ready:false}, 'Palakkad':       {ready:false}, 'Malappuram':{ready:false},
+  'Kozhikode':          {ready:false}, 'Wayanad':        {ready:false}, 'Kannur':    {ready:false},
+  'Kasaragod':          {ready:false}
+};
 const HOURS = 6, RHO_G = 2.725e-6, PAGE = 15, MAX_LINKS = 3000;
 const LC = {capexKW:45000, capexKWh:3000, penstock:15000, opex:0.015, wacc:0.09, rte:0.78};
 const UF = {kWh:1000, MWh:1, GWh:0.001}, UD = {kWh:1, MWh:2, GWh:4}, PU = {kWh:'kW', MWh:'MW', GWh:'GW'};
@@ -260,37 +276,50 @@ function fixCRS(fc, label){
 // ================= MAP =================
 const map = L.map('map', {zoomControl:true});
 L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {subdomains:'0123', maxZoom:20, attribution:'Map data © Google'}).addTo(map);
-map.setView(DATA.Kollam.center, DATA.Kollam.zoom);
+map.setView(DISTRICTS[DEFAULT_DISTRICT].center, DISTRICTS[DEFAULT_DISTRICT].zoom);
 const gB = L.layerGroup().addTo(map), gQ = L.layerGroup().addTo(map), gL = L.layerGroup().addTo(map);
 
 // ---- District boundaries (all districts, clickable) ----
 const DIST_STYLE   = {color:'#fff',    weight:1.5, fillColor:'#fff',    fillOpacity:0.18};            // other districts: light white veil
 const SEL_STYLE    = {color:'#EAB308', weight:4,   fillColor:'#fff',    fillOpacity:0};               // selected: clear + bold yellow outline
-const NODATA_STYLE = {color:'#fff',    weight:2.5, fillColor:'#94A3B8', fillOpacity:0.35, dashArray:'6 4'};
+const NODATA_STYLE = {color:'#EAB308', weight:3,   fillColor:'#94A3B8', fillOpacity:0.35, dashArray:'6 4'};   // selected district with no data
 const dn = s => String(s||'').trim().toLowerCase();
 const distName = p => p.DISTRICT ?? p.district ?? p.DT_NAME ?? '';
-let distLayers = {}, boundaryReady = null, boundaryNote = '', activeD = null, clickedD = null;
+let distLayers = {}, boundaryReady = null, boundaryNote = '', activeD = null, loadToken = 0, loadedD = null, curD = DEFAULT_DISTRICT;
 
 function styleDistricts(){
   Object.keys(distLayers).forEach(k => {
-    const l = distLayers[k];
-    l.setStyle(k === dn(activeD) ? SEL_STYLE : k === dn(clickedD) ? NODATA_STYLE : DIST_STYLE);
-    if (k === dn(activeD)) l.bringToFront();
+    const l = distLayers[k], isA = k === dn(activeD);
+    const ready = Object.keys(DISTRICTS).some(n => dn(n) === k && DISTRICTS[n].ready);
+    l.setStyle(isA ? (ready ? SEL_STYLE : NODATA_STYLE) : DIST_STYLE);
+    if (isA) l.bringToFront();
   });
 }
 function setActive(name){
-  activeD = name; clickedD = null; styleDistricts();
+  activeD = name; styleDistricts();
   const l = distLayers[dn(name)]; if (l) map.fitBounds(l.getBounds());
 }
-function onDistrictClick(name, e){
-  if (DATA[name]){
-    $('dist').value = name;
-    if (name !== curD){ curD = name; selPair = null; load(name).catch(showErr); }
-  } else {
-    clickedD = name; styleDistricts();
-    L.popup().setLatLng(e.latlng).setContent('<b>'+name+'</b><br>Data yet to be added').openOn(map);
-  }
+// Single entry point for dropdown + map clicks. Districts without data: zoom there and show "no data". Back to Kollam reloads it.
+function selectDistrict(name){
+  const d = DISTRICTS[name]; if (!d) return;
+  $('dist').value = name; curD = name; selPair = null;
+  if (d.ready){
+    if (loadedD === name){ $('nodata').style.display = 'none'; setActive(name); return; }
+    load(name).catch(showErr);
+  } else showNoData(name);
 }
+function showNoData(name){
+  ++loadToken; loadedD = null;
+  all = []; cur = []; roles = {}; quarries = {}; nQuarries = 0; selPair = null; page = 0; query = ''; $('q').value = '';
+  gQ.clearLayers(); gL.clearLayers();
+  ['kRes','kPairs','kEnergy','kPower','lMin','lAvg','lMax'].forEach(id => $(id).textContent = '-');
+  const dg = $('diag'); dg.textContent = 'No data for ' + name; dg.style.background = 'rgba(15,23,42,.8)';
+  $('ndT').textContent = name; $('nodata').style.display = 'block';
+  $('status').style.display = 'block'; $('status').style.color = ''; $('status').textContent = '● No data yet for ' + name;
+  renderTable(); renderCharts(); popup();
+  loadBoundary().then(() => setActive(name)).catch(showErr);
+}
+function onDistrictClick(name){ selectDistrict(name); }
 function loadBoundary(){
   if (!boundaryReady) boundaryReady = fetch(BOUNDARY_URL)
     .then(r => { if (!r.ok) throw new Error(BOUNDARY_URL + ' → HTTP ' + r.status); return r.json(); })
@@ -322,9 +351,11 @@ function linkGeom(p){
 
 // ================= LOAD =================
 async function load(name){
+  const token = ++loadToken; $('nodata').style.display = 'none';
   $('status').style.display = 'block'; $('status').style.color = ''; $('status').textContent = '● Loading ' + name + '…';
-  const d = DATA[name], get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' → HTTP ' + r.status); return r.json(); });
-  const [pj, qj] = await Promise.all([get(d.pairs), get(d.quarries), loadBoundary()]);
+  const d = DISTRICTS[name], get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' → HTTP ' + r.status); return r.json(); });
+  const [pj, qj] = await Promise.all([get(d.folder + '/pairs.geojson'), get(d.folder + '/quarries.geojson'), loadBoundary()]);
+  if (token !== loadToken) return;   // user switched district while loading
   notes = [fixCRS(pj,'pairs'), fixCRS(qj,'quarries'), boundaryNote].filter(Boolean);
   setActive(name);   // highlight + zoom to this district
   quarries = {};
@@ -343,12 +374,13 @@ async function load(name){
     p.E = RHO_G*p.H*p.pv; all.push(p);
   });
   window._dbg = {qprops:Object.keys(qf[0]?.properties||{}), pprops:Object.keys(pj.features[0]?.properties||{})};
-  $('status').style.display = 'none';
+  loadedD = name; $('status').style.display = 'none';
   apply(true);
 }
 
 // ================= APPLY =================
 function apply(fit){
+  if (!DISTRICTS[curD] || !DISTRICTS[curD].ready || loadedD !== curD) return;
   const hMin=num('head'), vMin=num('vol'), dMax=num('dist_km')*1000, mMin=num('match'), hdMin=num('hd');
   const chg=num('chg'), yrs=num('yrs'), cyc=num('cyc');
   cur = all.filter(p => p.H>=hMin-1e-6 && p.pv>=vMin-1e-6 && p.D<=dMax+1e-6 && p.match*100>=mMin-1e-6 && p.hd>=hdMin-1e-6);
@@ -411,7 +443,7 @@ function renderTable(){
   const f = UF[unit()], d = UD[unit()], s = page*PAGE, rows = list.slice(s, s+PAGE);
   $('tbl').innerHTML = '<table><thead><tr><th>#</th><th>Upper → Lower</th><th>Head m</th><th>Dist m</th><th>H/D %</th><th>E ('+unit()+')</th><th>P ('+PU[unit()]+')</th><th>₹/kWh</th><th>Map</th></tr></thead><tbody>' +
     rows.map(p => `<tr data-no="${p.no}" class="${selPair && selPair.no===p.no ? 'sel':''}"><td>${p.rank}</td><td>${p.up} → ${p.lo}</td><td>${fmt(p.H,1)}</td><td>${fmt(p.D)}</td><td>${fmt(p.hd,2)}</td><td style="color:var(--energy)">${fmt(p.E*f,d)}</td><td style="color:var(--power)">${fmt(p.E*f/HOURS,d)}</td><td style="color:var(--lcoe)">${fmt(p.lcoe,2)}</td><td><button class="vb" data-no="${p.no}">${selPair && selPair.no===p.no ? '● Active' : 'View'}</button></td></tr>`).join('') +
-    '</tbody></table>' + (list.length ? '' : '<div style="padding:16px;color:var(--muted);font-weight:700">No pairs match the active criteria.</div>');
+    '</tbody></table>' + (list.length ? '' : '<div style="padding:16px;color:var(--muted);font-weight:700">' + (DISTRICTS[curD] && DISTRICTS[curD].ready ? 'No pairs match the active criteria.' : 'No data yet for ' + curD + '. Select Kollam to view results.') + '</div>');
   $('pInfo').textContent = list.length ? `Showing ${s+1}–${s+rows.length} of ${fmt(list.length)}` : '';
   $('pF').disabled = $('pP').disabled = page<=0; $('pN').disabled = $('pL').disabled = page>=pages-1;
 }
@@ -516,20 +548,13 @@ $('bEdit').onclick = () => { const on = document.body.classList.toggle('editing'
 $('bAdv').onclick = () => { const o = $('adv').style.display === 'grid'; $('adv').style.display = o ? 'none' : 'grid'; $('bAdv').textContent = o ? '⚙ Advanced ▸' : '⚙ Advanced ▾'; };
 $('bReset').onclick = () => { document.querySelectorAll('.p input').forEach(i => i.value = i.dataset.d); syncVals(); apply(); };
 $('unit').onchange = () => apply();
-const ALL_D = ['Kollam','Thiruvananthapuram','Pathanamthitta','Alappuzha','Kottayam','Idukki','Ernakulam','Thrissur','Palakkad','Malappuram','Kozhikode','Wayanad','Kannur','Kasaragod'];
-ALL_D.forEach(n => $('dist').add(new Option(DATA[n] ? n : n + ' (yet to be added)', n)));
-$('dist').value = 'Kollam'; let curD = 'Kollam';
+Object.keys(DISTRICTS).forEach(n => $('dist').add(new Option(DISTRICTS[n].ready ? n : n + ' (yet to be added)', n)));
+$('dist').value = DEFAULT_DISTRICT;
 const showErr = err => { $('status').style.display='block'; $('status').style.color='#B91C1C'; $('status').textContent = '⚠ ' + err.message + ' — serve over http (python3 -m http.server)'; };
-$('dist').onchange = e => {
-  const n = e.target.value;
-  if (!DATA[n]){
-    e.target.value = curD; clickedD = n; styleDistricts();
-    $('status').style.display='block'; $('status').style.color='#B91C1C'; $('status').textContent = '⚠ No data for ' + n + ' yet'; return;
-  }
-  curD = n; selPair = null; load(n).catch(showErr);
-};
+$('dist').onchange = e => selectDistrict(e.target.value);
+$('bBack').onclick = () => selectDistrict(DEFAULT_DISTRICT);
 $('bGuide').onclick = () => $('modal').style.display = 'block';
 $('bClose').onclick = () => $('modal').style.display = 'none';
 $('modal').onclick = e => { if (e.target.id === 'modal') $('modal').style.display = 'none'; };
-load('Kollam').catch(showErr);
+load(DEFAULT_DISTRICT).catch(showErr);
 </script></body></html>
