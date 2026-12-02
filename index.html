@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quarry-Based PHES Assessment – Kerala</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#E8F1F8;--card:#F8FBFE;--soft:#DCEBF7;--line:#BFD7EA;--navy:#0F172A;--text:#1E293B;--muted:#64748B;
+--energy:#B45309;--power:#15803D;--pairs:#0F766E;--lcoe:#0369A1;--accent:#0284C7;--sel:#FEF3C7}
+*{box-sizing:border-box}
+body{margin:0;font:12px sans-serif;background:var(--bg);color:var(--text);padding:6px}
+.card{background:var(--card);border:1px solid var(--line)}
+.row{display:flex;gap:6px;margin-bottom:6px}
+.hd{background:var(--soft);padding:6px 10px;font-weight:bold;font-size:10.5px;color:var(--navy);border-bottom:1px solid var(--line)}
+.kpi{flex:1;padding:6px 12px;border-top:3px solid;text-align:center}
+.kpi b{display:block;font-size:24px}.kpi small{color:var(--muted);font-size:10px}.kpi span{font-size:10.5px;font-weight:bold;color:#475569}
+.param{flex:1;padding:6px 10px;text-align:center;background:#F2F8FD;border:1px solid #93C5FD}
+.param.adv{background:#F4F5FC;border-color:#C7D2FE}
+.param label{display:block;font-weight:bold;font-size:10.5px}.param small{color:var(--muted);font-size:9.5px;display:block}
+.param input{width:90px;text-align:center;font-weight:bold;font-size:14px;margin-top:3px;color:var(--accent)}
+.lead{width:304px;flex:none;padding:6px 12px}
+button,select,input{font-family:inherit}
+button{cursor:pointer;font-weight:bold;font-size:11px;padding:3px 8px;border:1px solid var(--line);background:#fff;color:var(--lcoe)}
+#adv{display:none}
+#mid{display:flex;gap:6px;height:520px;margin-bottom:6px}
+#left{width:304px;flex:none;display:flex;flex-direction:column}
+#left .body{padding:8px 10px;overflow:auto}
+.mini{display:flex;gap:4px}.mini div{flex:1;background:var(--soft);border:1px solid var(--line);text-align:center;padding:4px;font-size:9.5px;color:var(--muted);font-weight:bold}
+.mini b{display:block;font-size:14px}
+#mapwrap{flex:1;display:flex;flex-direction:column;min-width:0}#map{flex:1}
+#tablewrap{width:38%;display:flex;flex-direction:column}
+#tbl{flex:1;overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:11px}
+th{background:#CFE4F5;position:sticky;top:0;padding:5px 3px;text-align:right}th:nth-child(2){text-align:left}
+td{padding:5px 3px;text-align:right;border-bottom:1px solid #E2EEF7;font-weight:bold;white-space:nowrap}
+td:nth-child(2){text-align:left}tr:nth-child(even) td{background:#EEF6FC}tr.sel td{background:var(--sel)}
+tr{cursor:pointer}
+#charts{display:flex;gap:6px;height:240px}#charts .card{flex:1;padding:4px;min-width:0}
+#info{position:absolute;bottom:14px;left:10px;z-index:1000;width:270px;padding:8px 10px;background:rgba(248,251,254,.97);border:1px solid var(--line);display:none}
+.legend span{display:block;font-weight:bold;font-size:10.5px;margin:2px 0}
+.bar{display:flex;gap:4px;padding:4px 8px;align-items:center;background:var(--soft)}
+</style></head><body>
+
+<div class="row">
+ <div class="card lead">
+  <div style="font-weight:bold;font-size:10.5px">SELECT DISTRICT</div>
+  <select id="dist"><option>Kollam</option></select>
+  <select id="unit"><option>kWh</option><option>MWh</option><option>GWh</option></select>
+  <div id="status" style="color:var(--energy);font-weight:bold;font-size:10.5px;margin-top:3px">● Loading…</div>
+ </div>
+ <div class="card kpi" style="border-top-color:var(--navy)"><span>IDENTIFIED RESERVOIRS</span><b id="kRes">-</b><small>Open-pit quarries mapped</small></div>
+ <div class="card kpi" style="border-top-color:var(--pairs)"><span>NUMBER OF PAIRINGS</span><b id="kPairs" style="color:var(--pairs)">-</b><small>Valid upper–lower pairings</small></div>
+ <div class="card kpi" style="border-top-color:var(--energy)"><span>TOTAL ENERGY STORAGE</span><b id="kEnergy" style="color:var(--energy)">-</b><small>E = ρ·g·H·V</small></div>
+ <div class="card kpi" style="border-top-color:var(--power)"><span>TOTAL POWER (6H)</span><b id="kPower" style="color:var(--power)">-</b><small>Continuous discharge</small></div>
+</div>
+
+<div class="row">
+ <div class="param lead" style="text-align:center">
+  <b style="color:var(--accent)">PAIRING CRITERIA</b><small>Physical screening thresholds</small>
+  <button id="bAdv">⚙ Advanced ▸</button> <button id="bReset">↺ Reset</button>
+ </div>
+ <div class="param"><label>HEAD ≥ m</label><small>Elevation difference</small><input id="head" data-d="2"></div>
+ <div class="param"><label>USABLE VOLUME ≥ m³</label><small>Limiting pit (80%)</small><input id="vol" data-d="100"></div>
+ <div class="param"><label>DISTANCE ≤ km</label><small>Max shortest separation</small><input id="dist_km" data-d="5"></div>
+ <div class="param"><label>VOLUME MATCH ≥ %</label><small>Smaller ÷ larger</small><input id="match" data-d="50"></div>
+</div>
+<div class="row" id="adv">
+ <div class="param adv lead"><b style="color:#4F46E5">ADDITIONAL CRITERIA</b><small>Slope ratio & LCOE assumptions</small></div>
+ <div class="param adv"><label>HEAD / DISTANCE ≥ %</label><small>H ÷ D × 100</small><input id="hd" data-d="0"></div>
+ <div class="param adv"><label>CHARGING COST ₹/kWh</label><small>Off-peak tariff</small><input id="chg" data-d="2.5"></div>
+ <div class="param adv"><label>PROJECT LIFE (yrs)</label><small>Economic lifetime</small><input id="yrs" data-d="40"></div>
+ <div class="param adv"><label>ANNUAL CYCLES</label><small>Cycles per year</small><input id="cyc" data-d="300"></div>
+</div>
+
+<div id="mid">
+ <div id="left" class="card"><div class="hd">LCOE SUMMARY & REFERENCE</div>
+  <div class="body">
+   <div style="font-size:9.5px;color:var(--muted);margin-bottom:4px">Annualised CAPEX + O&amp;M per kWh delivered, plus charging tariff ÷ 78% RTE (₹/kWh).</div>
+   <div class="mini"><div>MINIMUM<b id="lMin" style="color:var(--power)">-</b></div><div>AVERAGE<b id="lAvg" style="color:var(--lcoe)">-</b></div><div>MAXIMUM<b id="lMax" style="color:#B91C1C">-</b></div></div>
+   <div style="font-size:9.5px;font-weight:bold;color:var(--muted);margin-top:8px">MAP LEGEND</div>
+   <div class="legend"><span style="color:#0284C7">■ Upper reservoir</span><span style="color:#D97706">■ Lower reservoir</span><span style="color:#7C3AED">■ Both roles</span><span style="color:#8B4513">― Shortest distance</span><span>▭ District boundary</span></div>
+   <button id="bExp" style="width:100%;margin-top:8px">⬇ Export CSV</button>
+  </div></div>
+ <div id="mapwrap" class="card" style="position:relative"><div class="hd">INTERACTIVE RESERVOIR & LINK MAP</div><div id="map"></div><div id="info"></div></div>
+ <div id="tablewrap" class="card"><div class="hd" style="display:flex;gap:4px;align-items:center">
+   <span id="tTitle" style="flex:1">RANKED PAIRS (0)</span>
+   <input id="q" placeholder="Search quarry ID…" style="width:120px"><select id="sort"></select></div>
+  <div id="tbl"></div>
+  <div class="bar"><button id="pF">⏮</button><button id="pP">‹ Prev</button><span id="pInfo" style="flex:1;text-align:center;font-weight:bold"></span><button id="pN">Next ›</button><button id="pL">⏭</button></div>
+ </div>
+</div>
+
+<div id="charts"><div class="card"><canvas id="c1"></canvas></div><div class="card"><canvas id="c2"></canvas></div><div class="card"><canvas id="c3"></canvas></div></div>
+
+<script>
+// ---------- CONFIG ----------
+const DATA = {Kollam:{pairs:'data/pairs.geojson',quarries:'data/quarries.geojson',boundary:'data/boundary.geojson'}};
+const HOURS = 6, RHO_G = 2.725e-6, PAGE = 15;
+const LC = {capexKW:45000, capexKWh:3000, penstock:15000, opex:0.015, wacc:0.09, rte:0.78};
+const UF = {kWh:1000, MWh:1, GWh:0.001}, UD = {kWh:1, MWh:2, GWh:4}, PU = {kWh:'kW', MWh:'MW', GWh:'GW'};
+const COL = {up:'#0284C7', lo:'#D97706', both:'#7C3AED', link:'#8B4513'};
+const SORTS = {Energy:(a,b)=>b.E-a.E, LCOE:(a,b)=>a.lcoe-b.lcoe, Head:(a,b)=>b.H-a.H,
+  'H/D':(a,b)=>b.hd-a.hd, Volume:(a,b)=>b.pv-a.pv, Distance:(a,b)=>a.D-b.D};
+
+// ---------- HELPERS ----------
+const $ = id => document.getElementById(id);
+const fmt = (n,d=0) => (n==null||!isFinite(n)) ? '-' : Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const num = (id) => { const v = parseFloat(String($(id).value).replace(/,/g,'')); return isFinite(v) ? v : +$(id).dataset.d; };
+const unit = () => $('unit').value;
+function fmtE(mwh){ return fmt(mwh*UF[unit()], UD[unit()]) + ' ' + unit(); }
+function fmtP(mw){ return mw>=1000 ? fmt(mw/1000,2)+' GW' : mw>=1 ? fmt(mw,2)+' MW' : fmt(mw*1000,1)+' kW'; }
+function lcoe(E_mwh, D, n, cyc, chg){
+  const Ekwh = E_mwh*1000, Pmw = E_mwh/HOURS, Pkw = Pmw*1000, r = LC.wacc;
+  const crf = r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
+  const capex = Pkw*LC.capexKW + Ekwh*LC.capexKWh + Pmw*D*LC.penstock;
+  return capex*(crf+LC.opex)/(Ekwh*cyc) + chg/LC.rte;
+}
+
+// ---------- STATE ----------
+let all = [], cur = [], quarries = {}, nQuarries = 0, selPair = null, page = 0, query = '', sortKey = 'Energy';
+let roles = {}, visible = new Set();
+
+// ---------- MAP (created once; only styles change afterwards) ----------
+const map = L.map('map', {preferCanvas:true}).setView([8.93,76.84],10);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Esri'}).addTo(map);
+let boundaryLyr, quarryLyr, linkLyr;
+const canvas = L.canvas({padding:0.5});
+
+function quarryStyle(f){
+  const uid = f.properties.quarry_uid, sel = selPair;
+  if (sel){
+    if (uid === sel.up) return {color:COL.up, fillColor:COL.up, fillOpacity:.5, weight:3};
+    if (uid === sel.lo) return {color:COL.lo, fillColor:COL.lo, fillOpacity:.5, weight:3};
+    return {opacity:0, fillOpacity:0, weight:0};
+  }
+  const r = roles[uid];
+  if (!r) return {opacity:0, fillOpacity:0, weight:0};
+  const c = r.up && r.lo ? COL.both : r.up ? COL.up : COL.lo;
+  return {color:c, fillColor:c, fillOpacity:.5, weight:3};
+}
+function linkStyle(f){
+  const no = f.properties.pair;
+  if (selPair) return no === selPair.no ? {color:COL.link, weight:4, opacity:1} : {opacity:0, weight:0};
+  return visible.has(no) ? {color:COL.link, weight:2, opacity:1} : {opacity:0, weight:0};
+}
+function restyleMap(){ quarryLyr && quarryLyr.setStyle(quarryStyle); linkLyr && linkLyr.setStyle(linkStyle); }
+
+// ---------- LOAD ----------
+async function load(name){
+  $('status').textContent = '● Loading ' + name + '…';
+  const d = DATA[name];
+  const [pj, qj, bj] = await Promise.all([d.pairs, d.quarries, d.boundary].map(u => fetch(u).then(r => r.json())));
+  [boundaryLyr, quarryLyr, linkLyr].forEach(l => l && map.removeLayer(l));
+  boundaryLyr = L.geoJSON(bj, {style:{color:'#000', weight:2, fill:false}, interactive:false}).addTo(map);
+  quarries = {};
+  const qf = qj.features.filter(f => String(f.properties.is_duplicate).toLowerCase() !== 'yes');
+  qf.forEach(f => quarries[f.properties.quarry_uid] = f);
+  nQuarries = qf.length;
+  quarryLyr = L.geoJSON({type:'FeatureCollection', features:qf}, {renderer:canvas, style:quarryStyle,
+    onEachFeature:(f,l)=>l.on('click', e => { L.DomEvent.stop(e); clickQuarry(f.properties.quarry_uid); })}).addTo(map);
+  linkLyr = L.geoJSON(pj, {renderer:canvas, style:linkStyle, interactive:false}).addTo(map);
+  const seen = new Set(); all = [];
+  pj.features.forEach(f => {
+    const q = f.properties;
+    const p = {no:+q.pair, up:String(q.upper_uid), lo:String(q.lower_uid), H:+q.head_m, D:+q.distance_m, uv:+q.upper_usable_m3, lv:+q.lower_usable_m3};
+    if (!(p.H>0 && p.D>0 && isFinite(p.uv) && isFinite(p.lv)) || seen.has(p.up+'|'+p.lo)) return;
+    seen.add(p.up+'|'+p.lo);
+    p.pv = Math.min(p.uv,p.lv); p.hd = p.H/p.D*100;
+    const mx = Math.max(p.uv,p.lv);
+    p.match = isFinite(+q.volume_match_pct) ? +q.volume_match_pct/100 : (mx>0 ? p.pv/mx : 0);
+    p.E = RHO_G*p.H*p.pv; p.geom = f.geometry;
+    all.push(p);
+  });
+  map.fitBounds(boundaryLyr.getBounds());
+  $('status').style.display = 'none';
+  apply();
+}
+
+// ---------- APPLY (all in-browser, no server calls) ----------
+function apply(){
+  const hMin=num('head'), vMin=num('vol'), dMax=num('dist_km')*1000, mMin=num('match'), hdMin=num('hd');
+  const chg=num('chg'), yrs=num('yrs'), cyc=num('cyc');
+  cur = all.filter(p => p.H>=hMin-1e-6 && p.pv>=vMin-1e-6 && p.D<=dMax+1e-6 && p.match*100>=mMin-1e-6 && p.hd>=hdMin-1e-6);
+  roles = {}; visible = new Set();
+  let tE=0, wL=0, mn=Infinity, mx=-Infinity;
+  cur.forEach(p => {
+    p.lcoe = lcoe(p.E, p.D, yrs, cyc, chg);
+    (roles[p.up] = roles[p.up]||{}).up = true; (roles[p.lo] = roles[p.lo]||{}).lo = true;
+    visible.add(p.no); tE += p.E; wL += p.lcoe*p.E; mn = Math.min(mn,p.lcoe); mx = Math.max(mx,p.lcoe);
+  });
+  cur.sort(SORTS[sortKey]); cur.forEach((p,i)=>p.rank=i+1);
+  if (selPair && !visible.has(selPair.no)) selPair = null;
+  $('kRes').textContent = fmt(nQuarries);
+  $('kPairs').textContent = fmt(cur.length);
+  $('kEnergy').textContent = cur.length ? fmtE(tE) : '0';
+  $('kPower').textContent = cur.length ? fmtP(tE/HOURS) : '0';
+  $('lMin').textContent = cur.length ? '₹'+fmt(mn,2) : '-';
+  $('lAvg').textContent = cur.length ? '₹'+fmt(wL/tE,2) : '-';
+  $('lMax').textContent = cur.length ? '₹'+fmt(mx,2) : '-';
+  page = 0; renderTable(); renderCharts(); restyleMap(); popup();
+}
+
+// ---------- TABLE ----------
+function filtered(){
+  return query ? cur.filter(p => p.up.toLowerCase().includes(query) || p.lo.toLowerCase().includes(query)) : cur;
+}
+function renderTable(){
+  const list = filtered(), pages = Math.max(1, Math.ceil(list.length/PAGE));
+  page = Math.min(page, pages-1);
+  $('tTitle').textContent = 'RANKED PAIRS (' + fmt(list.length) + ')';
+  const f = UF[unit()], d = UD[unit()], s = page*PAGE, rows = list.slice(s, s+PAGE);
+  $('tbl').innerHTML = '<table><thead><tr><th>#</th><th>Upper → Lower</th><th>Head m</th><th>Dist m</th><th>H/D %</th><th>E ('+unit()+')</th><th>P ('+PU[unit()]+')</th><th>₹/kWh</th></tr></thead><tbody>' +
+    rows.map(p => {
+      let t = p.up + ' → ' + p.lo; if (t.length > 20) t = t.slice(0,19)+'…';
+      return `<tr data-no="${p.no}" class="${selPair && selPair.no===p.no ? 'sel':''}"><td>${p.rank}</td><td>${t}</td><td>${fmt(p.H,1)}</td><td>${fmt(p.D)}</td><td>${fmt(p.hd,2)}</td><td style="color:var(--energy)">${fmt(p.E*f,d)}</td><td style="color:var(--power)">${fmt(p.E*f/HOURS,d)}</td><td style="color:var(--lcoe)">${fmt(p.lcoe,2)}</td></tr>`;
+    }).join('') + '</tbody></table>' + (list.length ? '' : '<div style="padding:14px;color:var(--muted);font-weight:bold">No pairs match.</div>');
+  $('pInfo').textContent = list.length ? `Showing ${s+1}–${s+rows.length} of ${fmt(list.length)}` : '';
+  $('pF').disabled = $('pP').disabled = page<=0; $('pN').disabled = $('pL').disabled = page>=pages-1;
+}
+$('tbl').addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-no]'); if (!tr) return;
+  goPair(cur.find(p => p.no === +tr.dataset.no));
+});
+$('pF').onclick = () => { page = 0; renderTable(); };
+$('pP').onclick = () => { page--; renderTable(); };
+$('pN').onclick = () => { page++; renderTable(); };
+$('pL').onclick = () => { page = 1e9; renderTable(); };
+$('q').oninput = e => { query = e.target.value.trim().toLowerCase(); page = 0; renderTable(); };
+Object.keys(SORTS).forEach(k => $('sort').add(new Option(k,k)));
+$('sort').onchange = e => { sortKey = e.target.value; cur.sort(SORTS[sortKey]); cur.forEach((p,i)=>p.rank=i+1); page = 0; renderTable(); };
+
+// ---------- SELECTION ----------
+function goPair(p){
+  if (!p) return;
+  selPair = p; restyleMap(); renderTable(); popup();
+  const b = L.geoJSON([quarries[p.up], quarries[p.lo]].filter(Boolean)).getBounds();
+  if (b.isValid()) map.fitBounds(b.pad(0.4));
+}
+function clickQuarry(uid){
+  const p = cur.find(x => x.up === uid || x.lo === uid);
+  if (p) goPair(p);
+}
+function clearSel(){ selPair = null; restyleMap(); renderTable(); popup(); }
+map.on('click', clearSel);
+function popup(){
+  const el = $('info');
+  if (!selPair){ el.style.display = 'none'; return; }
+  const p = selPair;
+  el.style.display = 'block';
+  el.innerHTML = `<b style="color:var(--navy)">PAIR #${p.rank} · ${p.up} → ${p.lo}</b><br>
+   <div style="margin-top:4px;font-weight:bold">Head: ${fmt(p.H,1)} m | Dist: ${fmt(p.D)} m | H/D: ${fmt(p.hd,2)}%<br>Limiting Vol: ${fmt(p.pv)} m³ | Match: ${fmt(p.match*100)}%</div>
+   <div style="margin-top:4px;font-weight:bold"><span style="color:var(--energy)">Energy: ${fmtE(p.E)}</span> | <span style="color:var(--power)">Power: ${fmtP(p.E/HOURS)}</span></div>
+   <div style="color:var(--lcoe);font-weight:bold">LCOE: ₹ ${fmt(p.lcoe,2)} / kWh</div>
+   <button id="clr" style="margin-top:6px">✕ Clear Selection</button>`;
+  $('clr').onclick = clearSel;
+  L.DomEvent.disableClickPropagation(el);
+}
+
+// ---------- CHARTS (created once, updated in place) ----------
+const charts = {};
+function chart(id, title, xTitle){
+  return new Chart($(id), {data:{labels:[], datasets:[
+      {type:'bar', label:'Energy', data:[], backgroundColor:'#B45309', yAxisID:'y'},
+      {type:'line', label:'No. of Pairs', data:[], borderColor:'#0F766E', backgroundColor:'#0F766E', borderWidth:2.5, pointRadius:3, yAxisID:'y1'}]},
+    options:{responsive:true, maintainAspectRatio:false, animation:false,
+      plugins:{title:{display:true, text:title}, legend:{position:'top'}},
+      scales:{x:{title:{display:true, text:xTitle}}, y:{beginAtZero:true, position:'left', title:{display:true, text:'Energy'}},
+              y1:{beginAtZero:true, position:'right', grid:{drawOnChartArea:false}, title:{display:true, text:'Pairs'}}}}});
+}
+charts.c1 = chart('c1','H/D Ratio vs. Energy & Pairs','H/D Ratio (%)');
+charts.c2 = chart('c2','Usable Volume vs. Energy & Pairs','Usable Volume (m³)');
+charts.c3 = chart('c3','Head vs. Energy & Pairs','Head (m)');
+function bin(ch, items, getX){
+  const f = UF[unit()], xs = items.map(getX);
+  const mn = Math.min(...xs), mx = Math.max(...xs), n = (mx-mn<1e-9) ? 1 : 7, step = Math.max(mx-mn,1e-6)/n;
+  const e = Array(n).fill(0), c = Array(n).fill(0);
+  items.forEach(p => { const i = Math.min(n-1, Math.floor((getX(p)-mn)/step)); e[i] += p.E*f; c[i]++; });
+  const dd = step<0.1 ? 2 : step<10 ? 1 : 0;
+  ch.data.labels = e.map((_,i) => n===1 ? fmt(mn,dd) : fmt(mn+i*step,dd)+'–'+fmt(mn+(i+1)*step,dd));
+  ch.data.datasets[0].data = e; ch.data.datasets[0].label = 'Energy ('+unit()+')';
+  ch.data.datasets[1].data = c;
+  ch.options.scales.y.title.text = 'Energy ('+unit()+')';
+  ch.update();
+}
+function renderCharts(){
+  if (!cur.length){ Object.values(charts).forEach(c => { c.data.labels = []; c.data.datasets.forEach(d => d.data = []); c.update(); }); return; }
+  bin(charts.c1, cur, p => p.hd); bin(charts.c2, cur, p => p.pv); bin(charts.c3, cur, p => p.H);
+}
+
+// ---------- EXPORT ----------
+$('bExp').onclick = () => {
+  const head = ['district','rank','upper','lower','head_m','distance_m','head_dist_pct','pair_volume_m3','volume_match_pct','energy_MWh','power_MW','lcoe'];
+  const rows = cur.slice(0,5000).map((p,i) => [$('dist').value, i+1, p.up, p.lo, p.H.toFixed(2), Math.round(p.D), p.hd.toFixed(3), Math.round(p.pv), (p.match*100).toFixed(1), p.E.toFixed(5), (p.E/HOURS).toFixed(5), p.lcoe.toFixed(3)]);
+  const csv = [head].concat(rows).map(r => r.join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
+  a.download = 'phs_pairs_' + $('dist').value.toLowerCase() + '.csv'; a.click();
+};
+
+// ---------- CONTROLS ----------
+let t; const deb = () => { clearTimeout(t); t = setTimeout(apply, 200); };
+document.querySelectorAll('.param input').forEach(i => { i.value = i.dataset.d; i.addEventListener('input', deb); });
+$('bAdv').onclick = () => { const o = $('adv').style.display === 'flex'; $('adv').style.display = o ? 'none' : 'flex'; $('bAdv').textContent = o ? '⚙ Advanced ▸' : '⚙ Advanced ▾'; };
+$('bReset').onclick = () => { document.querySelectorAll('.param input').forEach(i => i.value = i.dataset.d); apply(); };
+$('unit').onchange = apply;
+$('dist').onchange = e => load(e.target.value);
+
+load('Kollam').catch(err => { $('status').textContent = '⚠ ' + err.message + ' (serve via http, not file://)'; $('status').style.color = '#B91C1C'; });
+</script></body></html>
