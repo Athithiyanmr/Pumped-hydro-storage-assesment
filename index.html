@@ -117,6 +117,7 @@ function lcoe(E_mwh, D, n, cyc, chg){
   return capex*(crf+LC.opex)/(Ekwh*cyc) + chg/LC.rte;
 }
 
+const qid = p => String(p.quarry_uid ?? p.QUARRY_UID ?? p.uid ?? p.UID ?? p.name ?? p.Name ?? p.id ?? '');
 // ---------- STATE ----------
 let all = [], cur = [], quarries = {}, nQuarries = 0, selPair = null, page = 0, query = '', sortKey = 'Energy';
 let roles = {}, visible = new Set();
@@ -128,7 +129,7 @@ let boundaryLyr, quarryLyr, linkLyr;
 const canvas = L.canvas({padding:0.5});
 
 function quarryStyle(f){
-  const uid = f.properties.quarry_uid, sel = selPair;
+  const uid = qid(f.properties), sel = selPair;
   if (sel){
     if (uid === sel.up) return {color:COL.up, fillColor:COL.up, fillOpacity:.5, weight:3};
     if (uid === sel.lo) return {color:COL.lo, fillColor:COL.lo, fillOpacity:.5, weight:3};
@@ -155,10 +156,10 @@ async function load(name){
   boundaryLyr = L.geoJSON(bj, {style:{color:'#000', weight:2, fill:false}, interactive:false}).addTo(map);
   quarries = {};
   const qf = qj.features.filter(f => String(f.properties.is_duplicate).toLowerCase() !== 'yes');
-  qf.forEach(f => quarries[f.properties.quarry_uid] = f);
+  qf.forEach(f => quarries[qid(f.properties)] = f);
   nQuarries = qf.length;
   quarryLyr = L.geoJSON({type:'FeatureCollection', features:qf}, {renderer:canvas, style:quarryStyle,
-    onEachFeature:(f,l)=>l.on('click', e => { L.DomEvent.stop(e); clickQuarry(f.properties.quarry_uid); })}).addTo(map);
+    onEachFeature:(f,l)=>l.on('click', e => { L.DomEvent.stop(e); clickQuarry(qid(f.properties)); })}).addTo(map);
   linkLyr = L.geoJSON(pj, {renderer:canvas, style:linkStyle, interactive:false}).addTo(map);
   const seen = new Set(); all = [];
   pj.features.forEach(f => {
@@ -173,8 +174,15 @@ async function load(name){
     all.push(p);
   });
   map.fitBounds(boundaryLyr.getBounds());
-  $('status').style.display = 'none';
   apply();
+  const matched = Object.keys(roles).filter(u => quarries[u]).length;
+  const k = qf[0] ? Object.keys(qf[0].properties||{}).join(', ') : 'none';
+  const nl = pj.features.length;
+  console.log('quarries', qf.length, 'matched', matched, 'links', nl, 'quarry props:', k, 'pair props:', Object.keys(pj.features[0].properties).join(', '));
+  if (cur.length && matched === 0){
+    $('status').style.display='block'; $('status').style.color='#B91C1C';
+    $('status').textContent = '⚠ No quarry IDs matched. Quarry props: ' + k;
+  } else $('status').style.display = 'none';
 }
 
 // ---------- APPLY (all in-browser, no server calls) ----------
