@@ -105,6 +105,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 th,td{padding-left:5px;padding-right:5px}
 th:nth-child(2),td:nth-child(2){width:1%;white-space:nowrap;padding-right:14px}
 @media(max-width:1100px){.mid{grid-template-columns:1fr}}
+<<<<<<< HEAD
 
 /* ===== selected-pair table ===== */
 .pt-h{display:flex;align-items:center;background:var(--navy);color:#fff;padding:7px 12px;font-size:11px;font-weight:700;letter-spacing:.5px}
@@ -126,6 +127,8 @@ table.pt i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-
 table.pt.pt1 td:nth-child(2){text-align:left}
 table.pt.pt1 td:nth-child(3){text-align:right;color:var(--text)}
 .lim{color:var(--energy);font-size:9.5px;font-weight:700}
+=======
+>>>>>>> cc2dcc08e58bbbe0495a43c146b6fae73879d84a
 </style></head><body>
 
 <header>
@@ -385,15 +388,25 @@ function renderMap(){
     nq += addQuarry(selPair.up, COL.up, 2.5) + addQuarry(selPair.lo, COL.lo, 2.5);
     const g = linkGeom(selPair);
     if (g){ const gj = {type:'Feature', geometry:g};
+<<<<<<< HEAD
       L.geoJSON(gj, {style:{color:'#fff', weight:4.5, opacity:.55}, interactive:false}).addTo(gL);
       L.geoJSON(gj, {style:{color:COL.link, weight:2.2}, interactive:false}).addTo(gL); nl = 1; }
+=======
+      L.geoJSON(gj, {style:{color:'#fff', weight:7, opacity:.7}, interactive:false}).addTo(gL);
+      L.geoJSON(gj, {style:{color:COL.link, weight:4}, interactive:false}).addTo(gL); nl = 1; }
+>>>>>>> cc2dcc08e58bbbe0495a43c146b6fae73879d84a
   } else {
     Object.keys(roles).forEach(uid => { const r = roles[uid]; nq += addQuarry(uid, r.up && r.lo ? COL.both : r.up ? COL.up : COL.lo, 1.5); });
     const feats = [];
     cur.slice(0, MAX_LINKS).forEach(p => { const g = linkGeom(p); if (g) feats.push({type:'Feature', geometry:g, properties:{}}); });
     if (feats.length){ const fc = {type:'FeatureCollection', features:feats};
+<<<<<<< HEAD
       L.geoJSON(fc, {style:{color:'#fff', weight:3, opacity:.4}, interactive:false}).addTo(gL);
       L.geoJSON(fc, {style:{color:COL.link, weight:1.4}, interactive:false}).addTo(gL); }
+=======
+      L.geoJSON(fc, {style:{color:'#fff', weight:5, opacity:.6}, interactive:false}).addTo(gL);
+      L.geoJSON(fc, {style:{color:COL.link, weight:2.5}, interactive:false}).addTo(gL); }
+>>>>>>> cc2dcc08e58bbbe0495a43c146b6fae73879d84a
     nl = feats.length;
   }
   let msg = nq + ' reservoirs · ' + nl + ' links drawn';
