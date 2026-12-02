@@ -1,12 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Interactive screening tool for repurposing abandoned quarries in Kerala into closed-loop pumped hydro energy storage (PHES). Prepared by Auroville Consulting.">
-<meta property="og:title" content="Quarry-Based Pumped Hydro Storage Assessment – Kerala">
-<meta property="og:description" content="Screen, rank and map quarry pairs for closed-loop pumped hydro storage, with energy, power and LCOE.">
-<meta property="og:type" content="website">
-<meta name="theme-color" content="#0F172A">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%A1%3C/text%3E%3C/svg%3E">
 <title>Quarry-Based PHES Assessment – Kerala | Auroville Consulting</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -101,29 +95,6 @@ tr.sel .vb{background:var(--accent);color:#fff}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .card{border-radius:var(--r)}
 @media(max-width:1100px){.top,.prow{grid-template-columns:repeat(2,1fr)}}
-.bmswitch{display:flex;background:#fff;border-radius:8px;box-shadow:0 1px 5px rgba(0,0,0,.4);overflow:hidden}
-.bmswitch button{border:0;background:#fff;padding:7px 12px;font:600 12px -apple-system,"Segoe UI",sans-serif;color:var(--navy);cursor:pointer;border-right:1px solid var(--line)}
-.bmswitch button:last-child{border-right:0}.bmswitch button:hover{background:var(--soft)}
-.bmswitch button.on{background:var(--accent);color:#fff}
-
-#info{width:350px;padding:0;overflow:hidden;max-height:calc(100% - 60px)}
-.pt-h{display:flex;align-items:center;background:var(--navy);color:#fff;padding:7px 12px;font-size:11px;font-weight:700;letter-spacing:.5px}
-.pt-h span{flex:1}.pt-h button{border:0;background:transparent;color:#fff;font-size:14px;cursor:pointer;padding:0 2px}
-.pt-b{padding:8px 10px 10px;overflow:auto;max-height:420px}
-table.pt{width:100%;border-collapse:collapse;font-size:11.5px;margin-bottom:8px;border:1px solid var(--line)}
-table.pt th{background:var(--soft);color:var(--navy);font-size:10px;letter-spacing:.3px;text-align:left;padding:5px 8px;position:static}
-table.pt td{padding:5px 8px;border-bottom:1px solid #E2EEF7;font-weight:600;text-align:left;white-space:normal}
-table.pt tr:last-child td{border-bottom:0}
-table.pt td:nth-child(2){text-align:right;font-variant-numeric:tabular-nums}
-table.pt td:nth-child(3){color:var(--muted);font-weight:600}
-table.pt tbody tr:nth-child(even) td{background:#F3F8FD}
-table.pt tr.e td,table.pt tr.w td,table.pt tr.l td{font-weight:700;font-size:12.5px}
-table.pt tr.e td:nth-child(1),table.pt tr.e td:nth-child(2){color:var(--energy)}
-table.pt tr.w td:nth-child(1),table.pt tr.w td:nth-child(2){color:var(--power)}
-table.pt tr.l td:nth-child(1),table.pt tr.l td:nth-child(2){color:var(--lcoe)}
-table.pt i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-table.pt:first-of-type td:nth-child(2){text-align:left}table.pt:first-of-type td:nth-child(3){text-align:right;color:var(--text)}
-.lim{color:var(--energy);font-size:9.5px;font-weight:700}
 </style></head><body>
 
 <header>
@@ -256,35 +227,7 @@ function fixCRS(fc, label){
 
 // ================= MAP =================
 const map = L.map('map', {zoomControl:true});
-map.createPane('labels'); map.getPane('labels').style.zIndex = 450; map.getPane('labels').style.pointerEvents = 'none';
-const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
-const esriImg = () => L.tileLayer(ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom:18, maxZoom:20, attribution:'Imagery © Esri, Maxar, Earthstar Geographics'});
-const esriLbl = () => L.tileLayer(ESRI+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom:18, maxZoom:20, pane:'labels'});
-const baseMaps = {
-  'Satellite (Esri)': esriImg(),
-  'Hybrid – satellite + labels (Esri)': L.layerGroup([esriImg(), esriLbl()]),
-  'Streets (OpenStreetMap)': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap contributors'}),
-  'Google Hybrid (internal use only)': L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {subdomains:'0123', maxZoom:20, attribution:'Map data © Google'})
-};
-baseMaps['Hybrid – satellite + labels (Esri)'].addTo(map);
-const BM = {'Satellite': baseMaps['Satellite (Esri)'], 'Hybrid': baseMaps['Hybrid – satellite + labels (Esri)'], 'Streets': baseMaps['Streets (OpenStreetMap)']};
-let curBase = 'Hybrid';
-const bmCtl = L.control({position:'topright'});
-bmCtl.onAdd = () => {
-  const d = L.DomUtil.create('div', 'bmswitch');
-  Object.keys(BM).forEach(k => { const b = L.DomUtil.create('button', k === curBase ? 'on' : '', d); b.textContent = k; b.dataset.k = k; });
-  L.DomEvent.disableClickPropagation(d);
-  d.onclick = e => {
-    const k = e.target.dataset.k; if (!k || k === curBase) return;
-    map.removeLayer(BM[curBase]); BM[k].addTo(map); curBase = k;
-    d.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.k === k));
-    if (bndLayer) bndLayer.setStyle({color: k === 'Streets' ? '#111' : '#fff'});
-  };
-  return d;
-};
-bmCtl.addTo(map);
-let bndLayer = null;
-map.on('baselayerchange', e => { if (bndLayer) bndLayer.setStyle({color: e.name.indexOf('Streets') === 0 ? '#111' : '#fff'}); });
+L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {subdomains:'0123', maxZoom:20, attribution:'Map data © Google'}).addTo(map);
 map.setView(DATA.Kollam.center, DATA.Kollam.zoom);
 const gB = L.layerGroup().addTo(map), gQ = L.layerGroup().addTo(map), gL = L.layerGroup().addTo(map);
 
@@ -309,7 +252,7 @@ async function load(name){
   const [pj, qj, bj] = await Promise.all([get(d.pairs), get(d.quarries), get(d.boundary)]);
   notes = [fixCRS(pj,'pairs'), fixCRS(qj,'quarries'), fixCRS(bj,'boundary')].filter(Boolean);
   gB.clearLayers();
-  const bl = L.geoJSON(bj, {style:{color:'#fff', weight:2.5, fill:false}, interactive:false}).addTo(gB); bndLayer = bl;
+  const bl = L.geoJSON(bj, {style:{color:'#fff', weight:2.5, fill:false}, interactive:false}).addTo(gB);
   if (bl.getBounds().isValid()) map.fitBounds(bl.getBounds());
   quarries = {};
   const qf = qj.features.filter(f => f.geometry && String((f.properties||{}).is_duplicate).toLowerCase() !== 'yes');
@@ -416,32 +359,12 @@ map.on('click', clearSel);
 function popup(){
   const el = $('info');
   if (!selPair){ el.style.display = 'none'; return; }
-  const p = selPair, u = unit(), pw = fmtP(p.E/HOURS).split(' ');
-  const lim = x => x ? ' <span class="lim" title="Limiting (smaller) reservoir governs storage">◄ limiting</span>' : '';
-  const row = (k, v, un, cls) => `<tr class="${cls||''}"><td>${k}</td><td>${v}</td><td>${un}</td></tr>`;
-  el.style.display = 'block';
-  el.innerHTML = `
-   <div class="pt-h"><span>PAIR #${p.rank} &nbsp;·&nbsp; SELECTED</span><button id="clr" title="Clear selection">✕</button></div>
-   <div class="pt-b">
-    <table class="pt">
-     <thead><tr><th>Reservoir</th><th>Quarry ID</th><th>Usable volume (m³)</th></tr></thead>
-     <tbody>
-      <tr><td><i style="background:${COL.up}"></i>Upper</td><td>${p.up}</td><td>${fmt(p.uv)}${lim(p.uv <= p.lv)}</td></tr>
-      <tr><td><i style="background:${COL.lo}"></i>Lower</td><td>${p.lo}</td><td>${fmt(p.lv)}${lim(p.lv < p.uv)}</td></tr>
-     </tbody></table>
-    <table class="pt">
-     <thead><tr><th>Parameter</th><th>Value</th><th>Unit</th></tr></thead>
-     <tbody>
-      ${row('Head (upper − lower)', fmt(p.H,1), 'm')}
-      ${row('Shortest distance', fmt(p.D), 'm')}
-      ${row('Head / Distance', fmt(p.hd,2), '%')}
-      ${row('Limiting usable volume', fmt(p.pv), 'm³')}
-      ${row('Volume match', fmt(p.match*100), '%')}
-      ${row('Energy storage', fmt(p.E*UF[u], UD[u]), u, 'e')}
-      ${row('Power (6 h discharge)', pw[0], pw[1], 'w')}
-      ${row('LCOE', '₹ ' + fmt(p.lcoe,2), '/ kWh', 'l')}
-     </tbody></table>
-   </div>`;
+  const p = selPair; el.style.display = 'block';
+  el.innerHTML = `<b style="color:var(--navy)">PAIR #${p.rank} · ${p.up} → ${p.lo}</b>
+   <div style="margin-top:5px;font-weight:600">Head ${fmt(p.H,1)} m · Dist ${fmt(p.D)} m · H/D ${fmt(p.hd,2)}%<br>Limiting vol ${fmt(p.pv)} m³ · Match ${fmt(p.match*100)}%</div>
+   <div style="margin-top:5px;font-weight:700"><span style="color:var(--energy)">Energy ${fmtE(p.E)}</span> · <span style="color:var(--power)">Power ${fmtP(p.E/HOURS)}</span></div>
+   <div style="color:var(--lcoe);font-weight:700">LCOE ₹ ${fmt(p.lcoe,2)} / kWh</div>
+   <button class="b" id="clr" style="margin-top:7px">✕ Clear selection</button>`;
   $('clr').onclick = clearSel;
   L.DomEvent.disableClickPropagation(el);
 }
