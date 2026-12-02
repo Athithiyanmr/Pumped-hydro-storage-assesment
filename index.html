@@ -95,6 +95,10 @@ tr.sel .vb{background:var(--accent);color:#fff}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .card{border-radius:var(--r)}
 @media(max-width:1100px){.top,.prow{grid-template-columns:repeat(2,1fr)}}
+
+/* ===== map fixes ===== */
+.leaflet-interactive:focus,.leaflet-container path:focus,.leaflet-container svg:focus{outline:none}
+.sw{display:inline-block;width:16px;height:10px;vertical-align:middle;margin-right:6px;border-radius:2px}
 </style></head><body>
 
 <header>
@@ -135,7 +139,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <div style="font-size:10px;color:var(--muted);margin-bottom:6px">Annualised CAPEX + O&amp;M per kWh delivered, plus charging tariff ÷ 78% RTE (₹/kWh).</div>
     <div class="mini"><div>MINIMUM<b id="lMin" style="color:var(--power)">-</b></div><div>AVERAGE<b id="lAvg" style="color:var(--lcoe)">-</b></div><div>MAXIMUM<b id="lMax" style="color:#B91C1C">-</b></div></div>
     <div style="font-size:10px;font-weight:700;color:var(--muted);margin-top:12px">MAP LEGEND</div>
-    <div class="legend"><span style="color:#0284C7">■ Upper reservoir</span><span style="color:#D97706">■ Lower reservoir</span><span style="color:#A78BFA">■ Both roles</span><span style="color:#A0522D">― Shortest distance</span><span style="color:#fff;text-shadow:0 0 2px #000">▭ District boundary</span><span style="color:#FDE047;text-shadow:0 0 2px #000">■ Selected district</span></div>
+    <div class="legend"><span style="color:#0284C7">■ Upper reservoir</span><span style="color:#D97706">■ Lower reservoir</span><span style="color:#A78BFA">■ Both roles</span><span style="color:#8B4513">― Shortest distance</span><span style="color:#475569"><i class="sw" style="border:2px solid #94A3B8;background:rgba(148,163,184,.3)"></i>District boundary</span><span style="color:#475569"><i class="sw" style="border:3px solid #EAB308;background:transparent"></i>Selected district</span></div>
     <button class="b" id="bExp" style="width:100%;margin-top:8px">⬇ Export CSV</button>
     <div id="gifbox"><div style="font-size:10px;font-weight:700;color:var(--muted);margin-bottom:4px">CLOSED-LOOP PHES SCHEMATIC</div><img id="gif" src="data/phes.gif" alt="PHES schematic" onerror="this.parentNode.style.display='none'"></div>
    </div></div>
@@ -184,7 +188,7 @@ const DATA = {Kollam:{pairs:'data/pairs.geojson', quarries:'data/quarries.geojso
 const HOURS = 6, RHO_G = 2.725e-6, PAGE = 15, MAX_LINKS = 3000;
 const LC = {capexKW:45000, capexKWh:3000, penstock:15000, opex:0.015, wacc:0.09, rte:0.78};
 const UF = {kWh:1000, MWh:1, GWh:0.001}, UD = {kWh:1, MWh:2, GWh:4}, PU = {kWh:'kW', MWh:'MW', GWh:'GW'};
-const COL = {up:'#0284C7', lo:'#D97706', both:'#A78BFA', link:'#A0522D'};
+const COL = {up:'#0284C7', lo:'#D97706', both:'#A78BFA', link:'#8B4513'};
 const SORTS = {Energy:(a,b)=>b.E-a.E, LCOE:(a,b)=>a.lcoe-b.lcoe, Head:(a,b)=>b.H-a.H, 'H/D':(a,b)=>b.hd-a.hd, Volume:(a,b)=>b.pv-a.pv, Distance:(a,b)=>a.D-b.D};
 
 // ================= HELPERS =================
@@ -233,16 +237,19 @@ map.setView(DATA.Kollam.center, DATA.Kollam.zoom);
 const gB = L.layerGroup().addTo(map), gQ = L.layerGroup().addTo(map), gL = L.layerGroup().addTo(map);
 
 // ---- District boundaries (all districts, clickable) ----
-const DIST_STYLE   = {color:'#fff', weight:1.5, fillColor:'#fff',    fillOpacity:0.02};
-const SEL_STYLE    = {color:'#fff', weight:3.5, fillColor:'#FDE047', fillOpacity:0.20};
-const NODATA_STYLE = {color:'#fff', weight:2.5, fillColor:'#94A3B8', fillOpacity:0.25, dashArray:'6 4'};
+const DIST_STYLE   = {color:'#fff',    weight:1.5, fillColor:'#fff',    fillOpacity:0.18};            // other districts: light white veil
+const SEL_STYLE    = {color:'#EAB308', weight:4,   fillColor:'#fff',    fillOpacity:0};               // selected: clear + bold yellow outline
+const NODATA_STYLE = {color:'#fff',    weight:2.5, fillColor:'#94A3B8', fillOpacity:0.35, dashArray:'6 4'};
 const dn = s => String(s||'').trim().toLowerCase();
 const distName = p => p.DISTRICT ?? p.district ?? p.DT_NAME ?? '';
 let distLayers = {}, boundaryReady = null, boundaryNote = '', activeD = null, clickedD = null;
 
 function styleDistricts(){
-  Object.keys(distLayers).forEach(k => distLayers[k].setStyle(
-    k === dn(activeD) ? SEL_STYLE : k === dn(clickedD) ? NODATA_STYLE : DIST_STYLE));
+  Object.keys(distLayers).forEach(k => {
+    const l = distLayers[k];
+    l.setStyle(k === dn(activeD) ? SEL_STYLE : k === dn(clickedD) ? NODATA_STYLE : DIST_STYLE);
+    if (k === dn(activeD)) l.bringToFront();
+  });
 }
 function setActive(name){
   activeD = name; clickedD = null; styleDistricts();
@@ -351,12 +358,16 @@ function renderMap(){
   if (selPair){
     nq += addQuarry(selPair.up, COL.up, 4) + addQuarry(selPair.lo, COL.lo, 4);
     const g = linkGeom(selPair);
-    if (g){ L.geoJSON({type:'Feature', geometry:g}, {style:{color:COL.link, weight:4}, interactive:false}).addTo(gL); nl = 1; }
+    if (g){ const gj = {type:'Feature', geometry:g};
+      L.geoJSON(gj, {style:{color:'#fff', weight:7, opacity:.7}, interactive:false}).addTo(gL);
+      L.geoJSON(gj, {style:{color:COL.link, weight:4}, interactive:false}).addTo(gL); nl = 1; }
   } else {
     Object.keys(roles).forEach(uid => { const r = roles[uid]; nq += addQuarry(uid, r.up && r.lo ? COL.both : r.up ? COL.up : COL.lo, 3); });
     const feats = [];
     cur.slice(0, MAX_LINKS).forEach(p => { const g = linkGeom(p); if (g) feats.push({type:'Feature', geometry:g, properties:{}}); });
-    if (feats.length){ L.geoJSON({type:'FeatureCollection', features:feats}, {style:{color:COL.link, weight:2}, interactive:false}).addTo(gL); }
+    if (feats.length){ const fc = {type:'FeatureCollection', features:feats};
+      L.geoJSON(fc, {style:{color:'#fff', weight:5, opacity:.6}, interactive:false}).addTo(gL);
+      L.geoJSON(fc, {style:{color:COL.link, weight:2.5}, interactive:false}).addTo(gL); }
     nl = feats.length;
   }
   let msg = nq + ' reservoirs · ' + nl + ' links drawn';
