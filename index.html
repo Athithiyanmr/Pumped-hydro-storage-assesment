@@ -54,7 +54,7 @@ th{background:#CFE4F5;position:sticky;top:0;padding:6px 4px;text-align:right;fon
 td{padding:6px 4px;text-align:right;border-bottom:1px solid #E2EEF7;font-weight:600;white-space:nowrap}td:nth-child(2){text-align:left}
 tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:hover td{background:#E3F0FB}tr.sel td{background:var(--sel)!important}
 .pgbar{display:flex;gap:4px;align-items:center;padding:5px 8px;background:var(--soft);border-top:1px solid var(--line)}
-.charts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;height:250px}.charts .card{padding:6px;min-width:0}
+.charts{display:none;grid-template-columns:repeat(3,1fr);gap:10px;height:250px}.charts.open{display:grid}.charts .card{padding:6px;min-width:0}
 #modal{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:5000;display:none;overflow:auto;padding:20px}
 #modal .in{background:var(--bg);max-width:1150px;margin:auto;border-radius:12px;padding:16px}
 .gh{display:flex;align-items:center;gap:10px;margin-bottom:10px}.gh h2{margin:0;font-size:17px;flex:1}
@@ -67,7 +67,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 /* ===== v3 UI refinements ===== */
 header{padding:9px 18px}
 header h1{font-size:15px}
-.top,.prow{display:grid;grid-template-columns:290px repeat(4,minmax(0,1fr));gap:10px}
+.top,.prow{display:grid;grid-template-columns:340px repeat(4,minmax(0,1fr));gap:10px}
 .prow.adv{display:none}
 .dcard{padding:10px 14px;border-top:3px solid var(--navy)}
 .dcard .lbl{font-size:10.5px;font-weight:700;letter-spacing:.5px;color:var(--navy);margin-bottom:7px}
@@ -101,7 +101,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .sw{display:inline-block;width:16px;height:10px;vertical-align:middle;margin-right:6px;border-radius:2px}
 
 /* ===== wider map, tighter table ===== */
-.mid{grid-template-columns:270px minmax(0,1fr) minmax(500px,31%)}
+.mid{grid-template-columns:340px minmax(0,1fr) minmax(470px,28%)}
 th,td{padding-left:5px;padding-right:5px}
 th:nth-child(2),td:nth-child(2){width:1%;white-space:nowrap;padding-right:14px}
 @media(max-width:1100px){.mid{grid-template-columns:1fr}}
@@ -128,6 +128,21 @@ table.pt.pt1 td:nth-child(3){text-align:right;color:var(--text)}
 .lim{color:var(--energy);font-size:9.5px;font-weight:700}
 #nodata{display:none;position:absolute;z-index:950;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.97);border:1px solid var(--line);border-top:4px solid #EAB308;border-radius:10px;padding:14px 22px;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.3)}
 #nodata b{display:block;font-size:16px;color:var(--navy)}#nodata span{display:block;color:var(--muted);margin:4px 0 10px;font-weight:600}
+
+/* ===== insights toggle ===== */
+.insbar{display:flex;align-items:center;gap:10px}.insbar span{color:var(--muted);font-size:11px;font-weight:600}
+#bCharts{padding:6px 14px;font-size:12px;border-color:var(--accent);color:var(--accent)}
+#bCharts.on{background:var(--accent);color:#fff}
+/* ===== compact selected-pair box ===== */
+#info{width:290px;max-height:none;bottom:26px;left:8px;overflow:hidden}
+.pt-h{padding:5px 10px;font-size:10px}
+.pt-b{padding:6px 8px 8px;max-height:none;overflow:visible}
+table.pt{font-size:10.5px;margin-bottom:6px}
+table.pt th{font-size:9px;padding:3px 7px}
+table.pt td{padding:3px 7px}
+table.pt tr.e td,table.pt tr.w td,table.pt tr.l td{font-size:11px}
+table.pt i{width:8px;height:8px;margin-right:5px}
+.lim{font-size:8.5px}
 </style></head><body>
 
 <header>
@@ -165,10 +180,10 @@ table.pt.pt1 td:nth-child(3){text-align:right;color:var(--text)}
  <div class="mid">
   <div class="card col"><div class="hd">LCOE SUMMARY & REFERENCE</div>
    <div class="body">
-    <div style="font-size:10px;color:var(--muted);margin-bottom:6px">Annualised CAPEX + O&amp;M per kWh delivered, plus charging tariff ÷ 78% RTE (₹/kWh).</div>
+    <div style="font-size:10px;color:var(--muted);margin-bottom:6px">Annualised CAPEX + O&amp;M per kWh delivered, plus charging tariff ÷ round-trip efficiency (₹/kWh).</div>
     <div class="mini"><div>MINIMUM<b id="lMin" style="color:var(--power)">-</b></div><div>AVERAGE<b id="lAvg" style="color:var(--lcoe)">-</b></div><div>MAXIMUM<b id="lMax" style="color:#B91C1C">-</b></div></div>
     <div style="font-size:10px;font-weight:700;color:var(--muted);margin-top:12px">MAP LEGEND</div>
-    <div class="legend"><span style="color:#0284C7">■ Upper reservoir</span><span style="color:#D97706">■ Lower reservoir</span><span style="color:#A78BFA">■ Both roles</span><span style="color:#8B4513">― Shortest distance</span><span style="color:#475569"><i class="sw" style="border:2px solid #94A3B8;background:rgba(148,163,184,.3)"></i>District boundary</span><span style="color:#475569"><i class="sw" style="border:3px solid #EAB308;background:transparent"></i>Selected district</span></div>
+    <div class="legend"><span style="color:#0284C7">■ Upper reservoir</span><span style="color:#D97706">■ Lower reservoir</span><span style="color:#8B4513">― Shortest distance</span><span style="color:#475569"><i class="sw" style="border:2px solid #94A3B8;background:rgba(148,163,184,.3)"></i>District boundary</span><span style="color:#475569"><i class="sw" style="border:3px solid #EAB308;background:transparent"></i>Selected district</span></div>
     <button class="b" id="bExp" style="width:100%;margin-top:8px">⬇ Export CSV</button>
     <div id="gifbox"><div style="font-size:10px;font-weight:700;color:var(--muted);margin-bottom:4px">CLOSED-LOOP PHES SCHEMATIC</div><img id="gif" src="data/phes.gif" alt="PHES schematic" onerror="this.parentNode.style.display='none'"></div>
    </div></div>
@@ -182,7 +197,8 @@ table.pt.pt1 td:nth-child(3){text-align:right;color:var(--text)}
    <div class="pgbar"><button class="b" id="pF">⏮</button><button class="b" id="pP">‹ Prev</button><span id="pInfo" style="flex:1;text-align:center;font-weight:700;font-size:11px"></span><button class="b" id="pN">Next ›</button><button class="b" id="pL">⏭</button></div></div>
  </div>
 
- <div class="charts"><div class="card"><canvas id="c1"></canvas></div><div class="card"><canvas id="c2"></canvas></div><div class="card"><canvas id="c3"></canvas></div></div>
+ <div class="insbar"><button class="b" id="bCharts">📊 Show Insights ▾</button><span>Energy &amp; number of pairs vs. H/D, usable volume and head</span></div>
+ <div class="charts" id="charts"><div class="card"><canvas id="c1"></canvas></div><div class="card"><canvas id="c2"></canvas></div><div class="card"><canvas id="c3"></canvas></div></div>
 </main>
 
 <div id="modal"><div class="in">
@@ -204,7 +220,7 @@ table.pt.pt1 td:nth-child(3){text-align:right;color:var(--text)}
    <dt>Volume match (%)</dt><dd>(smaller usable volume ÷ larger usable volume) × 100.</dd>
    <dt>H/D (%)</dt><dd>Head ÷ distance × 100: hydraulic slope and relative penstock cost.</dd></dl></div>
   <div class="card gc"><div class="hd">LCOE ASSUMPTIONS</div><dl>
-   <dt>LCOE (₹/kWh)</dt><dd>Annualised CAPEX (powerhouse, reservoirs, penstock) + O&M per kWh delivered, plus charging cost ÷ 78% round-trip efficiency.</dd>
+   <dt>LCOE (₹/kWh)</dt><dd>Annualised CAPEX (powerhouse, reservoirs, penstock) + O&M per kWh delivered, plus charging cost ÷ round-trip efficiency.</dd>
    <dt>Charging cost</dt><dd>Off-peak tariff for pumping (default ₹2.50/kWh).</dd>
    <dt>Project life n</dt><dd>Years used to annualise capital cost (default 40).</dd>
    <dt>Annual cycles</dt><dd>Full cycles per year (default 300).</dd></dl></div>
@@ -476,7 +492,7 @@ function popup(){
    <div class="pt-h"><span>PAIR #${p.rank} &nbsp;·&nbsp; SELECTED</span><button id="clr" title="Clear selection">✕</button></div>
    <div class="pt-b">
     <table class="pt pt1">
-     <thead><tr><th>Reservoir</th><th>Quarry ID</th><th>Usable volume (m³)</th></tr></thead>
+     <thead><tr><th>Reservoir</th><th>Quarry ID</th><th>Usable vol. (m³)</th></tr></thead>
      <tbody>
       <tr><td><i style="background:${COL.up}"></i>Upper</td><td>${p.up}</td><td>${fmt(p.uv)}${lim(p.uv <= p.lv)}</td></tr>
       <tr><td><i style="background:${COL.lo}"></i>Lower</td><td>${p.lo}</td><td>${fmt(p.lv)}${lim(p.lv < p.uv)}</td></tr>
@@ -484,13 +500,13 @@ function popup(){
     <table class="pt">
      <thead><tr><th>Parameter</th><th>Value</th><th>Unit</th></tr></thead>
      <tbody>
-      ${row('Head (upper − lower)', fmt(p.H,1), 'm')}
-      ${row('Shortest distance', fmt(p.D), 'm')}
+      ${row('Head', fmt(p.H,1), 'm')}
+      ${row('Distance', fmt(p.D), 'm')}
       ${row('Head / Distance', fmt(p.hd,2), '%')}
-      ${row('Limiting usable volume', fmt(p.pv), 'm³')}
+      ${row('Limiting volume', fmt(p.pv), 'm³')}
       ${row('Volume match', fmt(p.match*100), '%')}
       ${row('Energy storage', fmt(p.E*UF[u], UD[u]), u, 'e')}
-      ${row('Power (6 h discharge)', pw[0], pw[1], 'w')}
+      ${row('Power (6 h)', pw[0], pw[1], 'w')}
       ${row('LCOE', '₹ ' + fmt(p.lcoe,2), '/ kWh', 'l')}
      </tbody></table>
    </div>`;
@@ -553,6 +569,12 @@ $('dist').value = DEFAULT_DISTRICT;
 const showErr = err => { $('status').style.display='block'; $('status').style.color='#B91C1C'; $('status').textContent = '⚠ ' + err.message + ' — serve over http (python3 -m http.server)'; };
 $('dist').onchange = e => selectDistrict(e.target.value);
 $('bBack').onclick = () => selectDistrict(DEFAULT_DISTRICT);
+$('bCharts').onclick = () => {
+  const c = $('charts'), open = !c.classList.contains('open');
+  c.classList.toggle('open', open); $('bCharts').classList.toggle('on', open);
+  $('bCharts').textContent = open ? '📊 Hide Insights ▴' : '📊 Show Insights ▾';
+  if (open){ requestAnimationFrame(() => { Object.values(charts).forEach(ch => { ch.resize(); ch.update(); }); c.scrollIntoView({behavior:'smooth', block:'nearest'}); }); }
+};
 $('bGuide').onclick = () => $('modal').style.display = 'block';
 $('bClose').onclick = () => $('modal').style.display = 'none';
 $('modal').onclick = e => { if (e.target.id === 'modal') $('modal').style.display = 'none'; };
