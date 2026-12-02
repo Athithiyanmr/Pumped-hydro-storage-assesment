@@ -99,6 +99,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 /* ===== map fixes ===== */
 .leaflet-interactive:focus,.leaflet-container path:focus,.leaflet-container svg:focus{outline:none}
 .sw{display:inline-block;width:16px;height:10px;vertical-align:middle;margin-right:6px;border-radius:2px}
+
+/* ===== wider map, tighter table ===== */
+.mid{grid-template-columns:270px minmax(0,1fr) minmax(500px,31%)}
+th,td{padding-left:5px;padding-right:5px}
+th:nth-child(2),td:nth-child(2){width:1%;white-space:nowrap;padding-right:14px}
+@media(max-width:1100px){.mid{grid-template-columns:1fr}}
 </style></head><body>
 
 <header>
@@ -174,7 +180,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
    <dt>Volume match (%)</dt><dd>(smaller usable volume ÷ larger usable volume) × 100.</dd>
    <dt>H/D (%)</dt><dd>Head ÷ distance × 100: hydraulic slope and relative penstock cost.</dd></dl></div>
   <div class="card gc"><div class="hd">LCOE ASSUMPTIONS</div><dl>
-   <dt>LCOE (₹/kWh)</dt><dd>Annualised CAPEX (powerhouse, reservoirs, penstock) + O&amp;M per kWh delivered, plus charging cost ÷ 78% round-trip efficiency.</dd>
+   <dt>LCOE (₹/kWh)</dt><dd>Annualised CAPEX (powerhouse, reservoirs, penstock) + O&M per kWh delivered, plus charging cost ÷ 78% round-trip efficiency.</dd>
    <dt>Charging cost</dt><dd>Off-peak tariff for pumping (default ₹2.50/kWh).</dd>
    <dt>Project life n</dt><dd>Years used to annualise capital cost (default 40).</dd>
    <dt>Annual cycles</dt><dd>Full cycles per year (default 300).</dd></dl></div>
@@ -273,7 +279,6 @@ function loadBoundary(){
       L.geoJSON(bj, {style:DIST_STYLE, onEachFeature:(f, layer) => {
         const name = distName(f.properties || {});
         distLayers[dn(name)] = layer;
-        layer.bindTooltip(name, {sticky:true});
         layer.on('click', e => onDistrictClick(name, e));
       }}).addTo(gB);
     });
