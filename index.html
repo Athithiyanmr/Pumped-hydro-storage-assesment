@@ -34,7 +34,7 @@ main{padding:10px 12px;display:grid;gap:10px}
 .p input{width:100px;text-align:center;font-weight:700;font-size:15px;color:var(--accent);margin-top:4px;border:1px solid var(--line);border-radius:6px;padding:3px}
 button.b{cursor:pointer;font-weight:700;font-size:11px;padding:4px 10px;border:1px solid var(--line);background:#fff;color:var(--lcoe);border-radius:6px}
 button.b:hover{background:var(--soft)}button:disabled{opacity:.4;cursor:default}
-.mid{display:grid;grid-template-columns:290px minmax(0,1fr) minmax(380px,38%);gap:10px;height:560px}
+.mid{display:grid;grid-template-columns:290px minmax(0,1fr) minmax(440px,40%);gap:10px;height:560px}
 .col{display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .hd{background:var(--soft);padding:7px 12px;font-weight:700;font-size:10.5px;letter-spacing:.4px;color:var(--navy);border-bottom:1px solid var(--line)}
 .body{padding:10px 12px;overflow:auto;flex:1}
@@ -63,40 +63,70 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 .gc dl{margin:0;padding:6px 12px}.gc dt{font-weight:700;color:var(--lcoe);margin-top:7px}.gc dd{margin:1px 0 0}
 .gc img{max-width:100%;display:block;margin:10px auto}
 @media(max-width:1100px){.mid{grid-template-columns:1fr;height:auto}.mid .col{height:520px}.kpis,.pg{grid-template-columns:repeat(2,1fr)}.charts{grid-template-columns:1fr;height:auto}.charts .card{height:240px}.gg{grid-template-columns:1fr}}
+
+/* ===== v3 UI refinements ===== */
+header{padding:9px 18px}
+header h1{font-size:15px}
+.top,.prow{display:grid;grid-template-columns:290px repeat(4,minmax(0,1fr));gap:10px}
+.prow.adv{display:none}
+.dcard{padding:10px 14px;border-top:3px solid var(--navy)}
+.dcard .lbl{font-size:10.5px;font-weight:700;letter-spacing:.5px;color:var(--navy);margin-bottom:7px}
+.dcard .sel{display:flex;gap:6px}
+.dcard select{font-size:12.5px;font-weight:600;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--text);min-width:0}
+#dist{flex:1}#unit{width:82px}
+#status{display:block;margin-top:6px;font-size:11px;font-weight:700;color:var(--energy);min-height:14px}
+.kpi{border-top-width:4px}
+.tcell{padding:8px 12px;text-align:center;border-top:3px solid var(--accent);background:#F2F8FD;border-color:#BAD7F2;border-top-color:var(--accent)}
+.tcell.indigo{background:#F4F5FC;border-color:#C7D2FE;border-top-color:#4F46E5}
+.tcell b{display:block;font-size:11px;letter-spacing:.5px;color:var(--accent)}.tcell.indigo b{color:#4F46E5}
+.tcell small{display:block;color:var(--muted);font-size:10px;margin:1px 0 6px}
+.btns{display:flex;gap:5px}.btns .b{flex:1;padding:4px 2px;font-size:10.5px}
+.card.p{padding:8px 10px;border-radius:var(--r);border-top:3px solid var(--accent)}
+.card.p.a{border-top-color:#4F46E5}
+.p .v{font-weight:700;font-size:18px;color:var(--accent);margin:3px 0 2px}.p.a .v{color:#4F46E5}
+.p input{display:none}body.editing .p input{display:inline-block;margin-top:2px}
+body.editing #bEdit{background:var(--power);color:#fff;border-color:var(--power)}
+.p label{font-size:11px;letter-spacing:.4px}
+td,.kpi b,.v,.mini b{font-variant-numeric:tabular-nums}
+th:last-child,td:last-child{text-align:center}
+.vb{cursor:pointer;font-weight:700;font-size:10.5px;padding:3px 10px;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:5px}
+.vb:hover{background:var(--accent);color:#fff}
+tr.sel .vb{background:var(--accent);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.card{border-radius:var(--r)}
+@media(max-width:1100px){.top,.prow{grid-template-columns:repeat(2,1fr)}}
 </style></head><body>
 
 <header>
  <div><h1>QUARRY-BASED PUMPED HYDRO STORAGE ASSESSMENT — KERALA</h1><small>Prepared by AUROVILLE CONSULTING · Screening tool for closed-loop PHES in abandoned quarries</small></div>
  <div class="sp"></div>
- <span id="status">● Loading…</span>
- <select id="dist"><option>Kollam</option></select>
- <select id="unit"><option>kWh</option><option>MWh</option><option>GWh</option></select>
  <button id="bGuide">ⓘ User guide</button>
 </header>
 
 <main>
- <div class="kpis">
-  <div class="card kpi" style="border-color:var(--navy)"><span>IDENTIFIED RESERVOIRS</span><b id="kRes">-</b><small>Open-pit quarries mapped in district</small></div>
-  <div class="card kpi" style="border-color:var(--pairs)"><span>NUMBER OF PAIRINGS</span><b id="kPairs" style="color:var(--pairs)">-</b><small>Valid upper–lower pairings</small></div>
-  <div class="card kpi" style="border-color:var(--energy)"><span>TOTAL ENERGY STORAGE</span><b id="kEnergy" style="color:var(--energy)">-</b><small>E = ρ·g·H·V</small></div>
-  <div class="card kpi" style="border-color:var(--power)"><span>TOTAL POWER (6H)</span><b id="kPower" style="color:var(--power)">-</b><small>Continuous discharge capacity</small></div>
+ <div class="top">
+  <div class="card dcard"><div class="lbl">SELECT DISTRICT &amp; UNIT</div>
+   <div class="sel"><select id="dist"></select><select id="unit"><option>kWh</option><option>MWh</option><option>GWh</option></select></div>
+   <div id="status">● Loading…</div></div>
+  <div class="card kpi" style="border-top-color:var(--navy)"><span>IDENTIFIED RESERVOIRS</span><b id="kRes" style="color:var(--navy)">-</b><small>Open-pit quarries mapped in district</small></div>
+  <div class="card kpi" style="border-top-color:var(--pairs)"><span>NUMBER OF PAIRINGS</span><b id="kPairs" style="color:var(--pairs)">-</b><small>Valid upper–lower pairings</small></div>
+  <div class="card kpi" style="border-top-color:var(--energy)"><span>TOTAL ENERGY STORAGE</span><b id="kEnergy" style="color:var(--energy)">-</b><small>Aggregate gross potential (E = ρ·g·H·V)</small></div>
+  <div class="card kpi" style="border-top-color:var(--power)"><span>TOTAL POWER (6H)</span><b id="kPower" style="color:var(--power)">-</b><small>Continuous discharge capacity (6 hrs)</small></div>
  </div>
-
- <div class="card params">
-  <div class="ph"><b>PAIRING CRITERIA</b><small>Physical screening thresholds</small><span class="sp"></span>
-   <button class="b" id="bAdv">⚙ Advanced ▸</button><button class="b" id="bReset">↺ Reset</button></div>
-  <div class="pg">
-   <div class="p"><label>HEAD ≥ (m)</label><small>Elevation difference</small><input id="head" data-d="2"></div>
-   <div class="p"><label>USABLE VOLUME ≥ (m³)</label><small>Limiting pit, 80% of volume</small><input id="vol" data-d="100"></div>
-   <div class="p"><label>DISTANCE ≤ (km)</label><small>Max shortest separation</small><input id="dist_km" data-d="5"></div>
-   <div class="p"><label>VOLUME MATCH ≥ (%)</label><small>Smaller ÷ larger usable volume</small><input id="match" data-d="50"></div>
-  </div>
-  <div class="pg adv" id="adv">
-   <div class="p a"><label>HEAD / DISTANCE ≥ (%)</label><small>H ÷ D × 100</small><input id="hd" data-d="0"></div>
-   <div class="p a"><label>CHARGING COST (₹/kWh)</label><small>Off-peak tariff</small><input id="chg" data-d="2.5"></div>
-   <div class="p a"><label>PROJECT LIFE n (yrs)</label><small>Economic lifetime</small><input id="yrs" data-d="40"></div>
-   <div class="p a"><label>ANNUAL CYCLES</label><small>Charge–discharge cycles / yr</small><input id="cyc" data-d="300"></div>
-  </div>
+ <div class="prow">
+  <div class="card tcell"><b>PAIRING CRITERIA</b><small>Physical screening thresholds</small>
+   <div class="btns"><button class="b" id="bAdv">⚙ Advanced ▸</button><button class="b" id="bReset">↺ Reset</button><button class="b" id="bEdit">✎ Edit</button></div></div>
+  <div class="card p"><label>HEAD</label><small>Elevation difference (upper − lower)</small><div class="v" id="v_head"></div><input id="head" data-d="2" data-pre="≥" data-unit="m"></div>
+  <div class="card p"><label>USABLE VOLUME</label><small>80% of volume (limiting pit)</small><div class="v" id="v_vol"></div><input id="vol" data-d="100" data-pre="≥" data-unit="m³"></div>
+  <div class="card p"><label>DISTANCE</label><small>Max shortest separation between pits</small><div class="v" id="v_dist_km"></div><input id="dist_km" data-d="5" data-pre="≤" data-unit="km"></div>
+  <div class="card p"><label>VOLUME MATCH</label><small>Min balance ratio (smaller ÷ larger)</small><div class="v" id="v_match"></div><input id="match" data-d="50" data-pre="≥" data-unit="%"></div>
+ </div>
+ <div class="prow adv" id="adv">
+  <div class="card tcell indigo"><b>ADDITIONAL CRITERIA</b><small>Slope ratio &amp; LCOE assumptions</small></div>
+  <div class="card p a"><label>HEAD / DISTANCE</label><small>Min slope ratio (H ÷ D × 100)</small><div class="v" id="v_hd"></div><input id="hd" data-d="0" data-pre="≥" data-unit="%"></div>
+  <div class="card p a"><label>CHARGING COST</label><small>Off-peak tariff for pumping</small><div class="v" id="v_chg"></div><input id="chg" data-d="2.5" data-pre="₹" data-unit="/kWh"></div>
+  <div class="card p a"><label>PROJECT LIFE (n)</label><small>Economic operating lifetime</small><div class="v" id="v_yrs"></div><input id="yrs" data-d="40" data-pre="n =" data-unit="yrs"></div>
+  <div class="card p a"><label>ANNUAL CYCLES</label><small>Charge–discharge cycles per year</small><div class="v" id="v_cyc"></div><input id="cyc" data-d="300" data-pre="" data-unit="cyc/yr"></div>
  </div>
 
  <div class="mid">
@@ -217,7 +247,7 @@ function linkGeom(p){
 
 // ================= LOAD =================
 async function load(name){
-  $('status').style.display = 'inline'; $('status').textContent = '● Loading ' + name + '…';
+  $('status').style.display = 'block'; $('status').style.color = ''; $('status').textContent = '● Loading ' + name + '…';
   const d = DATA[name], get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' → HTTP ' + r.status); return r.json(); });
   const [pj, qj, bj] = await Promise.all([get(d.pairs), get(d.quarries), get(d.boundary)]);
   notes = [fixCRS(pj,'pairs'), fixCRS(qj,'quarries'), fixCRS(bj,'boundary')].filter(Boolean);
@@ -302,8 +332,8 @@ function renderTable(){
   page = Math.max(0, Math.min(page, pages-1));
   $('tTitle').textContent = 'RANKED PAIRS (' + fmt(list.length) + ')';
   const f = UF[unit()], d = UD[unit()], s = page*PAGE, rows = list.slice(s, s+PAGE);
-  $('tbl').innerHTML = '<table><thead><tr><th>#</th><th>Upper → Lower</th><th>Head m</th><th>Dist m</th><th>H/D %</th><th>E ('+unit()+')</th><th>P ('+PU[unit()]+')</th><th>₹/kWh</th></tr></thead><tbody>' +
-    rows.map(p => `<tr data-no="${p.no}" class="${selPair && selPair.no===p.no ? 'sel':''}"><td>${p.rank}</td><td>${p.up} → ${p.lo}</td><td>${fmt(p.H,1)}</td><td>${fmt(p.D)}</td><td>${fmt(p.hd,2)}</td><td style="color:var(--energy)">${fmt(p.E*f,d)}</td><td style="color:var(--power)">${fmt(p.E*f/HOURS,d)}</td><td style="color:var(--lcoe)">${fmt(p.lcoe,2)}</td></tr>`).join('') +
+  $('tbl').innerHTML = '<table><thead><tr><th>#</th><th>Upper → Lower</th><th>Head m</th><th>Dist m</th><th>H/D %</th><th>E ('+unit()+')</th><th>P ('+PU[unit()]+')</th><th>₹/kWh</th><th>Map</th></tr></thead><tbody>' +
+    rows.map(p => `<tr data-no="${p.no}" class="${selPair && selPair.no===p.no ? 'sel':''}"><td>${p.rank}</td><td>${p.up} → ${p.lo}</td><td>${fmt(p.H,1)}</td><td>${fmt(p.D)}</td><td>${fmt(p.hd,2)}</td><td style="color:var(--energy)">${fmt(p.E*f,d)}</td><td style="color:var(--power)">${fmt(p.E*f/HOURS,d)}</td><td style="color:var(--lcoe)">${fmt(p.lcoe,2)}</td><td><button class="vb" data-no="${p.no}">${selPair && selPair.no===p.no ? '● Active' : 'View'}</button></td></tr>`).join('') +
     '</tbody></table>' + (list.length ? '' : '<div style="padding:16px;color:var(--muted);font-weight:700">No pairs match the active criteria.</div>');
   $('pInfo').textContent = list.length ? `Showing ${s+1}–${s+rows.length} of ${fmt(list.length)}` : '';
   $('pF').disabled = $('pP').disabled = page<=0; $('pN').disabled = $('pL').disabled = page>=pages-1;
@@ -377,13 +407,29 @@ $('bExp').onclick = () => {
   a.download = 'phs_pairs_' + $('dist').value.toLowerCase() + '.csv'; a.click();
 };
 let t; const deb = () => { clearTimeout(t); t = setTimeout(() => apply(), 200); };
-document.querySelectorAll('.p input').forEach(i => { i.value = i.dataset.d; i.addEventListener('input', deb); });
+function syncVals(){
+  document.querySelectorAll('.p input').forEach(i => {
+    const x = parseFloat(String(i.value).replace(/,/g,'')), v = isFinite(x) ? x : +i.dataset.d;
+    $('v_'+i.id).textContent = (i.dataset.pre ? i.dataset.pre+' ' : '') + fmt(v, v%1 ? 2 : 0) + (i.dataset.unit ? ' '+i.dataset.unit : '');
+  });
+}
+document.querySelectorAll('.p input').forEach(i => { i.value = i.dataset.d; i.addEventListener('input', () => { syncVals(); deb(); }); });
+syncVals();
+$('bEdit').onclick = () => { const on = document.body.classList.toggle('editing'); $('bEdit').textContent = on ? '✓ Done' : '✎ Edit'; };
 $('bAdv').onclick = () => { const o = $('adv').style.display === 'grid'; $('adv').style.display = o ? 'none' : 'grid'; $('bAdv').textContent = o ? '⚙ Advanced ▸' : '⚙ Advanced ▾'; };
-$('bReset').onclick = () => { document.querySelectorAll('.p input').forEach(i => i.value = i.dataset.d); apply(); };
+$('bReset').onclick = () => { document.querySelectorAll('.p input').forEach(i => i.value = i.dataset.d); syncVals(); apply(); };
 $('unit').onchange = () => apply();
-$('dist').onchange = e => load(e.target.value);
+const ALL_D = ['Kollam','Thiruvananthapuram','Pathanamthitta','Alappuzha','Kottayam','Idukki','Ernakulam','Thrissur','Palakkad','Malappuram','Kozhikode','Wayanad','Kannur','Kasaragod'];
+ALL_D.forEach(n => $('dist').add(new Option(DATA[n] ? n : n + ' (yet to be added)', n)));
+$('dist').value = 'Kollam'; let curD = 'Kollam';
+const showErr = err => { $('status').style.display='block'; $('status').style.color='#B91C1C'; $('status').textContent = '⚠ ' + err.message + ' — serve over http (python3 -m http.server)'; };
+$('dist').onchange = e => {
+  const n = e.target.value;
+  if (!DATA[n]){ e.target.value = curD; $('status').style.display='block'; $('status').style.color='#B91C1C'; $('status').textContent = '⚠ No data for ' + n + ' yet'; return; }
+  curD = n; selPair = null; load(n).catch(showErr);
+};
 $('bGuide').onclick = () => $('modal').style.display = 'block';
 $('bClose').onclick = () => $('modal').style.display = 'none';
 $('modal').onclick = e => { if (e.target.id === 'modal') $('modal').style.display = 'none'; };
-load('Kollam').catch(err => { $('status').style.display='inline'; $('status').style.color='#FCA5A5'; $('status').textContent = '⚠ ' + err.message + ' — serve over http (python3 -m http.server)'; });
+load('Kollam').catch(showErr);
 </script></body></html>
