@@ -135,7 +135,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
     <div style="font-size:10px;color:var(--muted);margin-bottom:6px">Annualised CAPEX + O&amp;M per kWh delivered, plus charging tariff ÷ 78% RTE (₹/kWh).</div>
     <div class="mini"><div>MINIMUM<b id="lMin" style="color:var(--power)">-</b></div><div>AVERAGE<b id="lAvg" style="color:var(--lcoe)">-</b></div><div>MAXIMUM<b id="lMax" style="color:#B91C1C">-</b></div></div>
     <div style="font-size:10px;font-weight:700;color:var(--muted);margin-top:12px">MAP LEGEND</div>
-    <div class="legend"><span style="color:#0284C7">■ Upper reservoir</span><span style="color:#D97706">■ Lower reservoir</span><span style="color:#A78BFA">■ Both roles</span><span style="color:#FDE047">― Shortest distance</span><span style="color:#fff;text-shadow:0 0 2px #000">▭ District boundary</span></div>
+    <div class="legend"><span style="color:#0284C7">■ Upper reservoir</span><span style="color:#D97706">■ Lower reservoir</span><span style="color:#A78BFA">■ Both roles</span><span style="color:#A0522D">― Shortest distance</span><span style="color:#fff;text-shadow:0 0 2px #000">▭ District boundary</span><span style="color:#FDE047;text-shadow:0 0 2px #000">■ Selected district</span></div>
     <button class="b" id="bExp" style="width:100%;margin-top:8px">⬇ Export CSV</button>
     <div id="gifbox"><div style="font-size:10px;font-weight:700;color:var(--muted);margin-bottom:4px">CLOSED-LOOP PHES SCHEMATIC</div><img id="gif" src="data/phes.gif" alt="PHES schematic" onerror="this.parentNode.style.display='none'"></div>
    </div></div>
@@ -156,7 +156,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
  <div class="gg"><div>
   <div class="card gc"><div class="hd">CLOSED-LOOP PHES SCHEMATIC</div><div style="padding:8px 12px;color:var(--muted)">Off-peak electricity pumps water from the lower quarry to the upper quarry. At peak demand, water flows back down through a penstock and turbine to generate power.</div><img src="data/phes.gif" alt="" onerror="this.style.display='none'"></div>
   <div class="card gc"><div class="hd">HOW TO USE</div><dl>
-   <dt>1. District &amp; unit</dt><dd>Pick a district and energy unit (kWh / MWh / GWh) in the top bar.</dd>
+   <dt>1. District &amp; unit</dt><dd>Pick a district from the top bar or click it on the map. Districts without data are marked "yet to be added". Choose the energy unit (kWh / MWh / GWh) beside it.</dd>
    <dt>2. Criteria</dt><dd>Type values into the boxes. Everything updates instantly. "Advanced" reveals H/D and LCOE inputs; "Reset" restores defaults.</dd>
    <dt>3. Inspect</dt><dd>Click a table row or a quarry on the map to zoom to that pair. Click empty map to clear.</dd>
    <dt>4. Export</dt><dd>"Export CSV" downloads the filtered, ranked pairs.</dd></dl></div>
@@ -179,11 +179,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 
 <script>
 // ================= CONFIG =================
-const DATA = {Kollam:{pairs:'data/pairs.geojson', quarries:'data/quarries.geojson', boundary:'data/boundary.geojson', center:[8.93,76.84], zoom:10}};
+const BOUNDARY_URL = 'data/boundary.geojson';   // new file with all 14 districts (attribute: DISTRICT)
+const DATA = {Kollam:{pairs:'data/pairs.geojson', quarries:'data/quarries.geojson', center:[8.93,76.84], zoom:10}};
 const HOURS = 6, RHO_G = 2.725e-6, PAGE = 15, MAX_LINKS = 3000;
 const LC = {capexKW:45000, capexKWh:3000, penstock:15000, opex:0.015, wacc:0.09, rte:0.78};
 const UF = {kWh:1000, MWh:1, GWh:0.001}, UD = {kWh:1, MWh:2, GWh:4}, PU = {kWh:'kW', MWh:'MW', GWh:'GW'};
-const COL = {up:'#0284C7', lo:'#D97706', both:'#A78BFA', link:'#FDE047'};
+const COL = {up:'#0284C7', lo:'#D97706', both:'#A78BFA', link:'#A0522D'};
 const SORTS = {Energy:(a,b)=>b.E-a.E, LCOE:(a,b)=>a.lcoe-b.lcoe, Head:(a,b)=>b.H-a.H, 'H/D':(a,b)=>b.hd-a.hd, Volume:(a,b)=>b.pv-a.pv, Distance:(a,b)=>a.D-b.D};
 
 // ================= HELPERS =================
@@ -231,6 +232,47 @@ L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {subdomains:
 map.setView(DATA.Kollam.center, DATA.Kollam.zoom);
 const gB = L.layerGroup().addTo(map), gQ = L.layerGroup().addTo(map), gL = L.layerGroup().addTo(map);
 
+// ---- District boundaries (all districts, clickable) ----
+const DIST_STYLE   = {color:'#fff', weight:1.5, fillColor:'#fff',    fillOpacity:0.02};
+const SEL_STYLE    = {color:'#fff', weight:3.5, fillColor:'#FDE047', fillOpacity:0.20};
+const NODATA_STYLE = {color:'#fff', weight:2.5, fillColor:'#94A3B8', fillOpacity:0.25, dashArray:'6 4'};
+const dn = s => String(s||'').trim().toLowerCase();
+const distName = p => p.DISTRICT ?? p.district ?? p.DT_NAME ?? '';
+let distLayers = {}, boundaryReady = null, boundaryNote = '', activeD = null, clickedD = null;
+
+function styleDistricts(){
+  Object.keys(distLayers).forEach(k => distLayers[k].setStyle(
+    k === dn(activeD) ? SEL_STYLE : k === dn(clickedD) ? NODATA_STYLE : DIST_STYLE));
+}
+function setActive(name){
+  activeD = name; clickedD = null; styleDistricts();
+  const l = distLayers[dn(name)]; if (l) map.fitBounds(l.getBounds());
+}
+function onDistrictClick(name, e){
+  if (DATA[name]){
+    $('dist').value = name;
+    if (name !== curD){ curD = name; selPair = null; load(name).catch(showErr); }
+  } else {
+    clickedD = name; styleDistricts();
+    L.popup().setLatLng(e.latlng).setContent('<b>'+name+'</b><br>Data yet to be added').openOn(map);
+  }
+}
+function loadBoundary(){
+  if (!boundaryReady) boundaryReady = fetch(BOUNDARY_URL)
+    .then(r => { if (!r.ok) throw new Error(BOUNDARY_URL + ' → HTTP ' + r.status); return r.json(); })
+    .then(bj => {
+      boundaryNote = fixCRS(bj, 'boundary');
+      gB.clearLayers(); distLayers = {};
+      L.geoJSON(bj, {style:DIST_STYLE, onEachFeature:(f, layer) => {
+        const name = distName(f.properties || {});
+        distLayers[dn(name)] = layer;
+        layer.bindTooltip(name, {sticky:true});
+        layer.on('click', e => onDistrictClick(name, e));
+      }}).addTo(gB);
+    });
+  return boundaryReady;
+}
+
 // ================= STATE =================
 let all = [], cur = [], quarries = {}, nQuarries = 0, selPair = null, page = 0, query = '', sortKey = 'Energy', roles = {}, notes = [];
 
@@ -249,11 +291,9 @@ function linkGeom(p){
 async function load(name){
   $('status').style.display = 'block'; $('status').style.color = ''; $('status').textContent = '● Loading ' + name + '…';
   const d = DATA[name], get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' → HTTP ' + r.status); return r.json(); });
-  const [pj, qj, bj] = await Promise.all([get(d.pairs), get(d.quarries), get(d.boundary)]);
-  notes = [fixCRS(pj,'pairs'), fixCRS(qj,'quarries'), fixCRS(bj,'boundary')].filter(Boolean);
-  gB.clearLayers();
-  const bl = L.geoJSON(bj, {style:{color:'#fff', weight:2.5, fill:false}, interactive:false}).addTo(gB);
-  if (bl.getBounds().isValid()) map.fitBounds(bl.getBounds());
+  const [pj, qj] = await Promise.all([get(d.pairs), get(d.quarries), loadBoundary()]);
+  notes = [fixCRS(pj,'pairs'), fixCRS(qj,'quarries'), boundaryNote].filter(Boolean);
+  setActive(name);   // highlight + zoom to this district
   quarries = {};
   const qf = qj.features.filter(f => f.geometry && String((f.properties||{}).is_duplicate).toLowerCase() !== 'yes');
   qf.forEach(f => quarries[qid(f.properties||{})] = f);
@@ -425,7 +465,10 @@ $('dist').value = 'Kollam'; let curD = 'Kollam';
 const showErr = err => { $('status').style.display='block'; $('status').style.color='#B91C1C'; $('status').textContent = '⚠ ' + err.message + ' — serve over http (python3 -m http.server)'; };
 $('dist').onchange = e => {
   const n = e.target.value;
-  if (!DATA[n]){ e.target.value = curD; $('status').style.display='block'; $('status').style.color='#B91C1C'; $('status').textContent = '⚠ No data for ' + n + ' yet'; return; }
+  if (!DATA[n]){
+    e.target.value = curD; clickedD = n; styleDistricts();
+    $('status').style.display='block'; $('status').style.color='#B91C1C'; $('status').textContent = '⚠ No data for ' + n + ' yet'; return;
+  }
   curD = n; selPair = null; load(n).catch(showErr);
 };
 $('bGuide').onclick = () => $('modal').style.display = 'block';
