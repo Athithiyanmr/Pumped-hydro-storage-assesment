@@ -146,6 +146,7 @@ table.pt i{width:8px;height:8px;margin-right:5px}
 .logo{display:flex;align-items:center;background:#fff;border-radius:8px;padding:4px 10px;height:40px}
 .logo img{height:30px;width:auto;display:block}
 #diag{display:none!important}
+.mini .u{font-size:9.5px;color:var(--muted);font-weight:700;margin-left:2px}
 </style></head><body>
 
 <header>
@@ -417,9 +418,9 @@ function apply(fit){
   $('kPairs').textContent = fmt(cur.length);
   $('kEnergy').textContent = cur.length ? fmtE(tE) : '0';
   $('kPower').textContent = cur.length ? fmtP(tE/HOURS) : '0';
-  $('lMin').textContent = cur.length ? '₹'+fmt(mn,2) : '-';
-  $('lAvg').textContent = cur.length ? '₹'+fmt(wL/tE,2) : '-';
-  $('lMax').textContent = cur.length ? '₹'+fmt(mx,2) : '-';
+  $('lMin').innerHTML = cur.length ? '₹'+fmt(mn,2)+'<span class="u">/kWh</span>' : '-';
+  $('lAvg').innerHTML = cur.length ? '₹'+fmt(wL/tE,2)+'<span class="u">/kWh</span>' : '-';
+  $('lMax').innerHTML = cur.length ? '₹'+fmt(mx,2)+'<span class="u">/kWh</span>' : '-';
   page = 0; renderTable(); renderCharts(); renderMap(); popup();
 }
 
