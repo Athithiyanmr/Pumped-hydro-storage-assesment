@@ -354,7 +354,8 @@ const fmt = (n,d=0) => (n==null||!isFinite(n)) ? '-' : Number(n).toLocaleString(
 const num = id => { const v = parseFloat(String($(id).value).replace(/,/g,'')); return isFinite(v) ? v : +$(id).dataset.d; };
 const unit = () => $('unit').value;
 const fmtE = mwh => fmt(mwh*UF[unit()], UD[unit()]) + ' ' + unit();
-const fmtP = mw => mw>=1000 ? fmt(mw/1000,2)+' GW' : mw>=1 ? fmt(mw,2)+' MW' : fmt(mw*1000,1)+' kW';
+// power follows the selected energy unit: kWh -> kW, MWh -> MW, GWh -> GW
+const fmtP = mw => fmt(mw*UF[unit()], UD[unit()]) + ' ' + PU[unit()];
 function lcoe(Emwh, D, n, cyc, chg){
   const Ekwh = Emwh*1000, Pmw = Emwh/HOURS, Pkw = Pmw*1000, r = LC.wacc;
   const crf = r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
