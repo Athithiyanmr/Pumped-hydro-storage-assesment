@@ -173,6 +173,15 @@ table.pt i{width:8px;height:8px;margin-right:5px}
 .tcell b,.tcell.indigo b,.tcell small{color:#000}
 .tcell button.b,.tcell button.b:hover{color:#000}
 body.editing #bEdit{background:#DCFCE7;color:#000;border-color:var(--power)}
+/* ===== light-blue header ===== */
+header{background:linear-gradient(90deg,#EAF4FC,#D3E8F8);color:var(--navy);border-bottom:1px solid var(--line);box-shadow:0 1px 3px rgba(15,23,42,.06)}
+header h1{color:var(--navy)}
+header button{background:var(--accent);color:#fff;border:0}
+header button:hover{background:#0369A1}
+.logo{background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(15,23,42,.08);border-radius:10px;padding:4px 12px}
+@media(min-width:701px){.logo{height:48px}.logo img{height:38px}}
+.logo img{width:auto;image-rendering:auto}
+
 /* ===== responsive: tablet & mobile (kept last so it wins) ===== */
 .top>*,.prow>*,.mid>*,main>*{min-width:0}
 @media(max-width:1100px){
@@ -227,7 +236,7 @@ table.pt td:nth-child(2){white-space:nowrap}
 </style></head><body>
 
 <header>
- <a class="logo" href="#" onclick="return false"><img src="data/avc-logo.png" alt="Auroville Consulting" onerror="this.parentNode.style.display='none'"></a>
+ <a class="logo" href="#" onclick="return false"><img src="data/avc-logo.svg" alt="Auroville Consulting" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='data/avc-logo.png'}else{this.parentNode.style.display='none'}"></a>
  <div><h1>QUARRY-BASED PUMPED HYDRO STORAGE ASSESSMENT — KERALA</h1></div>
  <div class="sp"></div>
  <button id="bGuide">ⓘ User guide</button>
