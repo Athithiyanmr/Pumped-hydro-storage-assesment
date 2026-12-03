@@ -173,6 +173,57 @@ table.pt i{width:8px;height:8px;margin-right:5px}
 .tcell b,.tcell.indigo b,.tcell small{color:#000}
 .tcell button.b,.tcell button.b:hover{color:#000}
 body.editing #bEdit{background:#DCFCE7;color:#000;border-color:var(--power)}
+/* ===== responsive: tablet & mobile (kept last so it wins) ===== */
+.top>*,.prow>*,.mid>*,main>*{min-width:0}
+@media(max-width:1100px){
+ .top,.prow{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .top>.dcard,.prow>.tcell{grid-column:1/-1}
+ .charts{grid-template-columns:1fr;height:auto}.charts .card{height:260px}
+ .gg{grid-template-columns:1fr}
+}
+@media(max-width:1280px){
+ .mid{display:flex;flex-direction:column;height:auto;gap:10px}
+ #mapwrap{order:1;height:auto}
+ #tableCol{order:2;height:560px}
+ #lcoeCol{order:3;height:auto}
+ #lcoeCol .body{overflow:visible}
+ #map{flex:none;height:440px}
+}
+@media(max-width:1280px){
+ #info{position:static;width:auto;max-width:none;max-height:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none}
+}
+@media(max-width:700px){
+ header{padding:8px 12px;gap:8px}
+ header h1{font-size:12.5px;line-height:1.25}
+ .logo{height:34px;padding:3px 8px}.logo img{height:24px}
+ main{padding:8px;gap:8px}
+ .kpi{padding:8px}.kpi b{font-size:19px;word-break:break-word}.kpi span,.kpi small{font-size:9.5px}
+ .card.p{padding:6px}.p .v{font-size:15px}.p label{font-size:10px}.p small{font-size:9px}
+ .p input{width:90%;font-size:16px}
+ .btns .b{font-size:10px;padding:6px 2px}
+ #map{height:360px}
+ .tb{flex-wrap:wrap}.tb b{flex-basis:100%}
+ .tb input{flex:1;width:auto!important;font-size:16px}.tb select{font-size:16px}
+ #tbl table{min-width:540px}
+ .pgbar{flex-wrap:wrap;justify-content:center}.pgbar #pInfo{order:-1;flex-basis:100%}
+ .vb{padding:5px 10px}
+ .insbar span{display:none}#bCharts{width:100%}
+ .charts .card{height:240px}
+ #modal{padding:8px}#modal .in{padding:10px}
+ #nodata{width:86%;padding:12px}
+ .dcard select{font-size:16px}
+ .mini{gap:6px}.mini .lc b{font-size:18px}
+ .legend{gap:2px 10px}
+}
+table.pt td:nth-child(2){white-space:nowrap}
+.pt1 td:nth-child(3){white-space:nowrap}
+/* ===== table fit on desktop ===== */
+.mid{grid-template-columns:340px minmax(0,1fr) minmax(500px,29%)}
+#tbl th,#tbl td{padding-left:4px;padding-right:4px}
+#tbl th:nth-child(2),#tbl td:nth-child(2){padding-right:8px}
+#tbl td{font-size:10.5px}
+.vb{padding:3px 8px}
+@media(max-width:1280px){.mid{grid-template-columns:none}}
 </style></head><body>
 
 <header>
@@ -209,7 +260,7 @@ body.editing #bEdit{background:#DCFCE7;color:#000;border-color:var(--power)}
  </div>
 
  <div class="mid">
-  <div class="card col"><div class="hd">LCOE SUMMARY & REFERENCE</div>
+  <div class="card col" id="lcoeCol"><div class="hd">LCOE SUMMARY & REFERENCE</div>
    <div class="body">
     <div class="sect">LCOE ACROSS FILTERED PAIRS</div>
     <div class="mini">
@@ -226,7 +277,7 @@ body.editing #bEdit{background:#DCFCE7;color:#000;border-color:var(--power)}
   <div class="card col" id="mapwrap"><div class="hd">INTERACTIVE RESERVOIR & LINK MAP</div><div id="map"></div><div id="info"></div><div id="diag"></div>
    <div id="nodata"><b id="ndT"></b><span>Data for this district has not been added yet.</span><button class="b" id="bBack">← Back to Kollam</button></div></div>
 
-  <div class="card col"><div class="tb"><b id="tTitle" style="flex:1;font-size:10.5px;letter-spacing:.4px">RANKED PAIRS (0)</b>
+  <div class="card col" id="tableCol"><div class="tb"><b id="tTitle" style="flex:1;font-size:10.5px;letter-spacing:.4px">RANKED PAIRS (0)</b>
     <input id="q" placeholder="Search quarry ID…" style="width:120px"><select id="sort"></select></div>
    <div id="tbl"></div>
    <div class="pgbar"><button class="b" id="pF">⏮</button><button class="b" id="pP">‹ Prev</button><span id="pInfo" style="flex:1;text-align:center;font-weight:700;font-size:11px"></span><button class="b" id="pN">Next ›</button><button class="b" id="pL">⏭</button></div></div>
@@ -516,6 +567,7 @@ function goPair(p){
   selPair = p; renderMap(); renderTable(); popup();
   const fs = [quarries[p.up], quarries[p.lo]].filter(Boolean);
   if (fs.length){ const b = L.geoJSON(fs).getBounds(); if (b.isValid()) map.fitBounds(b.pad(0.5), {maxZoom:17}); }
+  if (window.matchMedia('(max-width:1280px)').matches) $('mapwrap').scrollIntoView({behavior:'smooth', block:'start'});
 }
 function clearSel(){ if (!selPair) return; selPair = null; renderMap(); renderTable(); popup(); }
 map.on('click', clearSel);
@@ -613,6 +665,8 @@ $('bCharts').onclick = () => {
   $('bCharts').textContent = open ? '📊 Hide Insights ▴' : '📊 Show Insights ▾';
   if (open){ requestAnimationFrame(() => { Object.values(charts).forEach(ch => { ch.resize(); ch.update(); }); c.scrollIntoView({behavior:'smooth', block:'nearest'}); }); }
 };
+window.addEventListener('resize', () => map.invalidateSize());
+window.addEventListener('orientationchange', () => setTimeout(() => map.invalidateSize(), 250));
 $('bGuide').onclick = () => $('modal').style.display = 'block';
 $('bClose').onclick = () => $('modal').style.display = 'none';
 $('modal').onclick = e => { if (e.target.id === 'modal') $('modal').style.display = 'none'; };
