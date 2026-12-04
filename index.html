@@ -233,6 +233,10 @@ table.pt td:nth-child(2){white-space:nowrap}
 #tbl td{font-size:10.5px}
 .vb{padding:3px 8px}
 @media(max-width:1280px){.mid{grid-template-columns:none}}
+table.pt.pt3 th{text-align:left}
+table.pt.pt3 td:nth-child(1){white-space:nowrap;color:var(--muted);width:1%}
+table.pt.pt3 td:nth-child(2){white-space:normal;text-align:left;font-variant-numeric:normal}
+@media(min-width:1281px){#info{left:54px}}
 </style></head><body>
 
 <header>
@@ -316,9 +320,11 @@ table.pt td:nth-child(2){white-space:nowrap}
    <dt>Energy</dt><dd>Gross gravitational storage, E = ρ·g·H·V.</dd>
    <dt>Power</dt><dd>Energy ÷ 6 hours of discharge.</dd>
    <dt>Volume match (%)</dt><dd>(smaller usable volume ÷ larger usable volume) × 100.</dd>
-   <dt>H/D (%)</dt><dd>Head ÷ distance × 100: hydraulic slope and relative penstock cost.</dd></dl></div>
+   <dt>H/D (%)</dt><dd>Head ÷ distance × 100: the hydraulic slope. A steeper link needs a shorter penstock for the same head.</dd></dl></div>
   <div class="card gc"><div class="hd">LCOE ASSUMPTIONS</div><dl>
-   <dt>LCOE (₹/kWh)</dt><dd>Annualised CAPEX (powerhouse, reservoirs, penstock) + O&M per kWh delivered, plus charging cost ÷ round-trip efficiency.</dd>
+   <dt>LCOE (₹/kWh)</dt><dd>Annualised equipment CAPEX plus O&amp;M, divided by the energy delivered each year, plus the charging cost divided by the round-trip efficiency of the selected machines.</dd>
+   <dt>Equipment CAPEX</dt><dd>Pump motor power × pump cost per kW + generator power × turbine cost per kW (a single combined unit is sized for the larger of the two). Costs come from the equipment table (converted to ₹).</dd>
+   <dt>Equipment selection</dt><dd>For each pair, only pumps and turbines whose head range includes the pair's head are considered. The combination with the lowest LCOE is chosen automatically and shown in the pair details. Pairs whose head is outside every range show "-".</dd>
    <dt>Charging cost</dt><dd>Off-peak tariff for pumping (default ₹2.50/kWh). Editable under Advanced → ✎ Edit.</dd>
    <dt>Project life n</dt><dd>Years used to annualise capital cost (default 40). Editable under Advanced → ✎ Edit.</dd>
    <dt>Annual cycles</dt><dd>Full cycles per year (default 300). Editable under Advanced → ✎ Edit.</dd></dl></div>
@@ -343,10 +349,12 @@ const DISTRICTS = {
   'Kasaragod':          {ready:false}
 };
 const HOURS = 6, RHO_G = 2.725e-6, PAGE = 15, MAX_LINKS = 3000;
-const LC = {capexKW:45000, capexKWh:3000, penstock:15000, opex:0.015, wacc:0.09, rte:0.78};
+const LC = {opex:0.015, wacc:0.09};   // O&M share of CAPEX per year, discount rate
+const PUMP_HOURS = 6;               // assumed pumping (charging) window, hours
+let EQUIP = [], EQUIP_META = {};     // pump/turbine combinations loaded from data/equipment.json
 const UF = {kWh:1000, MWh:1, GWh:0.001}, UD = {kWh:1, MWh:2, GWh:4}, PU = {kWh:'kW', MWh:'MW', GWh:'GW'};
 const COL = {up:'#0284C7', lo:'#D97706', both:'#A78BFA', link:'#8B4513'};
-const SORTS = {Energy:(a,b)=>b.E-a.E, LCOE:(a,b)=>a.lcoe-b.lcoe, Head:(a,b)=>b.H-a.H, 'H/D':(a,b)=>b.hd-a.hd, Volume:(a,b)=>b.pv-a.pv, Distance:(a,b)=>a.D-b.D};
+const SORTS = {Energy:(a,b)=>b.E-a.E, LCOE:(a,b)=>(a.lcoe ?? 1e18)-(b.lcoe ?? 1e18), Head:(a,b)=>b.H-a.H, 'H/D':(a,b)=>b.hd-a.hd, Volume:(a,b)=>b.pv-a.pv, Distance:(a,b)=>a.D-b.D};
 
 // ================= HELPERS =================
 const $ = id => document.getElementById(id);
@@ -356,12 +364,27 @@ const unit = () => $('unit').value;
 const fmtE = mwh => fmt(mwh*UF[unit()], UD[unit()]) + ' ' + unit();
 // power follows the selected energy unit: kWh -> kW, MWh -> MW, GWh -> GW
 const fmtP = mw => fmt(mw*UF[unit()], UD[unit()]) + ' ' + PU[unit()];
-function lcoe(Emwh, D, n, cyc, chg){
-  const Ekwh = Emwh*1000, Pmw = Emwh/HOURS, Pkw = Pmw*1000, r = LC.wacc;
-  const crf = r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
-  const capex = Pkw*LC.capexKW + Ekwh*LC.capexKWh + Pmw*D*LC.penstock;
-  return capex*(crf+LC.opex)/(Ekwh*cyc) + chg/LC.rte;
+// ---- Equipment selection by head: valid combinations -> cheapest LCOE wins ----
+const validCombos = H => EQUIP.filter(c => H >= c.pumpMin && H <= c.pumpMax && H >= c.turbMin && H <= c.turbMax);
+function evalCombo(c, Emwh, n, cyc, chg){
+  const Ekwh = Emwh*1000;
+  const pHyd   = Ekwh/HOURS;                 // kW, gross hydraulic discharge power
+  const pGen   = pHyd*c.etaT;                // generator output, kW
+  const pMotor = (Ekwh/PUMP_HOURS)/c.etaP;   // pump motor input, kW
+  const capex  = c.machines === 1 ? c.pumpCost*Math.max(pMotor, pGen) : pMotor*c.pumpCost + pGen*c.turbCost;
+  const r = LC.wacc, crf = r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
+  const delivered = Ekwh*c.etaT*cyc;         // kWh delivered per year
+  return {lcoe: capex*(crf+LC.opex)/delivered + chg/(c.etaP*c.etaT), capex, pMotor, pGen};
 }
+function bestCombo(p, n, cyc, chg){
+  let best = null;
+  (p.valid || []).forEach(c => {
+    const r = evalCombo(c, p.E, n, cyc, chg);
+    if (!best || r.lcoe < best.lcoe - 1e-9 || (Math.abs(r.lcoe - best.lcoe) <= 1e-9 && r.capex < best.capex)) best = Object.assign({combo:c}, r);
+  });
+  return best;
+}
+const fmtINR = v => v >= 1e7 ? '₹ ' + fmt(v/1e7, 2) + ' crore' : v >= 1e5 ? '₹ ' + fmt(v/1e5, 2) + ' lakh' : '₹ ' + fmt(v, 0);
 const qid = p => String(p.quarry_uid ?? p.QUARRY_UID ?? p.uid ?? p.UID ?? p.name ?? p.Name ?? p.id ?? '');
 
 // ================= CRS AUTO-FIX =================
@@ -469,7 +492,8 @@ async function load(name){
   const token = ++loadToken; $('nodata').style.display = 'none';
   $('status').style.display = 'block'; $('status').style.color = ''; $('status').textContent = '● Loading ' + name + '…';
   const d = DISTRICTS[name], get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' → HTTP ' + r.status); return r.json(); });
-  const [pj, qj] = await Promise.all([get(d.folder + '/pairs.geojson'), get(d.folder + '/quarries.geojson'), loadBoundary()]);
+  const [pj, qj, , ej] = await Promise.all([get(d.folder + '/pairs.geojson'), get(d.folder + '/quarries.geojson'), loadBoundary(), get('data/equipment.json')]);
+  EQUIP = ej.combos || []; EQUIP_META = ej.meta || {};
   if (token !== loadToken) return;   // user switched district while loading
   notes = [fixCRS(pj,'pairs'), fixCRS(qj,'quarries'), boundaryNote].filter(Boolean);
   setActive(name);   // highlight + zoom to this district
@@ -486,7 +510,7 @@ async function load(name){
     p.pv = Math.min(p.uv,p.lv); p.hd = p.H/p.D*100;
     const mx = Math.max(p.uv,p.lv);
     p.match = isFinite(+q.volume_match_pct) ? +q.volume_match_pct/100 : (mx>0 ? p.pv/mx : 0);
-    p.E = RHO_G*p.H*p.pv; all.push(p);
+    p.E = RHO_G*p.H*p.pv; p.valid = validCombos(p.H); all.push(p);
   });
   window._dbg = {qprops:Object.keys(qf[0]?.properties||{}), pprops:Object.keys(pj.features[0]?.properties||{})};
   loadedD = name; $('status').style.display = 'none';
@@ -500,11 +524,12 @@ function apply(fit){
   const chg=num('chg'), yrs=num('yrs'), cyc=num('cyc');
   cur = all.filter(p => p.H>=hMin-1e-6 && p.pv>=vMin-1e-6 && p.D<=dMax+1e-6 && p.match*100>=mMin-1e-6 && p.hd>=hdMin-1e-6);
   roles = {};
-  let tE=0, wL=0, mn=Infinity, mx=-Infinity;
+  let tE=0, tEl=0, nL=0, wL=0, mn=Infinity, mx=-Infinity;
   cur.forEach(p => {
-    p.lcoe = lcoe(p.E, p.D, yrs, cyc, chg);
+    p.best = bestCombo(p, yrs, cyc, chg); p.lcoe = p.best ? p.best.lcoe : null;
     (roles[p.up] = roles[p.up]||{}).up = true; (roles[p.lo] = roles[p.lo]||{}).lo = true;
-    tE += p.E; wL += p.lcoe*p.E; mn = Math.min(mn,p.lcoe); mx = Math.max(mx,p.lcoe);
+    tE += p.E;
+    if (p.lcoe != null){ nL++; tEl += p.E; wL += p.lcoe*p.E; mn = Math.min(mn,p.lcoe); mx = Math.max(mx,p.lcoe); }
   });
   cur.sort(SORTS[sortKey]); cur.forEach((p,i)=>p.rank=i+1);
   if (selPair && !cur.includes(selPair)) selPair = cur.find(p => p.no === selPair.no) || null;
@@ -512,9 +537,9 @@ function apply(fit){
   $('kPairs').textContent = fmt(cur.length);
   $('kEnergy').textContent = cur.length ? fmtE(tE) : '0';
   $('kPower').textContent = cur.length ? fmtP(tE/HOURS) : '0';
-  $('lMin').textContent = cur.length ? fmt(mn,2) : '-';
-  $('lAvg').textContent = cur.length ? fmt(wL/tE,2) : '-';
-  $('lMax').textContent = cur.length ? fmt(mx,2) : '-';
+  $('lMin').textContent = nL ? fmt(mn,2) : '-';
+  $('lAvg').textContent = nL ? fmt(wL/tEl,2) : '-';
+  $('lMax').textContent = nL ? fmt(mx,2) : '-';
   page = 0; renderTable(); renderCharts(); renderMap(); popup();
 }
 
@@ -584,9 +609,16 @@ map.on('click', clearSel);
 function popup(){
   const el = $('info');
   if (!selPair){ el.style.display = 'none'; return; }
-  const p = selPair, u = unit(), pw = fmtP(p.E/HOURS).split(' ');
+  const p = selPair, u = unit(), pw = fmtP(p.E/HOURS).split(' '), b = p.best, c = b && b.combo;
   const lim = x => x ? ' <span class="lim" title="Limiting (smaller) reservoir governs storage">◄ limiting</span>' : '';
   const row = (k, v, un, cls) => `<tr class="${cls||''}"><td>${k}</td><td>${v}</td><td>${un}</td></tr>`;
+  const eq = c ? `
+      <tr><td>Combination</td><td>#${c.id} · ${c.machines === 1 ? 'single combined unit' : 'separate pump + turbine'}</td></tr>
+      <tr><td>Pump</td><td>${c.pump} (η ${fmt(c.etaP*100)}%)</td></tr>
+      ${c.machines === 1 ? '' : `<tr><td>Turbine</td><td>${c.turbine} (η ${fmt(c.etaT*100)}%)</td></tr>`}
+      <tr><td>Round-trip eff.</td><td>${fmt(c.etaP*c.etaT*100, 1)}%</td></tr>
+      <tr><td>Equipment CAPEX</td><td>${fmtINR(b.capex)}</td></tr>`
+    : `<tr><td>Equipment</td><td>No pump/turbine in the table covers a head of ${fmt(p.H,1)} m</td></tr>`;
   el.style.display = 'block';
   el.innerHTML = `
    <div class="pt-h"><span>PAIR #${p.rank} &nbsp;·&nbsp; SELECTED</span><button id="clr" title="Clear selection">✕</button></div>
@@ -607,8 +639,11 @@ function popup(){
       ${row('Volume match', fmt(p.match*100), '%')}
       ${row('Energy storage', fmt(p.E*UF[u], UD[u]), u, 'e')}
       ${row('Power (6 h)', pw[0], pw[1], 'w')}
-      ${row('LCOE', '₹ ' + fmt(p.lcoe,2), '/ kWh', 'l')}
+      ${row('LCOE', p.lcoe == null ? '-' : '₹ ' + fmt(p.lcoe,2), '/ kWh', 'l')}
      </tbody></table>
+    <table class="pt pt3">
+     <thead><tr><th colspan="2">Selected equipment (cheapest valid for this head)</th></tr></thead>
+     <tbody>${eq}</tbody></table>
    </div>`;
   $('clr').onclick = clearSel;
   L.DomEvent.disableClickPropagation(el);
@@ -645,8 +680,8 @@ function renderCharts(){
 
 // ================= EXPORT / CONTROLS =================
 $('bExp').onclick = () => {
-  const head = ['district','rank','upper','lower','head_m','distance_m','head_dist_pct','pair_volume_m3','volume_match_pct','energy_MWh','power_MW','lcoe'];
-  const rows = cur.slice(0,5000).map((p,i) => [$('dist').value, i+1, p.up, p.lo, p.H.toFixed(2), Math.round(p.D), p.hd.toFixed(3), Math.round(p.pv), (p.match*100).toFixed(1), p.E.toFixed(5), (p.E/HOURS).toFixed(5), p.lcoe.toFixed(3)]);
+  const head = ['district','rank','upper','lower','head_m','distance_m','head_dist_pct','pair_volume_m3','volume_match_pct','energy_MWh','power_MW','lcoe','combination','pump','turbine','equipment_capex_inr'];
+  const rows = cur.slice(0,5000).map((p,i) => [$('dist').value, i+1, p.up, p.lo, p.H.toFixed(2), Math.round(p.D), p.hd.toFixed(3), Math.round(p.pv), (p.match*100).toFixed(1), p.E.toFixed(5), (p.E/HOURS).toFixed(5), p.lcoe == null ? '' : p.lcoe.toFixed(3), p.best ? p.best.combo.id : '', p.best ? '"' + p.best.combo.pump + '"' : '', p.best ? '"' + p.best.combo.turbine + '"' : '', p.best ? Math.round(p.best.capex) : '']);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([[head].concat(rows).map(r => r.join(',')).join('\n')], {type:'text/csv'}));
   a.download = 'phs_pairs_' + $('dist').value.toLowerCase() + '.csv'; a.click();
