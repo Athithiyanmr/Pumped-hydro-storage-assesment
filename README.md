@@ -163,9 +163,6 @@ Cost constants are set in the `LC` object at the top of the script in `index.htm
 
 HTML, CSS and vanilla JavaScript · [Leaflet](https://leafletjs.com) · [Chart.js](https://www.chartjs.org) · Data prepared in Google Earth Engine.
 
-## License
-
-Add a license before sharing the code or data more widely (for example MIT for code, CC BY 4.0 for data), and confirm usage terms for any third-party data used to derive the quarry layers.
 
 ## Contact
 
