@@ -243,32 +243,48 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 <div id="modal"><div class="in">
 <div class="gh"><h2>User guide</h2><button class="b" id="bClose">✕ Close</button></div>
 <div class="gg"><div>
-<div class="card gc"><div class="hd">CLOSED-LOOP PHES SCHEMATIC</div><div style="padding:8px 12px;color:var(--muted)">Off-peak electricity pumps water from the lower quarry to the upper quarry. At peak demand, water flows back down through a penstock and turbine to generate power.</div><img src="data/phes.gif" alt="" onerror="this.style.display='none'"></div>
+
 <div class="card gc"><div class="hd">HOW TO USE</div><dl>
-<dt>1. District &amp; unit</dt><dd>Pick a district from the dropdown or click it on the map, or choose <b>All Kerala</b> to combine every district that has data (the state boundary is outlined and totals cover all districts). Districts without data are marked "yet to be added": selecting one zooms there and shows "no data"; choose Kollam to return. Choose the energy unit (kWh / MWh / GWh) beside the district.</dd>
-<dt>2. Set criteria</dt><dd>The boxes under <b>Pairing criteria</b> are editable. Type a new value and results update instantly.</dd>
-<dt>3. Advanced criteria</dt><dd>Click <b>⚙ Advanced</b> to show Head / Distance, Charging cost, Project life (n) and Annual cycles. They change both the filtering and the LCOE. <b>↺ Reset</b> restores every value to its default.</dd>
-<dt>4. Inspect a pair</dt><dd>Click <b>View</b> on a row in the Ranked Pairs table, or click a quarry on the map, to zoom to that pair. A slim bar under the map shows its LCOE and the selected pump / turbine technology. Click <b>✕ Clear</b> or an empty part of the map to clear. Search by quarry ID, and click any column header to sort; click again to reverse.</dd>
-<dt>5. Map legend</dt><dd>Click <b>ⓘ Legend</b> at the bottom right of the map to expand or collapse it.</dd>
-<dt>6. Insights</dt><dd>Click <b>📊 Show Insights</b> below the map and table to open charts of energy and number of pairs against H/D ratio, usable volume and head.</dd>
-<dt>7. Export</dt><dd><b>⬇ CSV</b> in the Ranked Pairs toolbar downloads the filtered, ranked pairs.</dd>
+<dt>1. Choose a district and unit</dt><dd>Pick a district from the dropdown, or click it on the map. Choose <b>All Kerala</b> to combine every district that has data: the state boundary is outlined and the totals cover all those districts. Districts marked "yet to be added" show a "no data" message; choose Kollam to return. Use the unit dropdown to show energy in kWh, MWh or GWh (power follows: kW, MW, GW).</dd>
+
+<dt>2. Set the pairing criteria</dt><dd>The boxes under <b>Pairing criteria</b> (Head, Usable volume, Distance, Volume match) are editable. Type a new value and the results update instantly. <b>↺ Reset</b> restores the defaults.</dd>
+
+<dt>3. Advanced criteria</dt><dd>Click <b>⚙ Advanced</b> to show Head / Distance, Charging cost, Project life (n) and Annual cycles. These change both the filtering and the LCOE.</dd>
+
+<dt>4. Read the summary</dt><dd>The cards at the top show the number of reservoirs and pairings, total energy storage and total power for the filtered pairs. The <b>LCOE summary</b> on the left shows the minimum, average and maximum LCOE, with the formula and your current assumptions.</dd>
+
+<dt>5. Inspect a pair</dt><dd>Click <b>View</b> on a row in the Ranked Pairs table, or click a quarry on the map, to zoom to that pair. A slim bar under the map shows its LCOE and the selected pump / turbine technology. Click <b>✕ Clear</b> or an empty part of the map to clear it.</dd>
+
+<dt>6. Search and sort</dt><dd>Search by quarry ID above the table. Click any column header (pair, head, distance, H/D, energy, power, LCOE) to sort; click again to reverse. The # column shows the position in the current sort.</dd>
+
+<dt>7. Map legend</dt><dd>Click <b>ⓘ Legend</b> at the bottom right of the map to show or hide the legend.</dd>
+
+<dt>8. Insights</dt><dd>Click <b>📊 Show Insights</b> below the map and table to open charts of energy and number of pairs against H/D ratio, usable volume and head.</dd>
+
+<dt>9. Export</dt><dd><b>⬇ CSV</b> in the Ranked Pairs toolbar downloads the filtered, ranked pairs (including the selected machines and equipment CAPEX).</dd>
 </dl></div>
+
+<div class="card gc"><div class="hd">CLOSED-LOOP PHES SCHEMATIC</div><div style="padding:8px 12px;color:var(--muted)">Off-peak electricity pumps water from the lower quarry to the upper quarry. At peak demand, water flows back down through a penstock and turbine to generate power.</div><img src="data/phes.gif" alt="" onerror="this.style.display='none'"></div>
+
 </div><div>
+
 <div class="card gc"><div class="hd">DEFINITIONS</div><dl>
-<dt>Head (m)</dt><dd>Elevation difference between upper and lower reservoir.</dd>
-<dt>Usable volume (m³)</dt><dd>80% of the estimated pit volume; for a pair the smaller one governs.</dd>
+<dt>Head (m)</dt><dd>Elevation difference between the upper and lower reservoir.</dd>
+<dt>Usable volume (m³)</dt><dd>80% of the estimated pit volume. For a pair, the smaller of the two governs.</dd>
 <dt>Distance</dt><dd>Shortest horizontal distance between the two reservoirs.</dd>
+<dt>Volume match (%)</dt><dd>(Smaller usable volume ÷ larger usable volume) × 100.</dd>
+<dt>H/D (%)</dt><dd>Head ÷ distance × 100: the hydraulic slope. A steeper link needs a shorter penstock for the same head.</dd>
 <dt>Energy</dt><dd>Gross gravitational storage, E = ρ·g·H·V.</dd>
-<dt>Power</dt><dd>Energy ÷ 6 hours of discharge.</dd>
-<dt>Volume match (%)</dt><dd>(smaller usable volume ÷ larger usable volume) × 100.</dd>
-<dt>H/D (%)</dt><dd>Head ÷ distance × 100: the hydraulic slope. A steeper link needs a shorter penstock for the same head.</dd></dl></div>
-<div class="card gc"><div class="hd">LCOE ASSUMPTIONS</div><dl>
+<dt>Power</dt><dd>Energy ÷ 6 hours of discharge.</dd></dl></div>
+
+<div class="card gc"><div class="hd">LCOE: WHAT IT IS BASED ON</div><dl>
+<dt>Note on the data</dt><dd><b>The equipment costs and efficiencies currently used are demo data.</b> LCOE values are indicative only and will be updated once the actual data is finalised.</dd>
 <dt>LCOE (₹/kWh)</dt><dd>Annualised equipment CAPEX plus O&amp;M, divided by the energy delivered each year, plus the charging cost divided by the round-trip efficiency of the selected machines.</dd>
-<dt>Equipment CAPEX</dt><dd>Pump motor power × pump cost per kW + generator power × turbine cost per kW (a single combined unit is sized for the larger of the two). Costs come from the equipment table (converted to ₹).</dd>
-<dt>Equipment selection</dt><dd>For each pair, only pumps and turbines whose head range includes the pair's head are considered. The combination with the lowest LCOE is chosen automatically and shown in the bar under the map. Pairs whose head is outside every range show "-".</dd>
-<dt>Charging cost</dt><dd>Off-peak tariff for pumping (default ₹2.50/kWh). Editable under Advanced.</dd>
-<dt>Project life n</dt><dd>Years used to annualise capital cost (default 40). Editable under Advanced.</dd>
-<dt>Annual cycles</dt><dd>Full cycles per year (default 300). Editable under Advanced.</dd></dl></div>
+<dt>Equipment CAPEX</dt><dd>Pump motor power × pump cost per kW + generator power × turbine cost per kW (a single combined unit is sized for the larger of the two). It covers pumping and generating equipment only, not civil, storage or penstock costs.</dd>
+<dt>Equipment selection</dt><dd>For each pair, only pumps and turbines whose head range includes the pair's head are considered. The lowest-LCOE combination is chosen automatically and shown in the bar under the map. Pairs whose head is outside every range show "-".</dd>
+<dt>Fixed assumptions</dt><dd>Discount rate 9%, O&amp;M 1.5% of CAPEX per year, 6-hour pumping and discharge window.</dd>
+<dt>Editable assumptions (Advanced)</dt><dd>Charging cost (default ₹2.50/kWh), project life n (default 40 years) and annual cycles (default 300 per year).</dd></dl></div>
+
 </div></div>
 </div></div>
 
