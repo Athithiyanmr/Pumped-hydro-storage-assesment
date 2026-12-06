@@ -83,7 +83,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .frac>span:last-child{padding:2px 4px 0}
 .formula .fu{font-size:9px;color:var(--muted);font-weight:600;text-align:left;width:100%}
 
-/* map, collapsible legend */
+/* map + collapsible legend */
 #mapwrap{position:relative}#map{flex:1;min-height:0}
 #diag{display:none}
 .leaflet-interactive:focus,.leaflet-container path:focus,.leaflet-container svg:focus{outline:none}
@@ -94,21 +94,16 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .maplegend:not(.collapsed) .lgt{margin-bottom:3px;padding-bottom:3px;border-bottom:1px solid var(--line)}
 .maplegend.collapsed .lgb{display:none}
 
-/* selected-pair card: LCOE + technology only */
-#info{position:absolute;top:10px;right:10px;z-index:900;width:205px;overflow:hidden;background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.25);display:none}
-#info.min .pt-b{display:none}
-.pt-h{display:flex;align-items:center;gap:2px;background:var(--navy);color:#fff;padding:3px 8px;font-size:9px;font-weight:700;letter-spacing:.5px}
-.pt-h span{flex:1}.pt-h button{border:0;background:transparent;color:#fff;font-size:12px;cursor:pointer;padding:0 3px;line-height:1}
-.pt-b{padding:5px 7px 6px}
-.lc2{display:flex;align-items:baseline;gap:4px;margin-bottom:4px}
-.lc2 span{font-size:8.5px;font-weight:700;letter-spacing:.5px;color:var(--muted)}
-.lc2 b{font-size:17px;color:var(--lcoe);line-height:1}
-.lc2 small{font-size:8.5px;font-weight:700;color:var(--muted)}
-table.pt{width:100%;border-collapse:collapse;font-size:9px}
-table.pt td{padding:2px 0;border-top:1px solid #E2EEF7;font-weight:600;text-align:right;white-space:normal;background:none!important}
-table.pt td:first-child{text-align:left;color:var(--muted);white-space:nowrap;width:1%;padding-right:8px}
-table.pt tbody tr{cursor:default}
-.noeq{font-size:9px;color:var(--muted);font-weight:600}
+/* selected-pair bar under the map: LCOE + technology only */
+#info{display:none;flex:none;align-items:center;flex-wrap:wrap;gap:4px 14px;padding:6px 12px;background:#fff;border-top:1px solid var(--line);font-size:10.5px}
+#info .pn{font-weight:800;color:var(--navy);letter-spacing:.4px}
+#info .lcv{display:flex;align-items:baseline;gap:4px}
+#info .lcv span{font-size:9px;font-weight:700;letter-spacing:.5px;color:var(--muted)}
+#info .lcv b{font-size:16px;color:var(--lcoe)}
+#info .lcv small{font-size:9.5px;font-weight:700;color:var(--muted)}
+#info .tech{flex:1;min-width:220px;font-weight:600}
+#info .tech i,#info .tech em{font-style:normal;color:var(--muted)}
+#info .tech i{font-weight:700}
 
 #nodata{display:none;position:absolute;z-index:950;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.97);border:1px solid var(--line);border-top:4px solid #EAB308;border-radius:10px;padding:14px 22px;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.3)}
 #nodata b{display:block;font-size:16px;color:var(--navy)}#nodata span{display:block;color:var(--muted);margin:4px 0 10px;font-weight:600}
@@ -149,7 +144,6 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
   #mapwrap{order:1;height:auto}#tableCol{order:2;height:560px}#lcoeCol{order:3;align-self:stretch}
   #lcoeCol .body{overflow:visible}#lcoeCol .mini{grid-template-columns:repeat(3,1fr)}
   #map{flex:none;height:440px}
-  #info{position:static;top:auto;right:auto;width:auto;max-width:none;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none}
 }
 @media(max-width:1100px){
   .top,.prow{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -254,7 +248,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 <dt>1. District &amp; unit</dt><dd>Pick a district from the dropdown or click it on the map, or choose <b>All Kerala</b> to combine every district that has data (the state boundary is outlined and totals cover all districts). Districts without data are marked "yet to be added": selecting one zooms there and shows "no data"; choose Kollam to return. Choose the energy unit (kWh / MWh / GWh) beside the district.</dd>
 <dt>2. Set criteria</dt><dd>The boxes under <b>Pairing criteria</b> are editable. Type a new value and results update instantly.</dd>
 <dt>3. Advanced criteria</dt><dd>Click <b>⚙ Advanced</b> to show Head / Distance, Charging cost, Project life (n) and Annual cycles. They change both the filtering and the LCOE. <b>↺ Reset</b> restores every value to its default.</dd>
-<dt>4. Inspect a pair</dt><dd>Click <b>View</b> on a row in the Ranked Pairs table, or click a quarry on the map, to zoom to that pair. A small card at the top right of the map shows its LCOE and the selected pump / turbine technology (use – to collapse it). Click ✕ or an empty part of the map to clear. Search by quarry ID, and click any column header to sort; click again to reverse.</dd>
+<dt>4. Inspect a pair</dt><dd>Click <b>View</b> on a row in the Ranked Pairs table, or click a quarry on the map, to zoom to that pair. A slim bar under the map shows its LCOE and the selected pump / turbine technology. Click <b>✕ Clear</b> or an empty part of the map to clear. Search by quarry ID, and click any column header to sort; click again to reverse.</dd>
 <dt>5. Map legend</dt><dd>Click <b>ⓘ Legend</b> at the bottom right of the map to expand or collapse it.</dd>
 <dt>6. Insights</dt><dd>Click <b>📊 Show Insights</b> below the map and table to open charts of energy and number of pairs against H/D ratio, usable volume and head.</dd>
 <dt>7. Export</dt><dd><b>⬇ CSV</b> in the Ranked Pairs toolbar downloads the filtered, ranked pairs.</dd>
@@ -271,7 +265,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 <div class="card gc"><div class="hd">LCOE ASSUMPTIONS</div><dl>
 <dt>LCOE (₹/kWh)</dt><dd>Annualised equipment CAPEX plus O&amp;M, divided by the energy delivered each year, plus the charging cost divided by the round-trip efficiency of the selected machines.</dd>
 <dt>Equipment CAPEX</dt><dd>Pump motor power × pump cost per kW + generator power × turbine cost per kW (a single combined unit is sized for the larger of the two). Costs come from the equipment table (converted to ₹).</dd>
-<dt>Equipment selection</dt><dd>For each pair, only pumps and turbines whose head range includes the pair's head are considered. The combination with the lowest LCOE is chosen automatically and shown in the pair card. Pairs whose head is outside every range show "-".</dd>
+<dt>Equipment selection</dt><dd>For each pair, only pumps and turbines whose head range includes the pair's head are considered. The combination with the lowest LCOE is chosen automatically and shown in the bar under the map. Pairs whose head is outside every range show "-".</dd>
 <dt>Charging cost</dt><dd>Off-peak tariff for pumping (default ₹2.50/kWh). Editable under Advanced.</dd>
 <dt>Project life n</dt><dd>Years used to annualise capital cost (default 40). Editable under Advanced.</dd>
 <dt>Annual cycles</dt><dd>Full cycles per year (default 300). Editable under Advanced.</dd></dl></div>
@@ -415,7 +409,7 @@ function selectDistrict(name){
   const d = DISTRICTS[name]; if (!d) return;
   $('dist').value = name; curD = name; selPair = null;
   if (d.ready){
-    if (loadedD === name){ $('nodata').style.display = 'none'; setActive(name); return; }
+    if (loadedD === name){ $('nodata').style.display = 'none'; popup(); setActive(name); return; }
     load(name).catch(showErr);
   } else showNoData(name);
 }
@@ -600,43 +594,33 @@ $('q').oninput = e => { query = e.target.value.trim().toLowerCase(); page = 0; r
 // ================= SELECTION =================
 function goPair(p){
   if (!p) return;
-  selPair = p; renderMap(); renderTable(); popup();
+  selPair = p; renderMap(); renderTable(); popup();   // popup() resizes the map first, so the fit below uses the right height
   const fs = [quarries[p.up], quarries[p.lo]].filter(Boolean);
   if (fs.length){
     const b = L.geoJSON(fs).getBounds();
-    const wide = window.matchMedia('(min-width:1281px)').matches;
-    // reserve a strip along the top for the small LCOE / technology card so it never covers the reservoirs
-    if (b.isValid()) map.fitBounds(b, {paddingTopLeft:[30, wide ? 150 : 30], paddingBottomRight:[30,40], maxZoom:17});
+    if (b.isValid()) map.fitBounds(b, {padding:[50,50], maxZoom:17});
   }
   if (window.matchMedia('(max-width:1280px)').matches) $('mapwrap').scrollIntoView({behavior:'smooth', block:'start'});
 }
 function clearSel(){ if (!selPair) return; selPair = null; renderMap(); renderTable(); popup(); }
 map.on('click', clearSel);
 
-// small card: LCOE + technology only (everything else is already in the ranked table)
+// slim bar under the map: LCOE + technology only (everything else is already in the ranked table)
 function popup(){
   const el = $('info');
-  if (!selPair){ el.style.display = 'none'; return; }
+  if (!selPair){ el.style.display = 'none'; map.invalidateSize(); return; }
   const p = selPair, b = p.best, c = b && b.combo;
-  const wasMin = el.classList.contains('min');
-  const eq = c ? `<table class="pt"><tbody>
-<tr><td>Technology</td><td>${c.machines === 1 ? 'Single combined unit' : 'Separate pump + turbine'}</td></tr>
-<tr><td>Pump</td><td>${c.pump} (η ${fmt(c.etaP*100)}%)</td></tr>
-${c.machines === 1 ? '' : `<tr><td>Turbine</td><td>${c.turbine} (η ${fmt(c.etaT*100)}%)</td></tr>`}
-<tr><td>Round-trip</td><td>${fmt(c.etaP*c.etaT*100, 1)}%</td></tr>
-<tr><td>Equipment CAPEX</td><td>${fmtINR(b.capex)}</td></tr>
-</tbody></table>` : `<div class="noeq">No pump/turbine in the table covers a head of ${fmt(p.H,1)} m</div>`;
-  el.style.display = 'block';
-  el.innerHTML = `
-<div class="pt-h"><span>PAIR #${p.rank}</span><button id="minb" title="Collapse / expand">–</button><button id="clr" title="Clear selection">✕</button></div>
-<div class="pt-b">
-<div class="lc2"><span>LCOE</span><b>${p.lcoe == null ? '-' : '₹ ' + fmt(p.lcoe,2)}</b><small>/ kWh</small></div>
-${eq}
-</div>`;
-  el.classList.toggle('min', wasMin);
+  const tech = c
+    ? `<i>Technology</i> ${c.machines === 1 ? 'Single combined unit' : 'Separate pump + turbine'} · <i>Pump</i> ${c.pump} <em>(η ${fmt(c.etaP*100)}%)</em>${c.machines === 1 ? '' : ` · <i>Turbine</i> ${c.turbine} <em>(η ${fmt(c.etaT*100)}%)</em>`} · <i>Round-trip</i> ${fmt(c.etaP*c.etaT*100,1)}% · <i>CAPEX</i> ${fmtINR(b.capex)}`
+    : `No pump/turbine in the table covers a head of ${fmt(p.H,1)} m`;
+  el.style.display = 'flex';
+  el.innerHTML = `<span class="pn">PAIR #${p.rank}</span>
+<span class="lcv"><span>LCOE</span><b>${p.lcoe == null ? '-' : '₹ ' + fmt(p.lcoe,2)}</b><small>/ kWh</small></span>
+<span class="tech">${tech}</span>
+<button class="b" id="clr">✕ Clear</button>`;
   $('clr').onclick = clearSel;
-  $('minb').onclick = () => el.classList.toggle('min');
   L.DomEvent.disableClickPropagation(el);
+  map.invalidateSize();          // the map just changed height
 }
 
 // ================= CHARTS =================
