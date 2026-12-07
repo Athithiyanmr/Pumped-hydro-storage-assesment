@@ -1,6 +1,6 @@
 # Quarry-Based Pumped Hydro Storage Assessment – Kerala
 
-An interactive, browser-based screening tool for repurposing abandoned open-pit quarries into **closed-loop Pumped Hydro Energy Storage (PHES)**. It pairs an upper and a lower quarry, estimates the energy storage, power and levelised cost of each pair, and lets you filter, rank and map the results by district.
+An interactive, browser-based screening tool for repurposing abandoned open-pit quarries into **closed-loop Pumped Hydro Energy Storage (PHES)**. It pairs an upper and a lower quarry, estimates the energy storage, power, and levelised cost of each pair, and lets you filter, rank, and map the results by district.
 
 **Live demo:** https://athithiyanmr.github.io/Pumped-hydro-storage-assesment/
 
