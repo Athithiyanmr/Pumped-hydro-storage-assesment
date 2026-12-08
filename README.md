@@ -193,15 +193,3 @@ Add a license before sharing the code or data more widely (for example MIT for c
 ## Contact
 
 Auroville Consulting
-
-## Power lines and substations layer
-
-The map's **Power lines** and **Substations** layers read OpenStreetMap data saved in the repository, so the site never calls OpenStreetMap while running. To create or refresh the files, run this once on your own computer (it needs internet access):
-
-```
-pip install geopandas shapely requests
-python build_infrastructure.py                    # all of Kerala
-python build_infrastructure.py --district Kollam  # one district only
-```
-
-This writes `data/infrastructure/power_lines.geojson` and `data/infrastructure/substations.geojson`. Commit both files with `index.html`. Data © OpenStreetMap contributors (ODbL).
