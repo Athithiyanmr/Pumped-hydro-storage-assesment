@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
 Download power infrastructure (transmission lines and substations) from OpenStreetMap
-with OSMnx and save it as small GeoJSON files that the web app loads as map layers.
+through the Overpass API and save it as small GeoJSON files that the web app loads as map layers.
 
 Run it ONCE on your own computer (it needs internet access to the Overpass API), then
 commit the output files. The website itself never calls OpenStreetMap.
 
 Setup:
-    pip install osmnx geopandas shapely
+    pip install geopandas shapely requests
 
 Usage:
     python build_infrastructure.py                    # whole Kerala (all 14 districts)
@@ -23,16 +23,23 @@ Data © OpenStreetMap contributors (ODbL). The map credits OpenStreetMap automat
 import argparse
 import json
 import re
+import time
 from pathlib import Path
 
 import geopandas as gpd
+import requests
+from shapely.geometry import LineString, Point, Polygon
 
 ROOT = Path(__file__).resolve().parent
 BOUNDARY = ROOT / "data" / "boundary.geojson"
 OUT_DIR = ROOT / "data" / "infrastructure"
 
-TAGS = {"power": ["line", "minor_line", "substation"]}
 KEEP = ["power", "voltage_kv", "name", "operator"]
+MIRRORS = [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+]
 
 
 def voltage_to_kv(v):
@@ -51,6 +58,57 @@ def voltage_to_kv(v):
     return round(max(nums) / 1000, 1) if nums else None
 
 
+def build_query(bbox):
+    """Lightweight query: only ways (lines, substation areas) and substation nodes, geometry returned inline."""
+    s, w, n, e = bbox
+    b = f"({s:.5f},{w:.5f},{n:.5f},{e:.5f})"
+    return (f'[out:json][timeout:180];(way["power"~"^(line|minor_line)$"]{b};'
+            f'way["power"="substation"]{b};node["power"="substation"]{b};);out geom tags;')
+
+
+def fetch(query, servers, tries=3):
+    """POST the query, trying each server in turn, with a pause and retry when a server is busy."""
+    for url in servers:
+        for attempt in range(1, tries + 1):
+            print(f"Requesting {url} (attempt {attempt}/{tries})...")
+            try:
+                r = requests.post(url, data={"data": query}, timeout=240,
+                                  headers={"User-Agent": "phes-kerala-infrastructure-builder/1.0"})
+                if r.status_code == 200:
+                    j = r.json()
+                    if "elements" in j and "runtime error" not in str(j.get("remark", "")):
+                        return j["elements"]
+                    print("  server reported:", str(j.get("remark", "no elements"))[:160])
+                else:
+                    print(f"  HTTP {r.status_code}")
+            except Exception as e:  # timeout, bad JSON, connection problem
+                print(f"  {type(e).__name__}: {str(e)[:120]}")
+            if attempt < tries:
+                wait = 20 * attempt
+                print(f"  waiting {wait} s before retrying...")
+                time.sleep(wait)
+        print(f"  giving up on {url}, trying the next server")
+    raise SystemExit("All Overpass servers failed. Wait a few minutes and run again (or use --district for a smaller area).")
+
+
+def parse_elements(elements):
+    """Overpass JSON elements -> GeoDataFrame (EPSG:4326) with power, voltage, name, operator."""
+    rows = []
+    for el in elements:
+        tags = el.get("tags", {})
+        if el["type"] == "node":
+            geom = Point(el["lon"], el["lat"])
+        elif el["type"] == "way" and len(el.get("geometry", [])) >= 2:
+            pts = [(p["lon"], p["lat"]) for p in el["geometry"]]
+            closed = pts[0] == pts[-1] and len(pts) >= 4
+            geom = Polygon(pts) if (closed and tags.get("power") == "substation") else LineString(pts)
+        else:
+            continue
+        rows.append({"power": tags.get("power"), "voltage": tags.get("voltage"),
+                     "name": tags.get("name") or tags.get("name:en"), "operator": tags.get("operator"), "geometry": geom})
+    return gpd.GeoDataFrame(rows, geometry="geometry", crs=4326)
+
+
 def process(feats):
     """Turn the raw OSMnx result into (lines, substations) GeoDataFrames in EPSG:4326."""
     feats = feats.reset_index(drop=True)
@@ -66,8 +124,9 @@ def process(feats):
 
     # substations: mapped as polygons or points; use a single point for each
     subs = feats[feats["power"] == "substation"].copy()
-    proj = subs.to_crs(3857)
-    subs["geometry"] = proj.geometry.centroid.to_crs(4326)
+    if len(subs):
+        proj = subs.to_crs(3857)
+        subs["geometry"] = proj.geometry.centroid.to_crs(4326)
 
     return lines[KEEP + ["geometry"]], subs[KEEP + ["geometry"]]
 
@@ -91,12 +150,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--district", help="District name as in boundary.geojson (default: all of Kerala)")
     ap.add_argument("--buffer-km", type=float, default=5.0, help="Buffer around the boundary in km (default 5)")
+    ap.add_argument("--overpass-url", help="Use only this Overpass endpoint, e.g. https://overpass-api.de/api/interpreter")
     args = ap.parse_args()
-
-    import osmnx as ox
-
-    ox.settings.requests_timeout = 300
-    ox.settings.log_console = True
 
     bnd = gpd.read_file(BOUNDARY).to_crs(4326)
     if args.district:
@@ -104,13 +159,19 @@ def main():
         if sel.empty:
             raise SystemExit(f"District '{args.district}' not found. Options: {', '.join(sorted(bnd['DISTRICT']))}")
         bnd = sel
-    # buffer in metres (UTM 43N covers Kerala), then back to lat/lon for the OSM query
+    # buffer in metres (UTM 43N covers Kerala), then back to lat/lon
     area = bnd.to_crs(32643).geometry.union_all().buffer(args.buffer_km * 1000)
     poly = gpd.GeoSeries([area], crs=32643).to_crs(4326).iloc[0]
+    minx, miny, maxx, maxy = poly.bounds
 
-    print("Downloading power features from OpenStreetMap (this can take a few minutes)...")
-    feats = ox.features_from_polygon(poly, TAGS)
-    print(f"  downloaded {len(feats)} raw features")
+    servers = [args.overpass_url] if args.overpass_url else MIRRORS
+    print("Downloading power features from OpenStreetMap (this can take a minute or two)...")
+    elements = fetch(build_query((miny, minx, maxy, maxx)), servers)
+    feats = parse_elements(elements)
+    feats = feats[feats.intersects(poly)]          # keep only what touches the (buffered) boundary
+    print(f"  downloaded {len(elements)} elements, {len(feats)} inside the area")
+    if feats.empty:
+        raise SystemExit("No power features found in this area.")
 
     lines, subs = process(feats)
     OUT_DIR.mkdir(parents=True, exist_ok=True)

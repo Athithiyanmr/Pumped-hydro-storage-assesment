@@ -199,7 +199,7 @@ Auroville Consulting
 The map's **Power lines** and **Substations** layers read OpenStreetMap data saved in the repository, so the site never calls OpenStreetMap while running. To create or refresh the files, run this once on your own computer (it needs internet access):
 
 ```
-pip install osmnx geopandas shapely
+pip install geopandas shapely requests
 python build_infrastructure.py                    # all of Kerala
 python build_infrastructure.py --district Kollam  # one district only
 ```
