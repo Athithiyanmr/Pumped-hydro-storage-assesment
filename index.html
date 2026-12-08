@@ -308,7 +308,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 
 <dt>6. Search and sort</dt><dd>Search by quarry ID above the table. Click any column header (pair, head, distance, H/D, energy, power, LCOE) to sort; click again to reverse. The # column shows the position in the current sort.</dd>
 
-<dt>7. Map legend</dt><dd>Click <b>ⓘ Legend</b> at the bottom right of the map to show or hide the legend. Use the layers button at the top right of the map to switch the basemap (satellite, street, terrain) and to show roads, places, administrative boundaries, power lines and substations (from OpenStreetMap).</dd>
+<dt>7. Map legend</dt><dd>Click <b>ⓘ Legend</b> at the bottom right of the map to show or hide the legend. Use the layers button at the top right of the map to switch the basemap (hybrid satellite with road and place labels, satellite only, street, terrain) and to show district boundaries, power lines and substations (from OpenStreetMap).</dd>
 
 <dt>8. Charts</dt><dd>Click <b>📊 Charts</b> in the header (or <b>Show Charts</b> below the map and table) to open charts of energy and number of pairs against H/D ratio, usable volume and head.</dd>
 
@@ -426,18 +426,20 @@ function fixCRS(fc, label){
 
 // ================= MAP =================
 const map = L.map('map', {zoomControl:true});
-const baseSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom:17, maxZoom:20, attribution:'Imagery © Esri, Maxar, Earthstar Geographics and the GIS User Community'}).addTo(map);
+const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
+const imagery = z => L.tileLayer(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom:17, maxZoom:20, zIndex:z, attribution:'Imagery © Esri, Maxar, Earthstar Geographics and the GIS User Community'});
+const refRoads = () => L.tileLayer(ESRI + 'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom:19, maxZoom:20, zIndex:2, attribution:'Roads © Esri'});
+const refPlaces = () => L.tileLayer(ESRI + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom:19, maxZoom:20, zIndex:3, attribution:'Places © Esri'});
+const baseHybrid = L.layerGroup([imagery(1), refRoads(), refPlaces()]).addTo(map);   // satellite + roads + place names (default)
+const baseSat = imagery(1);
 const baseStreet = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap contributors'});
 const baseTopo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {maxZoom:17, attribution:'© OpenTopoMap (CC-BY-SA), © OpenStreetMap contributors'});
-const ovRoads = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Roads © Esri'});
-const ovPlaces = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {maxZoom:19, attribution:'Places © Esri'});
-ovPlaces.addTo(map);
 map.setView(DISTRICTS[DEFAULT_DISTRICT].center, DISTRICTS[DEFAULT_DISTRICT].zoom);
 const gB = L.layerGroup().addTo(map), gS = L.layerGroup().addTo(map), gQ = L.layerGroup().addTo(map), gL = L.layerGroup().addTo(map), gA = L.layerGroup().addTo(map);
 const gPow = L.layerGroup(), gSub = L.layerGroup();
 L.control.layers(
-  {'Satellite': baseSat, 'Street map': baseStreet, 'Terrain': baseTopo},
-  {'District boundaries': gB, 'Roads & rail': ovRoads, 'Places & admin boundaries': ovPlaces, 'Power lines': gPow, 'Substations': gSub},
+  {'Hybrid (satellite + labels)': baseHybrid, 'Satellite only': baseSat, 'Street map': baseStreet, 'Terrain': baseTopo},
+  {'District boundaries': gB, 'Power lines': gPow, 'Substations': gSub},
   {position:'topright', collapsed:true}).addTo(map);
 
 // power infrastructure: OpenStreetMap data saved in data/infrastructure/ by build_infrastructure.py (loaded on first use)
@@ -861,7 +863,7 @@ const TOUR = [
   {sel:'#bAdv', t:'3 · Advanced criteria', b:'<p>Click this blue button for more inputs: <b>Head / Distance</b>, <b>charging cost</b>, <b>project life</b> and <b>annual cycles</b>. They change the filtering and the LCOE. A badge shows how many you have changed.</p>'},
   {sel:'.kpi', t:'4 · Read the results', b:'<p>These cards show the number of <b>reservoirs</b> and <b>pairings</b>, plus the <b>total energy</b> and <b>power</b> of the pairs that pass your filters. The <b>LCOE summary</b> (left of the map) shows the minimum, average and maximum cost.</p>'},
   {sel:'#map', t:'5 · Explore the map', b:'<ul><li><b>Hover</b> a quarry to see its volume, usable volume and area.</li><li><b>Click</b> a quarry, or press <b>View</b> in the table, to select a pair.</li><li>An <b>arrow</b> then shows the flow from the <b>upper</b> to the <b>lower</b> reservoir, and a panel under the map gives full details.</li></ul>', pad:0},
-  {sel:'.leaflet-control-layers', t:'6 · Map layers', b:'<p>Switch the basemap (<b>satellite, street, terrain</b>) and turn on <b>roads, places, power lines and substations</b> to see what surrounds a site.</p>', pad:4},
+  {sel:'.leaflet-control-layers', t:'6 · Map layers', b:'<p>Switch the basemap (<b>hybrid satellite with labels</b>, satellite only, street, terrain) and turn on <b>power lines and substations</b> to see what surrounds a site.</p>', pad:4},
   {sel:'#tableCol', t:'7 · Ranked pairs', b:'<p>All pairs that pass your filters, ranked. Click a <b>column header</b> to sort, search by <b>quarry ID</b>, and use <b>⬇ CSV</b> to download the list.</p>'},
   {sel:'#bInsH', t:'8 · Charts', b:'<p>Open <b>Charts</b> to see how energy and the number of pairs vary with head, usable volume and H/D ratio.</p><p>You are ready to go. Click <b>? Tour</b> any time to see this again, or <b>ⓘ User guide</b> for definitions.</p>', pad:4}
 ];
