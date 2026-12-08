@@ -164,7 +164,10 @@ def main():
     poly = gpd.GeoSeries([area], crs=32643).to_crs(4326).iloc[0]
     minx, miny, maxx, maxy = poly.bounds
 
-    servers = [args.overpass_url] if args.overpass_url else MIRRORS
+    servers = MIRRORS
+    if args.overpass_url:
+        u = args.overpass_url.rstrip("/")
+        servers = [u if u.endswith("/interpreter") else u + "/interpreter"]
     print("Downloading power features from OpenStreetMap (this can take a minute or two)...")
     elements = fetch(build_query((miny, minx, maxy, maxx)), servers)
     feats = parse_elements(elements)
