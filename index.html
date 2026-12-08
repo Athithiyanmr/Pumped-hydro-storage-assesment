@@ -32,7 +32,7 @@ main>*,.top>*,.prow>*,.mid>*{min-width:0}
 .top,.prow{display:grid;grid-template-columns:340px repeat(4,minmax(0,1fr));gap:10px}
 .prow.adv{display:none}
 
-/* district + KPI cards (only KPIs carry a coloured top bar) */
+/* district + KPI cards */
 .dcard{padding:10px 14px}
 .dcard .lbl{font-size:10.5px;font-weight:700;letter-spacing:.5px;color:var(--navy);margin-bottom:7px}
 .dcard .sel{display:flex;gap:6px}
@@ -99,7 +99,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .maplegend:not(.collapsed) .lgt{margin-bottom:3px;padding-bottom:3px;border-bottom:1px solid var(--line)}
 .maplegend.collapsed .lgb{display:none}
 
-/* selected-pair panel under the map: pair metrics + both reservoirs + technology */
+/* selected-pair panel under the map */
 #info{display:none;flex:none;flex-direction:column;gap:6px;padding:8px 12px;background:#fff;border-top:1px solid var(--line);font-size:10.5px;max-height:230px;overflow:auto}
 #info .ih{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px}
 #info .pn{font-weight:800;color:var(--navy);letter-spacing:.4px;font-size:11.5px}
@@ -124,7 +124,6 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .rlabel.lk{background:rgba(15,23,42,.88);font-weight:700}
 .arw{background:none;border:0}
 
-#toast{display:none;position:absolute;z-index:960;top:44px;left:50%;transform:translateX(-50%);max-width:80%;background:rgba(15,23,42,.92);color:#fff;font-weight:600;font-size:11px;padding:7px 12px;border-radius:8px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.35)}
 #nodata{display:none;position:absolute;z-index:950;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.97);border:1px solid var(--line);border-top:4px solid #EAB308;border-radius:10px;padding:14px 22px;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.3)}
 #nodata b{display:block;font-size:16px;color:var(--navy)}#nodata span{display:block;color:var(--muted);margin:4px 0 10px;font-weight:600}
 
@@ -157,8 +156,6 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 .gg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .gc{margin-bottom:12px}.gc .hd{font-size:12px}
 .gc dl{margin:0;padding:6px 12px}.gc dt{font-weight:700;color:var(--lcoe);margin-top:7px}.gc dd{margin:1px 0 0}
-.gc img{max-width:100%;display:block;margin:10px auto}
-
 
 /* ---------- first-visit tour ---------- */
 #tour{display:none;position:fixed;inset:0;z-index:6000}
@@ -214,6 +211,35 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
   .dcard select{font-size:16px}
   .mini{gap:6px}.mini .lc b{font-size:18px}
 }
+
+/* ===== Modern theme layer ===== */
+:root{--bg:#F5F7FA;--line:#E3E8EF;--soft:#EEF4F9;--r:14px}
+body{font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;font-size:13px;background:var(--bg)}
+header{background:#fff;border-bottom:1px solid var(--line);box-shadow:none;padding:10px 20px}
+header h1{font-size:14px;letter-spacing:.4px}
+header button{border-radius:10px;padding:8px 14px}
+.logo{border-radius:12px;box-shadow:none}
+main{max-width:1920px;margin:0 auto;padding:16px 20px;gap:14px}
+.card{border-radius:var(--r);box-shadow:0 1px 2px rgba(16,24,40,.04),0 4px 14px rgba(16,24,40,.05)}
+.kpi{border-top-width:0;border-left:4px solid var(--navy);text-align:left;padding:14px 18px}
+.top>.kpi:nth-child(2){border-left-color:var(--navy)}
+.top>.kpi:nth-child(3){border-left-color:var(--pairs)}
+.top>.kpi:nth-child(4){border-left-color:var(--energy)}
+.top>.kpi:nth-child(5){border-left-color:var(--power)}
+.kpi b{font-size:28px;letter-spacing:-.5px;margin:4px 0}
+.dcard,.tcell,.p{padding:12px 16px}
+.dcard select{border-radius:10px;padding:8px 10px}
+.fld{border-radius:10px;padding:4px 10px;border-color:var(--line)}
+.p{background:#F8FBFD}
+.hd{background:#fff;font-size:11px;letter-spacing:.6px;padding:11px 14px}
+.tb,.pgbar{background:#fff}
+th{background:#F1F5F9}
+tbody tr:nth-child(even) td{background:#fff}
+tbody tr:hover td{background:#F0F9FF}
+button.b,.vb{border-radius:10px}
+.insbar{border-color:var(--line);box-shadow:0 1px 2px rgba(16,24,40,.04),0 4px 14px rgba(16,24,40,.05)}
+#modal .in{border-radius:16px}
+#tPop{border-radius:16px}
 </style></head><body>
 
 <header>
@@ -273,7 +299,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 </div></div>
 
 <div class="card col" id="mapwrap"><div class="hd">INTERACTIVE RESERVOIR &amp; LINK MAP</div><div id="map"></div><div id="info"></div><div id="diag"></div>
-<div id="toast"></div><div id="nodata"><b id="ndT"></b><span>Data for this district has not been added yet.</span><button class="b" id="bBack">← Back to Kollam</button></div></div>
+<div id="nodata"><b id="ndT"></b><span>Data for this district has not been added yet.</span><button class="b" id="bBack">← Back to Kollam</button></div></div>
 
 <div class="card col" id="tableCol"><div class="tb"><b id="tTitle" style="flex:1;font-size:10.5px;letter-spacing:.4px">RANKED PAIRS (0)</b>
 <input id="q" placeholder="Search quarry ID…" style="width:120px">
@@ -289,6 +315,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 <div id="tour" role="dialog" aria-modal="true" aria-label="Quick tour"><div id="tShade"></div><div id="tSpot"></div>
 <div id="tPop"><button class="tx" id="tX" aria-label="Close tour" title="Close (Esc)">✕</button><div class="tn" id="tN"></div><h3 id="tT"></h3><div id="tB"></div>
 <div class="tf"><button class="tskip" id="tSkip">Skip tour</button><div class="td" id="tD"></div><button class="b" id="tBack">‹ Back</button><button class="b pri" id="tNext">Next ›</button></div></div></div>
+
 <div id="modal"><div class="in">
 <div class="gh"><h2>User guide</h2><button class="b" id="bClose">✕ Close</button></div>
 <div class="gg"><div>
@@ -308,14 +335,12 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 
 <dt>6. Search and sort</dt><dd>Search by quarry ID above the table. Click any column header (pair, head, distance, H/D, energy, power, LCOE) to sort; click again to reverse. The # column shows the position in the current sort.</dd>
 
-<dt>7. Map legend</dt><dd>Click <b>ⓘ Legend</b> at the bottom right of the map to show or hide the legend. Use the layers button at the top right of the map to switch the basemap (hybrid satellite with road and place labels, satellite only, street, terrain) and to show district boundaries, power lines and substations (from OpenStreetMap).</dd>
+<dt>7. Map legend and layers</dt><dd>Click <b>ⓘ Legend</b> at the bottom right of the map to show or hide the legend. Use the layers button at the top right of the map to switch the basemap (Google Hybrid, Google Satellite, Esri Imagery or street map) and to show or hide district boundaries.</dd>
 
 <dt>8. Charts</dt><dd>Click <b>📊 Charts</b> in the header (or <b>Show Charts</b> below the map and table) to open charts of energy and number of pairs against H/D ratio, usable volume and head.</dd>
 
 <dt>9. Export</dt><dd><b>⬇ CSV</b> in the Ranked Pairs toolbar downloads the filtered, ranked pairs (including the selected machines and equipment CAPEX).</dd>
 </dl></div>
-
-<div class="card gc"><div class="hd">CLOSED-LOOP PHES SCHEMATIC</div><div style="padding:8px 12px;color:var(--muted)">Off-peak electricity pumps water from the lower quarry to the upper quarry. At peak demand, water flows back down through a penstock and turbine to generate power.</div><img src="data/phes.gif" alt="" onerror="this.style.display='none'"></div>
 
 </div><div>
 
@@ -333,7 +358,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 <dt>Note on the data</dt><dd><b>The equipment costs and efficiencies currently used are demo data.</b> LCOE values are indicative only and will be updated once the actual data is finalised.</dd>
 <dt>LCOE (₹/kWh)</dt><dd>Annualised equipment CAPEX plus O&amp;M, divided by the energy delivered each year, plus the charging cost divided by the round-trip efficiency of the selected machines.</dd>
 <dt>Equipment CAPEX</dt><dd>Pump motor power × pump cost per kW + generator power × turbine cost per kW (a single combined unit is sized for the larger of the two). It covers pumping and generating equipment only, not civil, storage or penstock costs.</dd>
-<dt>Equipment selection</dt><dd>For each pair, only pumps and turbines whose head range includes the pair's head are considered. The lowest-LCOE combination is chosen automatically and shown in the bar under the map. Pairs whose head is outside every range show "-".</dd>
+<dt>Equipment selection</dt><dd>For each pair, only pumps and turbines whose head range includes the pair's head are considered. The lowest-LCOE combination is chosen automatically and shown in the panel under the map. Pairs whose head is outside every range show "-".</dd>
 <dt>Fixed assumptions</dt><dd>Discount rate 9%, O&amp;M 1.5% of CAPEX per year, 6-hour pumping and discharge window.</dd>
 <dt>Editable assumptions (Advanced)</dt><dd>Charging cost (default ₹2.50/kWh), project life n (default 40 years) and annual cycles (default 300 per year).</dd></dl></div>
 
@@ -426,48 +451,25 @@ function fixCRS(fc, label){
 
 // ================= MAP =================
 const map = L.map('map', {zoomControl:true});
-const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
-const imagery = z => L.tileLayer(ESRI + 'World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom:17, maxZoom:20, zIndex:z, attribution:'Imagery © Esri, Maxar, Earthstar Geographics and the GIS User Community'});
-const refRoads = () => L.tileLayer(ESRI + 'Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom:19, maxZoom:20, zIndex:2, attribution:'Roads © Esri'});
-const refPlaces = () => L.tileLayer(ESRI + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom:19, maxZoom:20, zIndex:3, attribution:'Places © Esri'});
-const baseHybrid = L.layerGroup([imagery(1), refRoads(), refPlaces()]).addTo(map);   // satellite + roads + place names (default)
-const baseSat = imagery(1);
-const baseStreet = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap contributors'});
-const baseTopo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {maxZoom:17, attribution:'© OpenTopoMap (CC-BY-SA), © OpenStreetMap contributors'});
+// Basemaps: Google Hybrid (satellite + roads + labels) is the default.
+// Note: Google tile URLs are for internal use; for a public site switch to Esri Imagery or a Google Maps API key.
+const gHybrid = L.tileLayer('https://mt{s}.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {subdomains:'0123', maxZoom:20, attribution:'Map data © Google'}).addTo(map);
+const gSat    = L.tileLayer('https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {subdomains:'0123', maxZoom:20, attribution:'Map data © Google'});
+const esriSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom:17, maxZoom:20, attribution:'Imagery © Esri, Maxar, Earthstar Geographics'});
+const osmBase = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap contributors'});
 map.setView(DISTRICTS[DEFAULT_DISTRICT].center, DISTRICTS[DEFAULT_DISTRICT].zoom);
 const gB = L.layerGroup().addTo(map), gS = L.layerGroup().addTo(map), gQ = L.layerGroup().addTo(map), gL = L.layerGroup().addTo(map), gA = L.layerGroup().addTo(map);
-const gPow = L.layerGroup(), gSub = L.layerGroup();
 L.control.layers(
-  {'Hybrid (satellite + labels)': baseHybrid, 'Satellite only': baseSat, 'Street map': baseStreet, 'Terrain': baseTopo},
-  {'District boundaries': gB, 'Power lines': gPow, 'Substations': gSub},
+  {'Google Hybrid': gHybrid, 'Google Satellite': gSat, 'Esri Imagery (licensed)': esriSat, 'Street map': osmBase},
+  {'District boundaries': gB},
   {position:'topright', collapsed:true}).addTo(map);
-
-// power infrastructure: OpenStreetMap data saved in data/infrastructure/ by build_infrastructure.py (loaded on first use)
-const INFRA = {pow:{url:'data/infrastructure/power_lines.geojson', g:gPow}, sub:{url:'data/infrastructure/substations.geojson', g:gSub}};
-const powColor = kv => kv >= 400 ? '#7F1D1D' : kv >= 220 ? '#DC2626' : kv >= 110 ? '#F97316' : kv >= 33 ? '#FACC15' : '#FDE68A';
-const kvTxt = kv => kv ? fmt(kv, kv % 1 ? 1 : 0) + ' kV' : 'voltage not mapped';
-const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let toastT;
-function toast(msg){ const t = $('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => t.style.display = 'none', 7000); }
-function loadInfra(k){
-  const o = INFRA[k]; if (o.state) return; o.state = 'loading';
-  fetch(o.url).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(j => {
-    o.g.addLayer(k === 'pow'
-      ? L.geoJSON(j, {style:f => { const kv = (f.properties||{}).voltage_kv || 0; return {color:powColor(kv), weight: kv >= 220 ? 2.6 : 1.8, opacity:.95}; },
-          onEachFeature:(f, l) => { const p = f.properties||{}; l.bindTooltip('<b>' + (p.name ? esc(p.name) : 'Power line') + '</b><br>' + kvTxt(p.voltage_kv) + (p.operator ? '<br>' + esc(p.operator) : ''), {sticky:true, className:'rtip'}); }})
-      : L.geoJSON(j, {pointToLayer:(f, ll) => L.circleMarker(ll, {radius:6, color:'#7F1D1D', weight:2, fillColor:'#fff', fillOpacity:1}),
-          onEachFeature:(f, l) => { const p = f.properties||{}; l.bindTooltip('<b>' + (p.name ? esc(p.name) : 'Substation') + '</b><br>' + kvTxt(p.voltage_kv) + (p.operator ? '<br>' + esc(p.operator) : ''), {className:'rtip'}); }}));
-    o.state = 'ok';
-  }).catch(() => { o.state = null; toast('Power data not found yet (' + o.url + '). Run build_infrastructure.py and upload data/infrastructure/.'); });
-}
-map.on('overlayadd', e => { if (e.layer === gPow) loadInfra('pow'); if (e.layer === gSub) loadInfra('sub'); });
 
 // legend: collapsed by default, click to expand
 const lg = L.control({position:'bottomright'});
 lg.onAdd = () => {
   const d = L.DomUtil.create('div','maplegend collapsed');
   d.innerHTML = '<div class="lgt">ⓘ Legend</div><div class="lgb">' +
-    '<span style="color:#0284C7">■ Upper reservoir</span><span style="color:#D97706">■ Lower reservoir</span><span style="color:#A78BFA">■ Both roles</span><span style="color:#8B4513">➤ Upper → lower link (shortest distance)</span><span style="color:#475569"><i class="sw" style="height:3px;background:#DC2626"></i>Power line ≥ 220 kV</span><span style="color:#475569"><i class="sw" style="height:3px;background:#F97316"></i>110–220 kV</span><span style="color:#475569"><i class="sw" style="height:3px;background:#FACC15"></i>&lt; 110 kV</span><span style="color:#475569">◯ Substation</span><span style="color:#475569"><i class="sw" style="border:2px solid #94A3B8;background:rgba(148,163,184,.3)"></i>District boundary</span><span style="color:#475569"><i class="sw" style="border:3px solid #EAB308"></i>Selected district / state boundary</span></div>';
+    '<span style="color:#0284C7">■ Upper reservoir</span><span style="color:#D97706">■ Lower reservoir</span><span style="color:#A78BFA">■ Both roles</span><span style="color:#8B4513">➤ Upper → lower link (shortest distance)</span><span style="color:#475569"><i class="sw" style="border:2px solid #94A3B8;background:rgba(148,163,184,.3)"></i>District boundary</span><span style="color:#475569"><i class="sw" style="border:3px solid #EAB308"></i>Selected district / state boundary</span></div>';
   d.querySelector('.lgt').onclick = () => d.classList.toggle('collapsed');
   L.DomEvent.disableClickPropagation(d);
   return d;
@@ -863,7 +865,7 @@ const TOUR = [
   {sel:'#bAdv', t:'3 · Advanced criteria', b:'<p>Click this blue button for more inputs: <b>Head / Distance</b>, <b>charging cost</b>, <b>project life</b> and <b>annual cycles</b>. They change the filtering and the LCOE. A badge shows how many you have changed.</p>'},
   {sel:'.kpi', t:'4 · Read the results', b:'<p>These cards show the number of <b>reservoirs</b> and <b>pairings</b>, plus the <b>total energy</b> and <b>power</b> of the pairs that pass your filters. The <b>LCOE summary</b> (left of the map) shows the minimum, average and maximum cost.</p>'},
   {sel:'#map', t:'5 · Explore the map', b:'<ul><li><b>Hover</b> a quarry to see its volume, usable volume and area.</li><li><b>Click</b> a quarry, or press <b>View</b> in the table, to select a pair.</li><li>An <b>arrow</b> then shows the flow from the <b>upper</b> to the <b>lower</b> reservoir, and a panel under the map gives full details.</li></ul>', pad:0},
-  {sel:'.leaflet-control-layers', t:'6 · Map layers', b:'<p>Switch the basemap (<b>hybrid satellite with labels</b>, satellite only, street, terrain) and turn on <b>power lines and substations</b> to see what surrounds a site.</p>', pad:4},
+  {sel:'.leaflet-control-layers', t:'6 · Map layers', b:'<p>Switch the basemap between <b>Google Hybrid</b> (satellite with road and place labels), satellite only, or a street map, and show or hide the <b>district boundaries</b>.</p>', pad:4},
   {sel:'#tableCol', t:'7 · Ranked pairs', b:'<p>All pairs that pass your filters, ranked. Click a <b>column header</b> to sort, search by <b>quarry ID</b>, and use <b>⬇ CSV</b> to download the list.</p>'},
   {sel:'#bInsH', t:'8 · Charts', b:'<p>Open <b>Charts</b> to see how energy and the number of pairs vary with head, usable volume and H/D ratio.</p><p>You are ready to go. Click <b>? Tour</b> any time to see this again, or <b>ⓘ User guide</b> for definitions.</p>', pad:4}
 ];
