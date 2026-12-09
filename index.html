@@ -76,15 +76,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .hd{background:var(--soft);padding:7px 12px;font-weight:700;font-size:10.5px;letter-spacing:.4px;color:var(--navy);border-bottom:1px solid var(--line)}
 .body{padding:10px 12px;overflow:auto;flex:1}
 
-/* LCOE formula section */
-#lcoeInfo{display:none}
-.eq{font-size:15px;font-weight:600;color:var(--navy);background:#F8FBFE;border:1px solid var(--line);border-left:4px solid var(--lcoe);border-radius:8px;padding:10px 14px;line-height:1.7}
-.eq b{color:var(--lcoe)}.eq sub{font-size:.7em}
-.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:8px;margin-top:10px}
-.pp{background:#fff;border:1px solid var(--line);border-radius:8px;padding:7px 10px;display:flex;flex-direction:column;gap:2px}
-.pp b{font-size:12px;color:var(--navy)}.pp b sub{font-size:.75em}
-.pp span{font-size:11px;font-weight:600;color:var(--text);line-height:1.4}
-.pp em{font-style:normal;font-size:11px;font-weight:800;color:var(--accent);margin-top:auto;padding-top:2px}
+/* LCOE card label */
+.indic{display:inline-block;margin-top:2px;padding:4px 9px;border-radius:999px;background:#FEF3C7;border:1px solid #F5D98B;color:#7A4B00;font-size:10.5px;font-weight:700;line-height:1.3}
 
 /* map + collapsible legend */
 #mapwrap{position:relative}#map{flex:1;min-height:0}
@@ -228,41 +221,28 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 <div class="card dcard"><div class="lbl">SELECT DISTRICT &amp; UNIT</div>
 <div class="sel"><select id="dist"></select><select id="unit"><option>kWh</option><option>MWh</option><option>GWh</option></select></div>
 <div id="status">● Loading…</div></div>
-<div class="card kpi" style="border-top-color:var(--navy)"><span>IDENTIFIED RESERVOIRS</span><b id="kRes" style="color:var(--navy)">-</b><small>Open-pit quarries mapped</small></div>
-<div class="card kpi" style="border-top-color:var(--pairs)"><span>NUMBER OF PAIRINGS</span><b id="kPairs" style="color:var(--pairs)">-</b><small>Valid upper–lower pairings</small></div>
-<div class="card kpi" style="border-top-color:var(--energy)"><span>TOTAL ENERGY STORAGE</span><b id="kEnergy" style="color:var(--energy)">-</b><small>Aggregate gross potential (E = ρ·g·H·V)</small></div>
-<div class="card kpi" style="border-top-color:var(--power)"><span>TOTAL POWER (6H)</span><b id="kPower" style="color:var(--power)">-</b><small>Continuous discharge capacity (6 hrs)</small></div>
+<div class="card kpi" style="border-top-color:var(--navy)"><span>IDENTIFIED RESERVOIRS</span><b id="kRes" style="color:var(--navy)">-</b><small>Open-pit quarries identified</small></div>
+<div class="card kpi" style="border-top-color:var(--pairs)"><span>NUMBER OF PAIRINGS</span><b id="kPairs" style="color:var(--pairs)">-</b><small>Valid upper–lower reservoir pairings</small></div>
+<div class="card kpi" style="border-top-color:var(--energy)"><span>TOTAL ENERGY STORAGE</span><b id="kEnergy" style="color:var(--energy)">-</b><small>Theoretical energy storage capacity of all valid pairings</small></div>
+<div class="card kpi" style="border-top-color:var(--power)"><span>TOTAL POWER (6H)</span><b id="kPower" style="color:var(--power)">-</b><small>Theoretical power capacity of all valid pairings (6-hour discharge)</small></div>
 </div>
 
 <div class="prow" id="lcoeRow">
-<div class="card tcell"><b>LEVELISED COST (LCOE)</b><small>₹ per kWh delivered, across the filtered pairs</small>
-<div class="btns"><button class="b pri" id="bLcoe" title="Show the LCOE formula and what each parameter means">ƒ Formula &amp; parameters ▸</button></div></div>
+<div class="card tcell"><b>LEVELISED COST OF ENERGY (LCOE)</b><small>₹ per kWh delivered, across the filtered pairs</small>
+<div class="indic" title="The equipment costs and efficiencies in the equipment table are demo values">Indicative LCOE · demo equipment costs &amp; efficiencies</div></div>
 <div class="card kpi sm" style="border-top-color:var(--power)"><span>MINIMUM LCOE</span><b id="lMin" style="color:var(--power)">-</b><small>₹ / kWh · lowest-cost pair</small></div>
 <div class="card kpi sm" style="border-top-color:var(--lcoe)"><span>AVERAGE LCOE</span><b id="lAvg" style="color:var(--lcoe)">-</b><small>₹ / kWh · energy-weighted</small></div>
 <div class="card kpi sm" style="border-top-color:#B91C1C"><span>MAXIMUM LCOE</span><b id="lMax" style="color:#B91C1C">-</b><small>₹ / kWh · highest-cost pair</small></div>
 <div class="card kpi sm" style="border-top-color:var(--accent)"><span>SELECTED PAIR</span><b id="lSel" style="color:var(--accent)">–</b><small id="lSelS">Select a pair on the map or table</small></div>
 </div>
-<div class="card" id="lcoeInfo"><div class="hd">HOW LCOE IS CALCULATED · FORMULA AND PARAMETERS</div><div class="body" style="overflow:visible">
-<div class="eq"><b>LCOE (₹/kWh)</b> = CAPEX × (CRF + O&amp;M) ÷ (Energy × η<sub>turbine</sub> × Cycles) + Charging cost ÷ (η<sub>pump</sub> × η<sub>turbine</sub>)</div>
-<div class="pgrid">
-<div class="pp"><b>LCOE</b><span>Levelised cost of storage: the cost of each kWh delivered back to the grid.</span><em>₹ per kWh</em></div>
-<div class="pp"><b>CAPEX</b><span>Installed equipment cost of the pump and turbine chosen for the pair (₹). It depends on the pair's energy, head and the machines selected.</span><em id="vCapex">–</em></div>
-<div class="pp"><b>CRF (capital recovery factor)</b><span>Spreads CAPEX into a yearly cost over the project life: r(1+r)ⁿ ÷ ((1+r)ⁿ − 1), where r is the discount rate and n the project life.</span><em id="vCrf">–</em></div>
-<div class="pp"><b>O&amp;M</b><span>Yearly operation and maintenance cost, as a share of CAPEX.</span><em id="vOm">–</em></div>
-<div class="pp"><b>Energy</b><span>Gross energy stored in the upper reservoir per cycle (kWh), calculated as ρ·g·H·V from head and usable volume.</span><em id="vEnergy">–</em></div>
-<div class="pp"><b>Cycles</b><span>Number of full charge–discharge cycles per year.</span><em id="vCyc">–</em></div>
-<div class="pp"><b>η<sub>turbine</sub></b><span>Turbine (generating) efficiency: the share of stored energy turned back into electricity.</span><em id="vEtaT">–</em></div>
-<div class="pp"><b>η<sub>pump</sub></b><span>Pump (charging) efficiency: the share of electricity used that becomes stored water energy.</span><em id="vEtaP">–</em></div>
-<div class="pp"><b>Charging cost</b><span>Off-peak electricity price paid to pump water uphill (₹ per kWh).</span><em id="vChg">–</em></div>
-</div></div></div>
 
 <div class="prow" id="crow">
 <div class="card tcell"><b>PAIRING CRITERIA</b><small>Type a value to filter. More inputs under Advanced</small>
 <div class="btns"><button class="b pri" id="bAdv" title="Slope ratio, charging cost, project life and annual cycles">⚙ Advanced criteria ▸</button><button class="b" id="bReset">↺ Reset</button></div></div>
-<div class="card p"><label>HEAD</label><small>Elevation difference (upper − lower)</small><input id="head" data-d="2" data-pre="≥" data-unit="m"></div>
-<div class="card p"><label>USABLE VOLUME</label><small>80% of volume (limiting pit)</small><input id="vol" data-d="100" data-pre="≥" data-unit="m³"></div>
-<div class="card p"><label>DISTANCE</label><small>Maximum shortest separation between pits</small><input id="dist_km" data-d="5" data-pre="≤" data-unit="km"></div>
-<div class="card p"><label>VOLUME MATCH</label><small>Minimum balance ratio (smaller ÷ larger)</small><input id="match" data-d="50" data-pre="≥" data-unit="%"></div>
+<div class="card p"><label>HEAD</label><small>Elevation difference (upper − lower reservoirs)</small><input id="head" data-d="2" data-pre="≥" data-unit="m"></div>
+<div class="card p"><label>USABLE VOLUME</label><small>80% of estimated reservoir volume</small><input id="vol" data-d="100" data-pre="≥" data-unit="m³"></div>
+<div class="card p"><label>DISTANCE</label><small>Maximum shortest separation between upper and lower reservoir</small><input id="dist_km" data-d="5" data-pre="≤" data-unit="km"></div>
+<div class="card p"><label>VOLUME MATCH</label><small>Minimum reservoir balance ratio (smaller ÷ larger)</small><input id="match" data-d="50" data-pre="≥" data-unit="%"></div>
 </div>
 
 <div class="prow adv" id="adv">
@@ -302,7 +282,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 
 <dt>3. Advanced criteria</dt><dd>Click the blue <b>⚙ Advanced criteria</b> button to show Head / Distance, Charging cost, Project life (n) and Annual cycles. A badge on the button shows how many of these differ from their defaults. They change both the filtering and the LCOE.</dd>
 
-<dt>4. Read the summary</dt><dd>The cards at the top show the number of reservoirs and pairings, total energy storage and total power for the filtered pairs. The <b>LCOE row</b> under them shows the minimum, average and maximum LCOE, plus the LCOE of the pair you select. Click <b>ƒ Formula &amp; parameters</b> to open the LCOE formula with every parameter explained and its current value, and click it again to hide it.</dd>
+<dt>4. Read the summary</dt><dd>The cards at the top show the number of reservoirs and pairings, total energy storage and total power for the filtered pairs. The <b>LCOE row</b> under them shows the minimum, average and maximum LCOE, plus the LCOE of the pair you select.</dd>
 
 <dt>5. Inspect a pair</dt><dd>Click <b>View</b> on a row in the Ranked Pairs table, or click a quarry on the map, to zoom to that pair. The map draws an arrow from the upper to the lower reservoir (the same order as the table), and a panel under the map shows both reservoirs (estimated volume, usable volume, area), the pair's head, distance, H/D, energy, power and LCOE, and the selected pump / turbine technology. Hover over any quarry on the map to see its details. Click <b>✕ Clear</b> or an empty part of the map to clear it.</dd>
 
@@ -326,13 +306,13 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 <dt>Distance</dt><dd>Shortest horizontal distance between the two reservoirs.</dd>
 <dt>Volume match (%)</dt><dd>(Smaller usable volume ÷ larger usable volume) × 100.</dd>
 <dt>H/D (%)</dt><dd>Head ÷ distance × 100: the hydraulic slope. A steeper link needs a shorter penstock for the same head.</dd>
-<dt>Energy</dt><dd>Gross gravitational storage, E = ρ·g·H·V.</dd>
+<dt>Energy</dt><dd>The energy stored by lifting water from the lower to the upper reservoir. It is a theoretical value, before pump and turbine losses, so the electricity returned to the grid is lower.</dd>
 <dt>Power</dt><dd>Energy ÷ 6 hours of discharge.</dd></dl></div>
 
 <div class="card gc"><div class="hd">LCOE: WHAT IT IS BASED ON</div><dl>
 <dt>Note on the data</dt><dd><b>The equipment costs and efficiencies currently used are demo data.</b> LCOE values are indicative only and will be updated once the actual data is finalised.</dd>
-<dt>LCOE (₹/kWh)</dt><dd>LCOE = CAPEX × (CRF + O&amp;M) ÷ (Energy × η<sub>turbine</sub> × Cycles) + Charging cost ÷ (η<sub>pump</sub> × η<sub>turbine</sub>). Every parameter is explained in the panel opened by <b>ƒ Formula &amp; parameters</b> in the LCOE row.</dd>
-<dt>Equipment CAPEX</dt><dd>Pump motor power × pump cost per kW + generator power × turbine cost per kW (a single combined unit is sized for the larger of the two). It covers pumping and generating equipment only, not civil, storage or penstock costs.</dd>
+<dt>Levelised cost of energy (LCOE)</dt><dd>The average cost of each kWh delivered back to the grid over the project's life, in ₹ per kWh. It combines the cost of the equipment, yearly operation and maintenance, and the electricity used for pumping.</dd>
+<dt>Equipment cost</dt><dd>Installed cost of the pump and turbine selected for the pair. It covers pumping and generating equipment only, not civil, storage or penstock costs.</dd>
 <dt>Equipment selection</dt><dd>For each pair, only pumps and turbines whose head range includes the pair's head are considered. The lowest-LCOE combination is chosen automatically and shown in the bar under the map. Pairs whose head is outside every range show "-".</dd>
 <dt>Fixed assumptions</dt><dd>Discount rate 9%, O&amp;M 1.5% of CAPEX per year, 6-hour pumping and discharge window.</dd>
 <dt>Editable assumptions (Advanced)</dt><dd>Charging cost (default ₹2.50/kWh), project life n (default 40 years) and annual cycles (default 300 per year).</dd></dl></div>
@@ -380,6 +360,10 @@ const num = id => { const v = parseFloat(String($(id).value).replace(/,/g,'')); 
 const unit = () => $('unit').value;
 const fmtE = mwh => fmt(mwh*UF[unit()], UD[unit()]) + ' ' + unit();
 const fmtP = mw => fmt(mw*UF[unit()], UD[unit()]) + ' ' + PU[unit()];
+// summary cards: whole numbers in kWh; MWh/GWh keep just enough decimals so small totals do not round to 0
+const kDec = v => { if (unit() === 'kWh') return 0; const a = Math.abs(v); return a >= 100 ? 0 : a >= 10 ? 1 : a >= 1 ? 2 : a >= 0.1 ? 3 : 4; };
+const fmtEK = mwh => { const v = mwh*UF[unit()]; return fmt(v, kDec(v)) + ' ' + unit(); };
+const fmtPK = mw  => { const v = mw*UF[unit()];  return fmt(v, kDec(v)) + ' ' + PU[unit()]; };
 
 const validCombos = H => EQUIP.filter(c => H >= c.pumpMin && H <= c.pumpMax && H >= c.turbMin && H <= c.turbMax);
 function evalCombo(c, Emwh, n, cyc, chg){
@@ -601,35 +585,20 @@ function apply(){
   if (selPair && !cur.includes(selPair)) selPair = cur.find(p => p.no === selPair.no) || null;
   $('kRes').textContent = fmt(nQuarries);
   $('kPairs').textContent = fmt(cur.length);
-  $('kEnergy').textContent = cur.length ? fmtE(tE) : '0';
-  $('kPower').textContent = cur.length ? fmtP(tE/HOURS) : '0';
+  $('kEnergy').textContent = cur.length ? fmtEK(tE) : '0';
+  $('kPower').textContent = cur.length ? fmtPK(tE/HOURS) : '0';
   $('lMin').textContent = nL ? fmt(mn,2) : '-';
   $('lAvg').textContent = nL ? fmt(wL/tEl,2) : '-';
   $('lMax').textContent = nL ? fmt(mx,2) : '-';
-  fParams = {yrs, cyc, chg}; updFormula();
+  updSelLcoe();
   page = 0; renderTable(); renderCharts(); renderMap(); popup();
 }
 
-// ================= LCOE FORMULA VALUES =================
-let fParams = {yrs:40, cyc:300, chg:3};
-function lcoeToggle(open){
-  $('lcoeInfo').style.display = open ? 'block' : 'none';
-  $('bLcoe').innerHTML = 'ƒ Formula &amp; parameters ' + (open ? '▾' : '▸');
-}
-$('bLcoe').onclick = () => lcoeToggle($('lcoeInfo').style.display !== 'block');
-function updFormula(){
-  const {yrs, cyc, chg} = fParams, r = LC.wacc, crf = r*Math.pow(1+r,yrs)/(Math.pow(1+r,yrs)-1);
-  const p = selPair, c = p && p.best && p.best.combo, tag = p ? ' (selected pair)' : ' (select a pair to see it)';
+// ================= SELECTED-PAIR LCOE CARD =================
+function updSelLcoe(){
+  const p = selPair;
   $('lSel').textContent = p && p.lcoe != null ? fmt(p.lcoe,2) : '–';
   $('lSelS').textContent = p ? '₹ / kWh · Pair #' + p.rank : 'Select a pair on the map or table';
-  $('vCrf').textContent = fmt(crf,4) + ' (r = ' + fmt(r*100,1) + '%, n = ' + yrs + ' yrs)';
-  $('vOm').textContent = fmt(LC.opex*100,1) + '% of CAPEX per year';
-  $('vCyc').textContent = fmt(cyc) + ' cycles per year';
-  $('vChg').textContent = '₹ ' + fmt(chg,2) + ' per kWh';
-  $('vCapex').textContent = p && p.best ? fmtINR(p.best.capex) + tag.replace(' (selected pair)', '') : 'Varies by pair' + (p ? '' : ' – select a pair');
-  $('vEnergy').textContent = p ? fmt(p.E*1000, 0) + ' kWh' : 'Varies by pair – select a pair';
-  $('vEtaT').textContent = c ? fmt(c.etaT*100,1) + '%' : (p ? 'No machine fits this head' : 'Varies by machine – select a pair');
-  $('vEtaP').textContent = c ? fmt(c.etaP*100,1) + '%' : (p ? 'No machine fits this head' : 'Varies by machine – select a pair');
 }
 
 // ================= RESERVOIR INFO =================
@@ -765,7 +734,7 @@ map.on('click', clearSel);
 
 // panel under the map: pair metrics, both reservoirs, technology
 function popup(){
-  updFormula();
+  updSelLcoe();
   const el = $('info');
   if (!selPair){ el.style.display = 'none'; map.invalidateSize(); return; }
   const p = selPair, b = p.best, c = b && b.combo;
@@ -870,7 +839,6 @@ const TOUR = [
   {sel:'.dcard', t:'Choose a district and unit', b:'<p>Pick a <b>district</b> (or <b>All Kerala</b>) and the <b>unit</b> for energy: kWh, MWh or GWh. Districts marked "yet to be added" have no data yet.</p>'},
   {sel:'.top .kpi', t:'Key results', b:'<p>These cards show the number of <b>reservoirs</b> and <b>pairings</b>, and the <b>total energy</b> and <b>power</b> of the pairs that pass your filters.</p>'},
   {sel:'#lcoeRow', t:'Cost of storage (LCOE)', b:'<p>The <b>minimum, average and maximum LCOE</b> (₹ per kWh) across the filtered pairs. When you select a pair, its own LCOE appears in the last card.</p>'},
-  {sel:'#bLcoe, #lcoeInfo', lcoe:true, t:'Formula and parameters', b:'<p>This panel is hidden until you need it. It shows the LCOE formula in one line, then explains <b>CAPEX, CRF, O&M, Energy, Cycles, efficiencies</b> and <b>charging cost</b> with their current values. Select a pair to see its own values.</p>'},
   {sel:'#crow', t:'Set your filters', b:'<p>Type a value in any box (<b>Head, Usable volume, Distance, Volume match</b>). Everything updates instantly. <b>↺ Reset</b> restores the defaults.</p>'},
   {sel:'#bAdv, #adv', adv:true, t:'Advanced criteria', b:'<p>This blue button opens more inputs, shown below: <b>Head / Distance</b>, <b>charging cost</b>, <b>project life</b> and <b>annual cycles</b>. They change both the filtering and the LCOE. A badge on the button shows how many you have changed.</p>'},
   {sel:'#mapwrap', pair:true, t:'Explore the map', b:'<p>We selected the top pair for you:</p><ul><li>The <b>arrow</b> runs from the <b>upper</b> to the <b>lower</b> reservoir.</li><li>The panel under the map shows both reservoirs (volume, usable volume, area) and the pair\'s head, distance, energy, power and LCOE.</li><li><b>Hover</b> any quarry for its details. <b>Click</b> a quarry or press <b>View</b> in the table to select another pair.</li></ul>', pad:0},
@@ -878,13 +846,11 @@ const TOUR = [
   {sel:'#tableCol', t:'Ranked pairs', b:'<p>All pairs that pass your filters, ranked. Click a <b>column header</b> to sort, search by <b>quarry ID</b>, press <b>View</b> to show a pair on the map, and use <b>⬇ CSV</b> to download the list.</p>'},
   {sel:'#insbar', t:'Charts', b:'<p>Press <b>Show Charts</b> at the bottom of the page to see how energy and the number of pairs vary with head, usable volume and H/D ratio.</p><p>That is everything. Press <b>▶ Take a tour</b> to see this again, or <b>ⓘ User guide</b> for definitions.</p>', pad:4}
 ];
-let tourAdv = false, tourSelPair = false, tourLcoe = false;
+let tourAdv = false, tourSelPair = false;
 function tourSync(st){   // open Advanced / select the top pair only while the step needs it
   const advOpen = $('adv').style.display === 'grid';
   if (st && st.adv && !advOpen){ $('bAdv').click(); tourAdv = true; }
   if (!(st && st.adv) && tourAdv){ if ($('adv').style.display === 'grid') $('bAdv').click(); tourAdv = false; }
-  if (st && st.lcoe && $('lcoeInfo').style.display !== 'block'){ lcoeToggle(true); tourLcoe = true; }
-  if (!(st && st.lcoe) && tourLcoe){ lcoeToggle(false); tourLcoe = false; }
   if (st && st.pair && !selPair && cur.length){ goPair(cur[0]); tourSelPair = true; }
   if (!(st && st.pair) && tourSelPair){ clearSel(); tourSelPair = false; }
 }
