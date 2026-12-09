@@ -64,6 +64,7 @@ Libraries are loaded from a public CDN: [Leaflet](https://leafletjs.com) (maps) 
 | `distance_m` | Shortest horizontal distance (m) |
 | `upper_usable_m3`, `lower_usable_m3` | Usable volume of each reservoir (m³) |
 | `volume_match_pct` | (smaller ÷ larger usable volume) × 100 |
+| `up_status`, `lo_status` | Condition of the upper and lower reservoir: `abandoned`, `active` or `abandoned water filled` (optional; shown in the table, details panel, map and CSV) |
 
 **`quarries.geojson`** (polygons)
 
@@ -103,7 +104,7 @@ Export the layers as GeoJSON. When using a `selectors` list, include `'.geo'`, o
 Export.table.toDrive({
   collection: pairs, description: 'pairs', fileNamePrefix: 'pairs', fileFormat: 'GeoJSON',
   selectors: ['.geo','pair','upper_uid','lower_uid','head_m','distance_m',
-              'upper_usable_m3','lower_usable_m3','volume_match_pct']
+              'upper_usable_m3','lower_usable_m3','volume_match_pct','up_status','lo_status']
 });
 Export.table.toDrive({
   collection: quarries, description: 'quarries', fileNamePrefix: 'quarries', fileFormat: 'GeoJSON',

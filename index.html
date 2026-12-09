@@ -206,6 +206,9 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
   #nodata{width:86%;padding:12px}
   .dcard select{font-size:16px}
 }
+/* reservoir status */
+.sd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:-1px;border:1.5px solid #fff;box-shadow:0 0 0 1px rgba(15,23,42,.3)}
+.sb{white-space:nowrap}
 </style></head><body>
 
 <header>
@@ -417,10 +420,10 @@ const baseSat = G('s');
 const baseStreet = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap contributors'});
 const baseTopo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {maxZoom:17, attribution:'© OpenTopoMap (CC-BY-SA), © OpenStreetMap contributors'});
 map.setView(DISTRICTS[DEFAULT_DISTRICT].center, DISTRICTS[DEFAULT_DISTRICT].zoom);
-const gB = L.layerGroup().addTo(map), gS = L.layerGroup().addTo(map), gQ = L.layerGroup().addTo(map), gL = L.layerGroup().addTo(map), gA = L.layerGroup().addTo(map);
+const gB = L.layerGroup().addTo(map), gS = L.layerGroup().addTo(map), gQ = L.layerGroup().addTo(map), gL = L.layerGroup().addTo(map), gA = L.layerGroup().addTo(map), gStat = L.layerGroup().addTo(map);
 L.control.layers(
   {'Hybrid (satellite + labels)': baseHybrid, 'Satellite only': baseSat, 'Street map': baseStreet, 'Terrain': baseTopo},
-  {'District boundaries': gB},
+  {'District boundaries': gB, 'Reservoir status markers': gStat},
   {position:'topright', collapsed:true}).addTo(map);
 
 // legend: collapsed by default, click to expand
@@ -428,7 +431,11 @@ const lg = L.control({position:'bottomright'});
 lg.onAdd = () => {
   const d = L.DomUtil.create('div','maplegend collapsed');
   d.innerHTML = '<div class="lgt">ⓘ Legend</div><div class="lgb">' +
-    '<span style="color:#0284C7">■ Upper reservoir</span><span style="color:#D97706">■ Lower reservoir</span><span style="color:#A78BFA">■ Both roles</span><span style="color:#8B4513">➤ Upper → lower link (shortest distance)</span><span style="color:#475569"><i class="sw" style="border:2px solid #94A3B8;background:rgba(148,163,184,.3)"></i>District boundary</span><span style="color:#475569"><i class="sw" style="border:3px solid #EAB308"></i>Selected district / state boundary</span></div>';
+    '<span style="color:#0284C7">■ Upper reservoir</span><span style="color:#D97706">■ Lower reservoir</span><span style="color:#A78BFA">■ Both roles</span><span style="color:#8B4513">➤ Upper → lower link (shortest distance)</span><span style="color:#475569"><i class="sw" style="border:2px solid #94A3B8;background:rgba(148,163,184,.3)"></i>District boundary</span><span style="color:#475569"><i class="sw" style="border:3px solid #EAB308"></i>Selected district / state boundary</span>' +
+    '<span class="stlg" style="display:none;margin-top:4px;padding-top:3px;border-top:1px solid var(--line);color:#475569">Reservoir status (dot on each pit)</span>' +
+    '<span class="stlg" style="display:none;color:#DC2626"><i class="sd" style="background:#DC2626"></i>Active (dashed outline)</span>' +
+    '<span class="stlg" style="display:none;color:#15803D"><i class="sd" style="background:#15803D"></i>Abandoned</span>' +
+    '<span class="stlg" style="display:none;color:#0891B2"><i class="sd" style="background:#0891B2"></i>Abandoned, water-filled</span></div>';
   d.querySelector('.lgt').onclick = () => d.classList.toggle('collapsed');
   L.DomEvent.disableClickPropagation(d);
   return d;
@@ -545,11 +552,12 @@ async function load(name){
   notes = notes.filter(Boolean);
   setActive(name);
 
-  quarries = {}; qvol = {}; qcache = {}; qf.forEach(f => quarries[qid(f.properties||{})] = f); nQuarries = qf.length;
+  quarries = {}; qvol = {}; qcache = {}; qstat = {}; hasStatus = false; qf.forEach(f => quarries[qid(f.properties||{})] = f); nQuarries = qf.length;
   const seen = new Set(); all = [];
   pf.forEach(f => {
     const q = f.properties;
-    const p = {no:+q.pair, dist:q._d, up:String(q.upper_uid), lo:String(q.lower_uid), H:+q.head_m, D:+q.distance_m, uv:+q.upper_usable_m3, lv:+q.lower_usable_m3, geom:f.geometry};
+    const p = {no:+q.pair, dist:q._d, up:String(q.upper_uid), lo:String(q.lower_uid), H:+q.head_m, D:+q.distance_m, uv:+q.upper_usable_m3, lv:+q.lower_usable_m3, geom:f.geometry,
+      upSt:normStatus(q.up_status ?? q.upper_status), loSt:normStatus(q.lo_status ?? q.lower_status)};
     if (!(p.H>0 && p.D>0 && isFinite(p.uv) && isFinite(p.lv)) || seen.has(p.up+'|'+p.lo)) return;
     seen.add(p.up+'|'+p.lo);
     p.pv = Math.min(p.uv,p.lv); p.hd = p.H/p.D*100;
@@ -557,7 +565,10 @@ async function load(name){
     p.match = isFinite(+q.volume_match_pct) ? +q.volume_match_pct/100 : (mx>0 ? p.pv/mx : 0);
     p.E = RHO_G*p.H*p.pv; p.P = p.E/HOURS; p.valid = validCombos(p.H); all.push(p);
     qvol[p.up] = p.uv; qvol[p.lo] = p.lv;
+    if (p.upSt){ qstat[p.up] = p.upSt; hasStatus = true; }
+    if (p.loSt){ qstat[p.lo] = p.loSt; hasStatus = true; }
   });
+  document.querySelectorAll('.stlg').forEach(e => e.style.display = hasStatus ? 'block' : 'none');
   window._dbg = {qprops:Object.keys(qf[0]?.properties||{}), pprops:Object.keys(pf[0]?.properties||{})};
   loadedD = name;
   if (d.all){
@@ -603,7 +614,20 @@ function updSelLcoe(){
 
 // ================= RESERVOIR INFO =================
 const USABLE = 0.8;
-let qvol = {}, qcache = {};
+let qvol = {}, qcache = {}, qstat = {}, hasStatus = false;
+// reservoir status (pairs.geojson columns up_status / lo_status): abandoned | active | abandoned water-filled
+const STAT = {abandoned:{label:'Abandoned', color:'#15803D'}, water:{label:'Abandoned, water-filled', color:'#0891B2'}, active:{label:'Active', color:'#DC2626'}};
+function normStatus(v){
+  const t = String(v == null ? '' : v).trim().toLowerCase();
+  if (!t || ['null','none','nan','na','n/a','-'].includes(t)) return null;
+  if (/water|filled|flood|lake/.test(t)) return 'water';
+  if (/^active|operat|working|running/.test(t)) return 'active';
+  if (/abandon|inactive|disused|closed|idle/.test(t)) return 'abandoned';
+  return String(v).trim();                      // unknown wording: shown as written
+}
+const statInfo = k => STAT[k] || {label: String(k).charAt(0).toUpperCase() + String(k).slice(1), color:'#64748B'};
+const sdot = k => k ? `<i class="sd" style="background:${statInfo(k).color}"></i>` : '';
+const stTxt = k => k ? ' · ' + statInfo(k).label : '';
 function qInfo(uid){
   const f = quarries[uid]; if (!f) return {};
   if (!qcache[uid]){
@@ -616,16 +640,20 @@ function qInfo(uid){
 function resRows(uid){
   const u = qvol[uid], i = qInfo(uid);
   const r = (l, v) => `<div class="rr"><i>${l}</i><span>${v}</span></div>`;
-  return r('Est. volume', u != null ? fmt(u/USABLE) + ' m³' : '–') + r('Usable (80%)', u != null ? fmt(u) + ' m³' : '–') +
+  return (qstat[uid] ? r('Status', `<b class="sb" style="color:${statInfo(qstat[uid]).color}">${sdot(qstat[uid])}${statInfo(qstat[uid]).label}</b>`) : (hasStatus ? r('Status', '–') : '')) +
+    r('Est. volume', u != null ? fmt(u/USABLE) + ' m³' : '–') + r('Usable (80%)', u != null ? fmt(u) + ' m³' : '–') +
     r('Area', i.area != null ? fmt(i.area/1e4, 2) + ' ha' : '–') + (i.elev != null ? r('Elevation', fmt(i.elev,1) + ' m') : '');
 }
 const ROLE_TXT = {up:'Upper reservoir', lo:'Lower reservoir', both:'Upper in some pairs, lower in others'};
 
 // ================= MAP RENDER =================
-function polyStyle(c, w){ return {color:c, weight:w, fillColor:c, fillOpacity:.3, bubblingMouseEvents:false}; }
+function polyStyle(c, w, dash){ return {color:c, weight:w, fillColor:c, fillOpacity:.3, bubblingMouseEvents:false, dashArray:dash || null}; }
 function addQuarry(uid, color, w, role){
   const f = quarries[uid]; if (!f) return 0;
-  L.geoJSON(f, {style:polyStyle(color,w), onEachFeature:(ft, l) => l.bindTooltip('<b>' + uid + '</b><br><span style="color:#64748B">' + ROLE_TXT[role] + '</span>' + resRows(uid), {sticky:true, className:'rtip', direction:'top'})})
+  const st = qstat[uid];
+  if (st){ const c = centroid(f), sel = !!selPair;
+    L.circleMarker([c[1], c[0]], {radius: sel ? 7 : 5.5, color:'#fff', weight:2, fillColor:statInfo(st).color, fillOpacity:1, interactive:false}).addTo(gStat); }
+  L.geoJSON(f, {style:polyStyle(color, w, st === 'active' ? '5 4' : null), onEachFeature:(ft, l) => l.bindTooltip('<b>' + uid + '</b><br><span style="color:#64748B">' + ROLE_TXT[role] + '</span>' + resRows(uid), {sticky:true, className:'rtip', direction:'top'})})
     .on('click', () => { if (selPair && (selPair.up === uid || selPair.lo === uid)) return; const p = cur.find(x => x.up===uid || x.lo===uid); if (p) goPair(p); }).addTo(gQ);
   return 1;
 }
@@ -642,7 +670,7 @@ function arrowIcon(deg){
     html:`<svg width="28" height="28" viewBox="-14 -14 28 28" style="transform:rotate(${deg}deg);filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))"><path d="M-9,-9 L10,0 L-9,9 L-4,0 Z" fill="#fff" stroke="#0F172A" stroke-width="1.6" stroke-linejoin="round"/></svg>`});
 }
 function renderMap(){
-  gQ.clearLayers(); gL.clearLayers(); gA.clearLayers();
+  gQ.clearLayers(); gL.clearLayers(); gA.clearLayers(); gStat.clearLayers();
   let nq = 0, nl = 0;
   if (selPair){
     nq += addQuarry(selPair.up, COL.up, 2.5, 'up') + addQuarry(selPair.lo, COL.lo, 2.5, 'lo');
@@ -661,7 +689,7 @@ function renderMap(){
     [['up', selPair.up, 'UPPER'], ['lo', selPair.lo, 'LOWER']].forEach(([k, uid, t]) => {
       const f = quarries[uid]; if (!f) return; const c = centroid(f);
       gA.addLayer(L.tooltip({permanent:true, direction:'top', offset:[0,-4], className:'rlabel ' + k, interactive:false}).setLatLng([c[1], c[0]])
-        .setContent((k === 'up' ? '▲ ' : '▼ ') + t + ' · ' + uid));
+        .setContent((k === 'up' ? '▲ ' : '▼ ') + t + ' · ' + uid + (qstat[uid] ? ' · ' + statInfo(qstat[uid]).label : '')));
     });
   } else {
     Object.keys(roles).forEach(uid => { const r = roles[uid]; nq += addQuarry(uid, r.up && r.lo ? COL.both : r.up ? COL.up : COL.lo, 1.5, r.up && r.lo ? 'both' : r.up ? 'up' : 'lo'); });
@@ -686,7 +714,7 @@ function renderTable(){
   const f = UF[unit()], d = UD[unit()], s = page*PAGE, rows = list.slice(s, s+PAGE);
   const th = (fld, label) => `<th class="sortable${sortField===fld?' on':''}" data-f="${fld}" title="Click to sort">${label}${sortField===fld ? (sortDir<0?' ▼':' ▲') : ''}</th>`;
   $('tbl').innerHTML = '<table><thead><tr><th>#</th>' + th('up','Upper → Lower') + th('H','Head m') + th('D','Dist m') + th('hd','H/D %') + th('E','E ('+unit()+')') + th('P','P ('+PU[unit()]+')') + th('lcoe','₹/kWh') + '<th>Map</th></tr></thead><tbody>' +
-    rows.map(p => `<tr data-no="${p.no}" class="${selPair && selPair.no===p.no ? 'sel':''}"><td>${p.rank}</td><td title="Upper ${p.up}: usable ${fmt(p.uv)} m³ (est. ${fmt(p.uv/USABLE)} m³)&#10;Lower ${p.lo}: usable ${fmt(p.lv)} m³ (est. ${fmt(p.lv/USABLE)} m³)">${p.up} → ${p.lo}</td><td>${fmt(p.H,1)}</td><td>${fmt(p.D)}</td><td>${fmt(p.hd,2)}</td><td style="color:var(--energy)">${fmt(p.E*f,d)}</td><td style="color:var(--power)">${fmt(p.E*f/HOURS,d)}</td><td style="color:var(--lcoe)">${fmt(p.lcoe,2)}</td><td><button class="vb" data-no="${p.no}">${selPair && selPair.no===p.no ? '● Active' : 'View'}</button></td></tr>`).join('') +
+    rows.map(p => `<tr data-no="${p.no}" class="${selPair && selPair.no===p.no ? 'sel':''}"><td>${p.rank}</td><td title="Upper ${p.up}: usable ${fmt(p.uv)} m³ (est. ${fmt(p.uv/USABLE)} m³)&#10;Lower ${p.lo}: usable ${fmt(p.lv)} m³ (est. ${fmt(p.lv/USABLE)} m³)${p.upSt || p.loSt ? '&#10;Status — upper' + (stTxt(p.upSt) || ' · unknown') + ', lower' + (stTxt(p.loSt) || ' · unknown') : ''}">${sdot(p.upSt)}${p.up} → ${sdot(p.loSt)}${p.lo}</td><td>${fmt(p.H,1)}</td><td>${fmt(p.D)}</td><td>${fmt(p.hd,2)}</td><td style="color:var(--energy)">${fmt(p.E*f,d)}</td><td style="color:var(--power)">${fmt(p.E*f/HOURS,d)}</td><td style="color:var(--lcoe)">${fmt(p.lcoe,2)}</td><td><button class="vb" data-no="${p.no}">${selPair && selPair.no===p.no ? '● Active' : 'View'}</button></td></tr>`).join('') +
     '</tbody></table>' + (list.length ? '' : '<div style="padding:16px;color:var(--muted);font-weight:700">' + (DISTRICTS[curD] && DISTRICTS[curD].ready ? 'No pairs match the active criteria.' : 'No data yet for ' + curD + '. Select Kollam to view results.') + '</div>');
   $('pInfo').textContent = list.length ? `Showing ${s+1}–${s+rows.length} of ${fmt(list.length)}` : '';
   $('pF').disabled = $('pP').disabled = page<=0; $('pN').disabled = $('pL').disabled = page>=pages-1;
@@ -785,8 +813,8 @@ function renderCharts(){
 
 // ================= EXPORT / CONTROLS =================
 $('bExp').onclick = () => {
-  const head = ['district','rank','upper','lower','upper_usable_m3','lower_usable_m3','head_m','distance_m','head_dist_pct','pair_volume_m3','volume_match_pct','energy_MWh','power_MW','lcoe','combination','pump','turbine','equipment_capex_inr'];
-  const rows = filtered().slice(0,5000).map(p => [p.dist, p.rank, p.up, p.lo, Math.round(p.uv), Math.round(p.lv), p.H.toFixed(2), Math.round(p.D), p.hd.toFixed(3), Math.round(p.pv), (p.match*100).toFixed(1), p.E.toFixed(5), (p.E/HOURS).toFixed(5), p.lcoe == null ? '' : p.lcoe.toFixed(3), p.best ? p.best.combo.id : '', p.best ? '"' + p.best.combo.pump + '"' : '', p.best ? '"' + p.best.combo.turbine + '"' : '', p.best ? Math.round(p.best.capex) : '']);
+  const head = ['district','rank','upper','lower','upper_status','lower_status','upper_usable_m3','lower_usable_m3','head_m','distance_m','head_dist_pct','pair_volume_m3','volume_match_pct','energy_MWh','power_MW','lcoe','combination','pump','turbine','equipment_capex_inr'];
+  const rows = filtered().slice(0,5000).map(p => [p.dist, p.rank, p.up, p.lo, p.upSt ? statInfo(p.upSt).label : '', p.loSt ? statInfo(p.loSt).label : '', Math.round(p.uv), Math.round(p.lv), p.H.toFixed(2), Math.round(p.D), p.hd.toFixed(3), Math.round(p.pv), (p.match*100).toFixed(1), p.E.toFixed(5), (p.E/HOURS).toFixed(5), p.lcoe == null ? '' : p.lcoe.toFixed(3), p.best ? p.best.combo.id : '', p.best ? '"' + p.best.combo.pump + '"' : '', p.best ? '"' + p.best.combo.turbine + '"' : '', p.best ? Math.round(p.best.capex) : '']);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([[head].concat(rows).map(r => r.join(',')).join('\n')], {type:'text/csv'}));
   a.download = 'phs_pairs_' + $('dist').value.toLowerCase().replace(/\s+/g,'_') + '.csv'; a.click();
