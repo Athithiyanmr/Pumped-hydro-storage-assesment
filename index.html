@@ -304,7 +304,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 <dt>Head (m)</dt><dd>Elevation difference between the upper and lower reservoir.</dd>
 <dt>Usable volume (m³)</dt><dd>80% of the estimated pit volume. For a pair, the smaller of the two governs.</dd>
 <dt>Estimated volume (m³)</dt><dd>Pit volume of a single reservoir, shown in the map hover and pair panel. Calculated as usable volume ÷ 0.8, so it appears only for quarries that appear in at least one pair.</dd>
-<dt>Status</dt><dd>The operating status of the upper and lower reservoir of a pair (for example Abandoned, Abandoned water-filled or Active), taken from the pairing data. It is shown in the pair panel when a pair is selected.</dd>
+<dt>Status</dt><dd>The operating status of a reservoir (for example Abandoned, Abandoned water-filled or Active), taken from the quarry data and attached to each pair as the upper and lower reservoir status. It is shown in the pair panel when a pair is selected, and in the map hover for each quarry. A dash means no status is recorded.</dd>
 <dt>Distance</dt><dd>Shortest horizontal distance between the two reservoirs.</dd>
 <dt>Volume match (%)</dt><dd>(Smaller usable volume ÷ larger usable volume) × 100.</dd>
 <dt>H/D (%)</dt><dd>Head ÷ distance × 100: the hydraulic slope. A steeper link needs a shorter penstock for the same head.</dd>
@@ -547,12 +547,22 @@ async function load(name){
   notes = notes.filter(Boolean);
   setActive(name);
 
-  quarries = {}; qvol = {}; qcache = {}; qstat = {}; hasStatus = false; qf.forEach(f => quarries[qid(f.properties||{})] = f); nQuarries = qf.length;
+  // quarries; each quarry's own status comes from its "operating_" column (used for map hover and as a fallback for pairs)
+  quarries = {}; qvol = {}; qcache = {}; qstat = {}; hasStatus = false;
+  qf.forEach(f => {
+    const pr = f.properties || {}, id = qid(pr);
+    quarries[id] = f;
+    const s = normStatus(pr.operating_ ?? pr.operating ?? pr.status);
+    if (s){ qstat[id] = s; hasStatus = true; }
+  });
+  nQuarries = qf.length;
   const seen = new Set(); all = [];
   pf.forEach(f => {
     const q = f.properties;
-    const p = {no:+q.pair, dist:q._d, up:String(q.upper_uid), lo:String(q.lower_uid), H:+q.head_m, D:+q.distance_m, uv:+q.upper_usable_m3, lv:+q.lower_usable_m3, geom:f.geometry,
-      upSt:normStatus(stFrom(q, ['up_','upper_'])), loSt:normStatus(stFrom(q, ['lo_','lower_']))};
+    const p = {no:+q.pair, dist:q._d, up:String(q.upper_uid), lo:String(q.lower_uid), H:+q.head_m, D:+q.distance_m, uv:+q.upper_usable_m3, lv:+q.lower_usable_m3, geom:f.geometry};
+    // pair status: up_status / lo_status from the pairs file, else the quarry's own status; "Unknown" counts as no status
+    p.upSt = normStatus(stFrom(q, ['up_','upper_'])) || qstat[p.up] || null;
+    p.loSt = normStatus(stFrom(q, ['lo_','lower_'])) || qstat[p.lo] || null;
     if (!(p.H>0 && p.D>0 && isFinite(p.uv) && isFinite(p.lv)) || seen.has(p.up+'|'+p.lo)) return;
     seen.add(p.up+'|'+p.lo);
     p.pv = Math.min(p.uv,p.lv); p.hd = p.H/p.D*100;
@@ -560,11 +570,10 @@ async function load(name){
     p.match = isFinite(+q.volume_match_pct) ? +q.volume_match_pct/100 : (mx>0 ? p.pv/mx : 0);
     p.E = RHO_G*p.H*p.pv; p.P = p.E/HOURS; p.valid = validCombos(p.H); all.push(p);
     qvol[p.up] = p.uv; qvol[p.lo] = p.lv;
-    if (p.upSt){ qstat[p.up] = p.upSt; hasStatus = true; }
-    if (p.loSt){ qstat[p.lo] = p.loSt; hasStatus = true; }
+    if (p.upSt || p.loSt) hasStatus = true;
   });
-  // if no status column is found, say so in the console with the real column names
-  if (!hasStatus) console.warn('No up_status / lo_status values found in pairs.geojson. Columns present:', Object.keys(pf[0]?.properties || {}));
+  // if no status is found anywhere, say so in the console with the real column names
+  if (!hasStatus) console.warn('No status values found. Pairs columns:', Object.keys(pf[0]?.properties || {}), '| Quarries columns:', Object.keys(qf[0]?.properties || {}));
   window._dbg = {qprops:Object.keys(qf[0]?.properties||{}), pprops:Object.keys(pf[0]?.properties||{})};
   loadedD = name;
   if (d.all){
@@ -611,17 +620,17 @@ function updSelLcoe(){
 // ================= RESERVOIR INFO =================
 const USABLE = 0.8;
 let qvol = {}, qcache = {}, qstat = {}, hasStatus = false;
-// reservoir status (pairs.geojson columns up_status / lo_status), shown as plain text
+// reservoir status, shown as plain text
 const STAT = {abandoned:'Abandoned', water:'Abandoned, water-filled', active:'Active'};
 function normStatus(v){
   const t = String(v == null ? '' : v).trim().toLowerCase();
-  if (!t || ['null','none','nan','na','n/a','-'].includes(t)) return null;
+  if (!t || ['null','none','nan','na','n/a','-','unknown'].includes(t)) return null;      // "Unknown" (export fallback) = no status
   if (/water|filled|flood|lake/.test(t)) return 'water';
-  if (/^active|operat|working|running/.test(t)) return 'active';
-  if (/abandon|inactive|disused|closed|idle/.test(t)) return 'abandoned';
+  if (/abandon|inactive|in-active|non[- ]?operat|not operat|disused|closed|idle|defunct/.test(t)) return 'abandoned';
+  if (/active|operat|working|running/.test(t)) return 'active';
   return String(v).trim();                      // unknown wording: shown as written
 }
-// finds the status column even if it is called up_status, up_operating_, upper_status, ...
+// finds the pair-level status column even if it is called up_status, up_operating_, upper_status, ...
 function stFrom(q, prefixes){
   for (const k of Object.keys(q)){
     const lk = k.toLowerCase();
@@ -640,7 +649,7 @@ function qInfo(uid){
   }
   return qcache[uid];
 }
-// st (optional): the pair's own status for this reservoir; if omitted, the quarry's last known status is used (map tooltips)
+// st (optional): the pair's own status for this reservoir; if omitted, the quarry's status is used (map tooltips)
 // force: always show the Status row (a dash when there is no value), used in the pair panel
 function resRows(uid, st, force){
   if (st === undefined) st = qstat[uid];
