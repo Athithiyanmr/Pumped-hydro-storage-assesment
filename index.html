@@ -196,6 +196,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
   .p{padding:6px}.p label{font-size:10px}.p small{font-size:9px}.fld input{font-size:16px}
   .btns .b{font-size:10px;padding:6px 2px}
   #map{height:360px}
+  #info .rcs{grid-template-columns:1fr}
   .tb{flex-wrap:wrap}.tb b{flex-basis:100%}.tb input#q{flex:1;width:auto!important;font-size:16px}
   #tbl table{min-width:540px}
   .pgbar{flex-wrap:wrap;justify-content:center}.pgbar #pInfo{order:-1;flex-basis:100%}
@@ -284,7 +285,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 
 <dt>4. Read the summary</dt><dd>The cards at the top show the number of reservoirs and pairings, total energy storage and total power for the filtered pairs. The <b>LCOE row</b> under them shows the minimum, average and maximum LCOE, plus the LCOE of the pair you select.</dd>
 
-<dt>5. Inspect a pair</dt><dd>Click <b>View</b> on a row in the Ranked Pairs table, or click a quarry on the map, to zoom to that pair. The map draws an arrow from the upper to the lower reservoir (the same order as the table), and a panel under the map shows both reservoirs (status, estimated volume, usable volume, area), the pair's head, distance, H/D, energy, power and LCOE, and the selected pump / turbine technology. Hover over any quarry on the map to see its details. Click <b>✕ Clear</b> or an empty part of the map to clear it.</dd>
+<dt>5. Inspect a pair</dt><dd>Click <b>View</b> on a row in the Ranked Pairs table, or click a quarry on the map, to zoom to that pair. The map draws an arrow from the upper to the lower reservoir (the same order as the table), and a panel under the map shows both reservoirs (status, estimated volume, usable volume, area), the pair's head, distance, H/D, energy, power and LCOE, and the selected pump / turbine technology. A dash in the Status row means no status is recorded for that reservoir. Hover over any quarry on the map to see its details. Click <b>✕ Clear</b> or an empty part of the map to clear it.</dd>
 
 <dt>6. Search and sort</dt><dd>Search by quarry ID above the table. Click any column header (pair, head, distance, H/D, energy, power, LCOE) to sort; click again to reverse. The # column shows the position in the current sort.</dd>
 
@@ -303,7 +304,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 <dt>Head (m)</dt><dd>Elevation difference between the upper and lower reservoir.</dd>
 <dt>Usable volume (m³)</dt><dd>80% of the estimated pit volume. For a pair, the smaller of the two governs.</dd>
 <dt>Estimated volume (m³)</dt><dd>Pit volume of a single reservoir, shown in the map hover and pair panel. Calculated as usable volume ÷ 0.8, so it appears only for quarries that appear in at least one pair.</dd>
-<dt>Status</dt><dd>The status of the upper and lower reservoir of a pair (for example Abandoned, Abandoned water-filled or Active), taken from the pairing data. It is shown in the pair panel when a pair is selected.</dd>
+<dt>Status</dt><dd>The operating status of the upper and lower reservoir of a pair (for example Abandoned, Abandoned water-filled or Active), taken from the pairing data. It is shown in the pair panel when a pair is selected.</dd>
 <dt>Distance</dt><dd>Shortest horizontal distance between the two reservoirs.</dd>
 <dt>Volume match (%)</dt><dd>(Smaller usable volume ÷ larger usable volume) × 100.</dd>
 <dt>H/D (%)</dt><dd>Head ÷ distance × 100: the hydraulic slope. A steeper link needs a shorter penstock for the same head.</dd>
@@ -551,7 +552,7 @@ async function load(name){
   pf.forEach(f => {
     const q = f.properties;
     const p = {no:+q.pair, dist:q._d, up:String(q.upper_uid), lo:String(q.lower_uid), H:+q.head_m, D:+q.distance_m, uv:+q.upper_usable_m3, lv:+q.lower_usable_m3, geom:f.geometry,
-      upSt:normStatus(q.up_status ?? q.upper_status), loSt:normStatus(q.lo_status ?? q.lower_status)};
+      upSt:normStatus(stFrom(q, ['up_','upper_'])), loSt:normStatus(stFrom(q, ['lo_','lower_']))};
     if (!(p.H>0 && p.D>0 && isFinite(p.uv) && isFinite(p.lv)) || seen.has(p.up+'|'+p.lo)) return;
     seen.add(p.up+'|'+p.lo);
     p.pv = Math.min(p.uv,p.lv); p.hd = p.H/p.D*100;
@@ -562,6 +563,8 @@ async function load(name){
     if (p.upSt){ qstat[p.up] = p.upSt; hasStatus = true; }
     if (p.loSt){ qstat[p.lo] = p.loSt; hasStatus = true; }
   });
+  // if no status column is found, say so in the console with the real column names
+  if (!hasStatus) console.warn('No up_status / lo_status values found in pairs.geojson. Columns present:', Object.keys(pf[0]?.properties || {}));
   window._dbg = {qprops:Object.keys(qf[0]?.properties||{}), pprops:Object.keys(pf[0]?.properties||{})};
   loadedD = name;
   if (d.all){
@@ -618,6 +621,14 @@ function normStatus(v){
   if (/abandon|inactive|disused|closed|idle/.test(t)) return 'abandoned';
   return String(v).trim();                      // unknown wording: shown as written
 }
+// finds the status column even if it is called up_status, up_operating_, upper_status, ...
+function stFrom(q, prefixes){
+  for (const k of Object.keys(q)){
+    const lk = k.toLowerCase();
+    if (prefixes.some(p => lk.startsWith(p)) && /status|operating/.test(lk) && q[k] != null && String(q[k]).trim() !== '') return q[k];
+  }
+  return null;
+}
 const statLabel = k => STAT[k] || (k ? String(k).charAt(0).toUpperCase() + String(k).slice(1) : '');
 const stTxt = k => k ? ' · ' + statLabel(k) : '';
 function qInfo(uid){
@@ -630,11 +641,12 @@ function qInfo(uid){
   return qcache[uid];
 }
 // st (optional): the pair's own status for this reservoir; if omitted, the quarry's last known status is used (map tooltips)
-function resRows(uid, st){
+// force: always show the Status row (a dash when there is no value), used in the pair panel
+function resRows(uid, st, force){
   if (st === undefined) st = qstat[uid];
   const u = qvol[uid], i = qInfo(uid);
   const r = (l, v) => `<div class="rr"><i>${l}</i><span>${v}</span></div>`;
-  return (st ? r('Status', statLabel(st)) : (hasStatus ? r('Status', '–') : '')) +
+  return (st ? r('Status', statLabel(st)) : (force || hasStatus ? r('Status', '–') : '')) +
     r('Est. volume', u != null ? fmt(u/USABLE) + ' m³' : '–') + r('Usable (80%)', u != null ? fmt(u) + ' m³' : '–') +
     r('Area', i.area != null ? fmt(i.area/1e4, 2) + ' ha' : '–') + (i.elev != null ? r('Elevation', fmt(i.elev,1) + ' m') : '');
 }
@@ -765,8 +777,8 @@ function popup(){
   el.innerHTML = `<div class="ih"><span class="pn">PAIR #${p.rank}<em>${p.up} → ${p.lo}</em></span>
 <div class="ms">${m('HEAD', fmt(p.H,1) + ' m')}${m('DISTANCE', fmt(p.D) + ' m')}${m('H/D', fmt(p.hd,2) + ' %')}${m('VOLUME MATCH', fmt(p.match*100,1) + ' %')}${m('ENERGY', fmtE(p.E), 'var(--energy)')}${m('POWER', fmtP(p.E/HOURS), 'var(--power)')}${m('LCOE', p.lcoe == null ? '-' : '₹ ' + fmt(p.lcoe,2) + ' /kWh', 'var(--lcoe)')}</div>
 <button class="b" id="clr">✕ Clear</button></div>
-<div class="rcs"><div class="rc" style="border-left-color:${COL.up}"><div class="rt" style="color:${COL.up}">▲ UPPER · ${p.up}</div>${resRows(p.up, p.upSt)}</div>
-<div class="rc" style="border-left-color:${COL.lo}"><div class="rt" style="color:${COL.lo}">▼ LOWER · ${p.lo}</div>${resRows(p.lo, p.loSt)}</div></div>
+<div class="rcs"><div class="rc" style="border-left-color:${COL.up}"><div class="rt" style="color:${COL.up}">▲ UPPER · ${p.up}</div>${resRows(p.up, p.upSt, true)}</div>
+<div class="rc" style="border-left-color:${COL.lo}"><div class="rt" style="color:${COL.lo}">▼ LOWER · ${p.lo}</div>${resRows(p.lo, p.loSt, true)}</div></div>
 <div class="tech">${tech}</div>`;
   $('clr').onclick = clearSel;
   L.DomEvent.disableClickPropagation(el);
