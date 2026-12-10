@@ -74,6 +74,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 .mid{display:grid;grid-template-columns:minmax(0,1fr) minmax(500px,32%);gap:10px;height:660px}
 .col{display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .hd{background:var(--soft);padding:7px 12px;font-weight:700;font-size:10.5px;letter-spacing:.4px;color:var(--navy);border-bottom:1px solid var(--line)}
+.hd.mh{display:flex;align-items:center;gap:12px}
+.hd.mh .b{font-size:10.5px;padding:3px 10px}
 .body{padding:10px 12px;overflow:auto;flex:1}
 
 /* LCOE card label */
@@ -206,13 +208,11 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
   #modal{padding:8px}#modal .in{padding:10px}
   #nodata{width:86%;padding:12px}
   .dcard select{font-size:16px}
+  .hd.mh{flex-wrap:wrap;gap:6px}
 }
-/* back-to-view + prominent clear */
+/* prominent clear */
 .b.primary{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 1px 3px rgba(2,132,199,.45);font-weight:800}
 .b.primary:hover{background:#0369A1}
-.backwrap{margin-top:6px}
-.backbtn{background:#fff;border:2px solid var(--accent);color:var(--accent);font:800 12px -apple-system,"Segoe UI",Roboto,sans-serif;padding:7px 12px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.4);cursor:pointer;white-space:nowrap}
-.backbtn:hover{background:var(--accent);color:#fff}
 #info .tech .indic{margin:0 6px 2px 0;padding:2px 8px;font-size:10px}
 </style></head><body>
 
@@ -262,7 +262,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 </div>
 
 <div class="mid">
-<div class="card col" id="mapwrap"><div class="hd">INTERACTIVE RESERVOIR &amp; LINK MAP</div><div id="map"></div><div id="info"></div><div id="diag"></div>
+<div class="card col" id="mapwrap"><div class="hd mh">INTERACTIVE RESERVOIR &amp; LINK MAP<button type="button" id="mapBack" class="b primary" style="display:none"></button></div><div id="map"></div><div id="info"></div><div id="diag"></div>
 <div id="nodata"><b id="ndT"></b><span>Data for this district has not been added yet.</span><button class="b" id="bBack">← Back to Kollam</button></div></div>
 
 <div class="card col" id="tableCol"><div class="tb"><b id="tTitle" style="flex:1;font-size:10.5px;letter-spacing:.4px">RANKED PAIRS (0)</b>
@@ -292,7 +292,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 
 <dt>4. Read the summary</dt><dd>The cards at the top show the number of reservoirs and pairings, total energy storage and total power for the filtered pairs. The <b>LCOE row</b> under them shows the minimum, average and maximum LCOE, plus the LCOE of the pair you select.</dd>
 
-<dt>5. Inspect a pair</dt><dd>Click <b>View</b> on a row in the Ranked Pairs table, or click a quarry on the map, to zoom to that pair. The map draws an arrow from the upper to the lower reservoir (the same order as the table), and a panel under the map shows both reservoirs (status, estimated volume, usable volume, area), the pair's head, distance, H/D, energy, power and LCOE, and the selected pump / turbine technology. A dash in the Status row means no status is recorded for that reservoir. Hover over any quarry on the map to see its details. Click <b>✕ Clear</b> or an empty part of the map to clear it.</dd>
+<dt>5. Inspect a pair</dt><dd>Click <b>View</b> on a row in the Ranked Pairs table, or click a quarry on the map, to zoom to that pair. The map draws an arrow from the upper to the lower reservoir (the same order as the table), and a panel under the map shows both reservoirs (status, village, estimated volume, usable volume, area), the pair's head, distance, H/D, energy, power and LCOE, and the selected pump / turbine technology. A dash in the Status or Village row means no value is recorded. Hover over any quarry on the map to see its details. Click <b>✕ Clear</b>, the <b>← Back</b> button next to the map title, or an empty part of the map to clear the selection.</dd>
 
 <dt>6. Search and sort</dt><dd>Search by quarry ID above the table. Click any column header (pair, head, distance, H/D, energy, power, LCOE) to sort; click again to reverse. The # column shows the position in the current sort.</dd>
 
@@ -300,7 +300,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 
 <dt>8. Charts</dt><dd>Click <b>📊 Show Charts</b> below the map and table to open charts of energy and number of pairs against H/D ratio, usable volume and head.</dd>
 
-<dt>9. Export</dt><dd><b>⬇ CSV</b> in the Ranked Pairs toolbar downloads the filtered, ranked pairs (including the upper and lower reservoir status, the selected machines and equipment CAPEX).</dd>
+<dt>9. Export</dt><dd><b>⬇ CSV</b> in the Ranked Pairs toolbar downloads the filtered, ranked pairs (including the upper and lower village, reservoir status, the selected machines and equipment CAPEX).</dd>
 </dl></div>
 
 <div class="card gc"><div class="hd">CLOSED-LOOP PHES SCHEMATIC</div><div style="padding:8px 12px;color:var(--muted)">Off-peak electricity pumps water from the lower quarry to the upper quarry. At peak demand, water flows back down through a penstock and turbine to generate power.</div><img src="data/phes.gif" alt="" onerror="this.style.display='none'"></div>
@@ -312,6 +312,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 <dt>Usable volume (m³)</dt><dd>80% of the estimated pit volume. For a pair, the smaller of the two governs.</dd>
 <dt>Estimated volume (m³)</dt><dd>Pit volume of a single reservoir, shown in the map hover and pair panel. Calculated as usable volume ÷ 0.8, so it appears only for quarries that appear in at least one pair.</dd>
 <dt>Status</dt><dd>The operating status of a reservoir (for example Abandoned, Abandoned water-filled or Active), taken from the quarry data and attached to each pair as the upper and lower reservoir status. It is shown in the pair panel when a pair is selected, and in the map hover for each quarry. A dash means no status is recorded.</dd>
+<dt>Village</dt><dd>The village in which the centre of the reservoir lies, found from the village boundary layer. Shown in the pair panel and the CSV export.</dd>
 <dt>Distance</dt><dd>Shortest horizontal distance between the two reservoirs.</dd>
 <dt>Volume match (%)</dt><dd>(Smaller usable volume ÷ larger usable volume) × 100.</dd>
 <dt>H/D (%)</dt><dd>Head ÷ distance × 100: the hydraulic slope. A steeper link needs a shorter penstock for the same head.</dd>
@@ -333,6 +334,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 // ================= CONFIG =================
 const BOUNDARY_URL = 'data/boundary.geojson'; // all 14 districts (attribute: DISTRICT)
 const STATE_URL = 'data/kerala.geojson';      // optional dissolved state outline; if missing it is merged in the browser
+const VILLAGE_URL = 'data/village.geojson';   // village layer (attribute: NAME)
 const ALL = 'All Kerala';
 const DEFAULT_DISTRICT = 'Kollam';
 const DISTRICTS = {
@@ -444,16 +446,8 @@ lg.onAdd = () => {
 };
 lg.addTo(map);
 
-// prominent way back to the district / state view once a pair is selected
-const backCtl = L.control({position:'topleft'});
-backCtl.onAdd = () => {
-  const d = L.DomUtil.create('div', 'backwrap');
-  d.innerHTML = '<button type="button" id="mapBack" class="backbtn" style="display:none"></button>';
-  L.DomEvent.disableClickPropagation(d);
-  d.querySelector('button').onclick = () => backToView();
-  return d;
-};
-backCtl.addTo(map);
+// "back to view" button now lives in the map header, next to the map title
+$('mapBack').onclick = () => backToView();
 
 const DIST_STYLE = {color:'#fff', weight:1.5, fillColor:'#fff', fillOpacity:0.18};
 const SEL_STYLE = {color:'#EAB308', weight:4, fillColor:'#fff', fillOpacity:0};
@@ -496,7 +490,7 @@ function selectDistrict(name){
 }
 function showNoData(name){
   ++loadToken; loadedD = null;
-  all = []; cur = []; roles = {}; qvol = {}; qcache = {}; quarries = {}; nQuarries = 0; selPair = null; page = 0; query = ''; $('q').value = '';
+  all = []; cur = []; roles = {}; qvol = {}; qcache = {}; vilCache = {}; quarries = {}; nQuarries = 0; selPair = null; page = 0; query = ''; $('q').value = '';
   gQ.clearLayers(); gL.clearLayers();
   ['kRes','kPairs','kEnergy','kPower','lMin','lAvg','lMax'].forEach(id => $(id).textContent = '-');
   $('ndT').textContent = name; $('nodata').style.display = 'block';
@@ -531,6 +525,40 @@ function loadBoundary(){
   return boundaryReady;
 }
 
+// ================= VILLAGES =================
+let villageFC = null, villageReady = null, vilCache = {};
+function loadVillages(){
+  if (!villageReady) villageReady = fetch(VILLAGE_URL)
+    .then(r => { if (!r.ok) throw new Error(VILLAGE_URL + ' → HTTP ' + r.status); return r.json(); })
+    .then(j => { fixCRS(j, 'villages'); j.features = j.features.filter(f => f.geometry); villageFC = j; })
+    .catch(e => { console.warn('Village file not loaded:', e.message); villageFC = null; });
+  return villageReady;
+}
+const vilName = p => p.NAME ?? p.name ?? p.VILLAGE ?? p.village ?? '';
+function villageOf(uid){
+  if (uid in vilCache) return vilCache[uid];
+  const f = quarries[uid]; let res = null;
+  if (f && villageFC){
+    const c = centroid(f), pt = turf.point(c);
+    let nearest = null, nd = 5;                       // fallback for point layers: nearest within 5 km
+    for (const v of villageFC.features){
+      const g = v.geometry;
+      if (g.type === 'Point'){
+        const d = turf.distance(pt, v, {units:'kilometers'});
+        if (d < nd){ nd = d; nearest = v; }
+        continue;
+      }
+      if (!v._bb) v._bb = turf.bbox(v);
+      const b = v._bb;
+      if (c[0] < b[0] || c[0] > b[2] || c[1] < b[1] || c[1] > b[3]) continue;
+      try { if (turf.booleanPointInPolygon(pt, v)){ res = v; break; } } catch(e){}
+    }
+    res = res || nearest;
+  }
+  return vilCache[uid] = res ? vilName(res.properties || {}) : null;
+}
+const villageName = uid => villageOf(uid) || '–';
+
 // ================= STATE =================
 let all = [], cur = [], quarries = {}, nQuarries = 0, selPair = null, page = 0, query = '', roles = {}, notes = [];
 function centroid(f){
@@ -552,7 +580,7 @@ async function load(name){
   const names = d.all ? Object.keys(DISTRICTS).filter(n => DISTRICTS[n].ready && !DISTRICTS[n].all) : [name];
   const [parts, , ej] = await Promise.all([
     Promise.all(names.map(n => Promise.all([get(DISTRICTS[n].folder + '/pairs.geojson'), get(DISTRICTS[n].folder + '/quarries.geojson')]))),
-    loadBoundary(), get('data/equipment.json')]);
+    loadBoundary(), get('data/equipment.json'), loadVillages()]);
   EQUIP = ej.combos || []; EQUIP_META = ej.meta || {};
   if (token !== loadToken) return;
 
@@ -566,7 +594,7 @@ async function load(name){
   setActive(name);
 
   // quarries; each quarry's own status comes from its "operating_" column (used for map hover and as a fallback for pairs)
-  quarries = {}; qvol = {}; qcache = {}; qstat = {}; hasStatus = false;
+  quarries = {}; qvol = {}; qcache = {}; qstat = {}; vilCache = {}; hasStatus = false;
   qf.forEach(f => {
     const pr = f.properties || {}, id = qid(pr);
     quarries[id] = f;
@@ -668,12 +696,13 @@ function qInfo(uid){
   return qcache[uid];
 }
 // st (optional): the pair's own status for this reservoir; if omitted, the quarry's status is used (map tooltips)
-// force: always show the Status row (a dash when there is no value), used in the pair panel
+// force: always show the Status row (a dash when there is no value) and the Village row, used in the pair panel
 function resRows(uid, st, force){
   if (st === undefined) st = qstat[uid];
   const u = qvol[uid], i = qInfo(uid);
   const r = (l, v) => `<div class="rr"><i>${l}</i><span>${v}</span></div>`;
   return (st ? r('Status', statLabel(st)) : (force || hasStatus ? r('Status', '–') : '')) +
+    (force ? r('Village', villageName(uid)) : '') +
     r('Est. volume', u != null ? fmt(u/USABLE) + ' m³' : '–') + r('Usable (80%)', u != null ? fmt(u) + ' m³' : '–') +
     r('Area', i.area != null ? fmt(i.area/1e4, 2) + ' ha' : '–') + (i.elev != null ? r('Elevation', fmt(i.elev,1) + ' m') : '');
 }
@@ -738,10 +767,11 @@ function renderMap(){
       gA.addLayer(L.tooltip({permanent:true, direction:'bottom', offset:[0,12], className:'rlabel lk', interactive:false}).setLatLng(mid)
         .setContent('H ' + fmt(selPair.H,1) + ' m · D ' + fmt(selPair.D) + ' m'));
     }
-    [['up', selPair.up, 'UPPER', selPair.upSt], ['lo', selPair.lo, 'LOWER', selPair.loSt]].forEach(([k, uid, t, st]) => {
+    // on-map labels show only UPPER / LOWER; ID, status and village are in the panel below the map
+    [['up', selPair.up, 'UPPER'], ['lo', selPair.lo, 'LOWER']].forEach(([k, uid, t]) => {
       const f = quarries[uid]; if (!f) return; const c = centroid(f);
       gA.addLayer(L.tooltip({permanent:true, direction:'top', offset:[0,-4], className:'rlabel ' + k, interactive:false}).setLatLng([c[1], c[0]])
-        .setContent((k === 'up' ? '▲ ' : '▼ ') + t + ' · ' + uid + stTxt(st)));
+        .setContent((k === 'up' ? '▲ ' : '▼ ') + t));
     });
   } else {
     Object.keys(roles).forEach(uid => { const role = roleName(roles[uid]); nq += addQuarry(uid, COL[role], 1.5, role); addDot(uid, COL[role], role, 6); });
@@ -816,10 +846,10 @@ function clearSel(){ if (!selPair) return; selPair = null; renderMap(); renderTa
 function backToView(){ selPair = null; renderMap(); renderTable(); popup(); setActive(curD); }
 map.on('click', clearSel);
 
-// panel under the map: pair metrics, both reservoirs (with status), technology
+// panel under the map: pair metrics, both reservoirs (with status and village), technology
 function popup(){
   updSelLcoe();
-  const mb = $('mapBack'); if (mb){ mb.style.display = selPair ? 'block' : 'none'; mb.textContent = '← Back to ' + (curD === ALL ? 'Kerala' : curD) + ' view'; }
+  const mb = $('mapBack'); if (mb){ mb.style.display = selPair ? 'inline-block' : 'none'; mb.textContent = '← Back to ' + (curD === ALL ? 'Kerala' : curD) + ' view'; }
   const el = $('info');
   if (!selPair){ el.style.display = 'none'; map.invalidateSize(); return; }
   const p = selPair, b = p.best, c = b && b.combo;
@@ -870,8 +900,9 @@ function renderCharts(){
 
 // ================= EXPORT / CONTROLS =================
 $('bExp').onclick = () => {
-  const head = ['district','rank','upper','lower','upper_status','lower_status','upper_usable_m3','lower_usable_m3','head_m','distance_m','head_dist_pct','pair_volume_m3','volume_match_pct','energy_MWh','power_MW','lcoe','combination','pump','turbine','equipment_capex_inr'];
-  const rows = filtered().slice(0,5000).map(p => [p.dist, p.rank, p.up, p.lo, p.upSt ? statLabel(p.upSt) : '', p.loSt ? statLabel(p.loSt) : '', Math.round(p.uv), Math.round(p.lv), p.H.toFixed(2), Math.round(p.D), p.hd.toFixed(3), Math.round(p.pv), (p.match*100).toFixed(1), p.E.toFixed(5), (p.E/HOURS).toFixed(5), p.lcoe == null ? '' : p.lcoe.toFixed(3), p.best ? p.best.combo.id : '', p.best ? '"' + p.best.combo.pump + '"' : '', p.best ? '"' + p.best.combo.turbine + '"' : '', p.best ? Math.round(p.best.capex) : '']);
+  const q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+  const head = ['district','rank','upper','lower','upper_village','lower_village','upper_status','lower_status','upper_usable_m3','lower_usable_m3','head_m','distance_m','head_dist_pct','pair_volume_m3','volume_match_pct','energy_MWh','power_MW','lcoe','combination','pump','turbine','equipment_capex_inr'];
+  const rows = filtered().slice(0,5000).map(p => [p.dist, p.rank, p.up, p.lo, q(villageOf(p.up)), q(villageOf(p.lo)), p.upSt ? statLabel(p.upSt) : '', p.loSt ? statLabel(p.loSt) : '', Math.round(p.uv), Math.round(p.lv), p.H.toFixed(2), Math.round(p.D), p.hd.toFixed(3), Math.round(p.pv), (p.match*100).toFixed(1), p.E.toFixed(5), (p.E/HOURS).toFixed(5), p.lcoe == null ? '' : p.lcoe.toFixed(3), p.best ? p.best.combo.id : '', p.best ? '"' + p.best.combo.pump + '"' : '', p.best ? '"' + p.best.combo.turbine + '"' : '', p.best ? Math.round(p.best.capex) : '']);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([[head].concat(rows).map(r => r.join(',')).join('\n')], {type:'text/csv'}));
   a.download = 'phs_pairs_' + $('dist').value.toLowerCase().replace(/\s+/g,'_') + '.csv'; a.click();
@@ -926,7 +957,7 @@ const TOUR = [
   {sel:'#lcoeRow', t:'Cost of storage (LCOE)', b:'<p>The <b>minimum, average and maximum LCOE</b> (₹ per kWh) across the filtered pairs. When you select a pair, its own LCOE appears in the last card.</p>'},
   {sel:'#crow', t:'Set your filters', b:'<p>Type a value in any box (<b>Head, Usable volume, Distance, Volume match</b>). Everything updates instantly. <b>↺ Reset</b> restores the defaults.</p>'},
   {sel:'#bAdv, #adv', adv:true, t:'Advanced criteria', b:'<p>This blue button opens more inputs, shown below: <b>Head / Distance</b>, <b>charging cost</b>, <b>project life</b> and <b>annual cycles</b>. They change both the filtering and the LCOE. A badge on the button shows how many you have changed.</p>'},
-  {sel:'#mapwrap', pair:true, t:'Explore the map', b:'<p>We selected the top pair for you:</p><ul><li>The <b>arrow</b> runs from the <b>upper</b> to the <b>lower</b> reservoir.</li><li>The panel under the map shows both reservoirs (status, volume, usable volume, area) and the pair\'s head, distance, energy, power and LCOE.</li><li><b>Hover</b> any quarry for its details. <b>Click</b> a quarry or press <b>View</b> in the table to select another pair.</li></ul>', pad:0},
+  {sel:'#mapwrap', pair:true, t:'Explore the map', b:'<p>We selected the top pair for you:</p><ul><li>The <b>arrow</b> runs from the <b>upper</b> to the <b>lower</b> reservoir.</li><li>The panel under the map shows both reservoirs (status, village, volume, usable volume, area) and the pair\'s head, distance, energy, power and LCOE.</li><li>The <b>← Back</b> button next to the map title returns to the full view.</li><li><b>Hover</b> any quarry for its details. <b>Click</b> a quarry or press <b>View</b> in the table to select another pair.</li></ul>', pad:0},
   {sel:'.leaflet-control-layers', pair:true, t:'Map layers', b:'<p>Switch the basemap between <b>hybrid (satellite with labels), satellite only, street</b> and <b>terrain</b>, and show or hide the <b>district boundaries</b>.</p>', pad:4},
   {sel:'#tableCol', t:'Ranked pairs', b:'<p>All pairs that pass your filters, ranked. Click a <b>column header</b> to sort, search by <b>quarry ID</b>, press <b>View</b> to show a pair on the map, and use <b>⬇ CSV</b> to download the list.</p>'},
   {sel:'#insbar', t:'Charts', b:'<p>Press <b>Show Charts</b> at the bottom of the page to see how energy and the number of pairs vary with head, usable volume and H/D ratio.</p><p>That is everything. Press <b>▶ Take a tour</b> to see this again, or <b>ⓘ User guide</b> for definitions.</p>', pad:4}
