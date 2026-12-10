@@ -207,6 +207,13 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
   #nodata{width:86%;padding:12px}
   .dcard select{font-size:16px}
 }
+/* back-to-view + prominent clear */
+.b.primary{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 1px 3px rgba(2,132,199,.45);font-weight:800}
+.b.primary:hover{background:#0369A1}
+.backwrap{margin-top:6px}
+.backbtn{background:#fff;border:2px solid var(--accent);color:var(--accent);font:800 12px -apple-system,"Segoe UI",Roboto,sans-serif;padding:7px 12px;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.4);cursor:pointer;white-space:nowrap}
+.backbtn:hover{background:var(--accent);color:#fff}
+#info .tech .indic{margin:0 6px 2px 0;padding:2px 8px;font-size:10px}
 </style></head><body>
 
 <header>
@@ -419,7 +426,7 @@ const baseSat = G('s');
 const baseStreet = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap contributors'});
 const baseTopo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {maxZoom:17, attribution:'© OpenTopoMap (CC-BY-SA), © OpenStreetMap contributors'});
 map.setView(DISTRICTS[DEFAULT_DISTRICT].center, DISTRICTS[DEFAULT_DISTRICT].zoom);
-const gB = L.layerGroup().addTo(map), gS = L.layerGroup().addTo(map), gQ = L.layerGroup().addTo(map), gL = L.layerGroup().addTo(map), gA = L.layerGroup().addTo(map);
+const gB = L.layerGroup().addTo(map), gS = L.layerGroup().addTo(map), gQ = L.layerGroup().addTo(map), gL = L.layerGroup().addTo(map), gA = L.layerGroup().addTo(map), gM = L.layerGroup();   // gM: reservoir dots, shown at wide zoom
 L.control.layers(
   {'Hybrid (satellite + labels)': baseHybrid, 'Satellite only': baseSat, 'Street map': baseStreet, 'Terrain': baseTopo},
   {'District boundaries': gB},
@@ -430,12 +437,23 @@ const lg = L.control({position:'bottomright'});
 lg.onAdd = () => {
   const d = L.DomUtil.create('div','maplegend collapsed');
   d.innerHTML = '<div class="lgt">ⓘ Legend</div><div class="lgb">' +
-    '<span style="color:#0284C7">■ Upper reservoir</span><span style="color:#D97706">■ Lower reservoir</span><span style="color:#A78BFA">■ Both roles</span><span style="color:#8B4513">➤ Upper → lower link (shortest distance)</span><span style="color:#475569"><i class="sw" style="border:2px solid #94A3B8;background:rgba(148,163,184,.3)"></i>District boundary</span><span style="color:#475569"><i class="sw" style="border:3px solid #EAB308"></i>Selected district / state boundary</span></div>';
+    '<span style="color:#0284C7">■ Upper reservoir</span><span style="color:#D97706">■ Lower reservoir</span><span style="color:#A78BFA">■ Both roles</span><span style="color:#64748B">● Other identified reservoir (not in a filtered pair)</span><span style="color:#8B4513">➤ Upper → lower link (shortest distance)</span><span style="color:#475569"><i class="sw" style="border:2px solid #94A3B8;background:rgba(148,163,184,.3)"></i>District boundary</span><span style="color:#475569"><i class="sw" style="border:3px solid #EAB308"></i>Selected district / state boundary</span><span style="color:#64748B;font-weight:600">Zoom in to see reservoir outlines</span></div>';
   d.querySelector('.lgt').onclick = () => d.classList.toggle('collapsed');
   L.DomEvent.disableClickPropagation(d);
   return d;
 };
 lg.addTo(map);
+
+// prominent way back to the district / state view once a pair is selected
+const backCtl = L.control({position:'topleft'});
+backCtl.onAdd = () => {
+  const d = L.DomUtil.create('div', 'backwrap');
+  d.innerHTML = '<button type="button" id="mapBack" class="backbtn" style="display:none"></button>';
+  L.DomEvent.disableClickPropagation(d);
+  d.querySelector('button').onclick = () => backToView();
+  return d;
+};
+backCtl.addTo(map);
 
 const DIST_STYLE = {color:'#fff', weight:1.5, fillColor:'#fff', fillOpacity:0.18};
 const SEL_STYLE = {color:'#EAB308', weight:4, fillColor:'#fff', fillOpacity:0};
@@ -659,16 +677,30 @@ function resRows(uid, st, force){
     r('Est. volume', u != null ? fmt(u/USABLE) + ' m³' : '–') + r('Usable (80%)', u != null ? fmt(u) + ' m³' : '–') +
     r('Area', i.area != null ? fmt(i.area/1e4, 2) + ' ha' : '–') + (i.elev != null ? r('Elevation', fmt(i.elev,1) + ' m') : '');
 }
-const ROLE_TXT = {up:'Upper reservoir', lo:'Lower reservoir', both:'Upper in some pairs, lower in others'};
+const ROLE_TXT = {up:'Upper reservoir', lo:'Lower reservoir', both:'Upper in some pairs, lower in others', none:'Identified reservoir (not in a pair under the current criteria)'};
+const roleName = r => r.up && r.lo ? 'both' : r.up ? 'up' : 'lo';
 
 // ================= MAP RENDER =================
 function polyStyle(c, w){ return {color:c, weight:w, fillColor:c, fillOpacity:.3, bubblingMouseEvents:false}; }
-function addQuarry(uid, color, w, role){
+const FADE = {color:'#94A3B8', weight:1, fillColor:'#94A3B8', fillOpacity:.12, dashArray:'3 3', bubblingMouseEvents:false};
+const POLY_ZOOM = 14;                       // below this zoom, reservoirs are drawn as dots so they stay visible
+const tipHtml = (uid, role) => '<b>' + uid + '</b><br><span style="color:#64748B">' + ROLE_TXT[role] + '</span>' + resRows(uid);
+function pairClick(uid){ if (selPair && (selPair.up === uid || selPair.lo === uid)) return; const p = cur.find(x => x.up===uid || x.lo===uid); if (p) goPair(p); }
+function addQuarry(uid, color, w, role, faded){
   const f = quarries[uid]; if (!f) return 0;
-  L.geoJSON(f, {style:polyStyle(color, w), onEachFeature:(ft, l) => l.bindTooltip('<b>' + uid + '</b><br><span style="color:#64748B">' + ROLE_TXT[role] + '</span>' + resRows(uid), {sticky:true, className:'rtip', direction:'top'})})
-    .on('click', () => { if (selPair && (selPair.up === uid || selPair.lo === uid)) return; const p = cur.find(x => x.up===uid || x.lo===uid); if (p) goPair(p); }).addTo(gQ);
+  L.geoJSON(f, {style: faded ? FADE : polyStyle(color, w), onEachFeature:(ft, l) => l.bindTooltip(tipHtml(uid, role), {sticky:true, className:'rtip', direction:'top'})})
+    .on('click', () => pairClick(uid)).addTo(gQ);
   return 1;
 }
+function addDot(uid, color, role, r, faded){
+  const f = quarries[uid]; if (!f) return;
+  const c = centroid(f);
+  const m = L.circleMarker([c[1], c[0]], {radius:r, color:'#fff', weight: faded ? 1.5 : 2.5, fillColor:color, fillOpacity: faded ? .7 : 1, opacity: faded ? .75 : 1, bubblingMouseEvents:false}).addTo(gM);
+  m.bindTooltip(tipHtml(uid, role), {sticky:true, className:'rtip', direction:'top'});
+  if (role !== 'none') m.on('click', () => pairClick(uid));
+}
+function syncDots(){ const on = map.getZoom() < POLY_ZOOM; if (on && !map.hasLayer(gM)) map.addLayer(gM); if (!on && map.hasLayer(gM)) map.removeLayer(gM); }
+map.on('zoomend', syncDots);
 function linkEnds(p, g){
   // the two ends of the link, ordered upper -> lower
   let c = g.coordinates; if (g.type === 'MultiLineString') c = c.flat();
@@ -682,9 +714,17 @@ function arrowIcon(deg){
     html:`<svg width="28" height="28" viewBox="-14 -14 28 28" style="transform:rotate(${deg}deg);filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))"><path d="M-9,-9 L10,0 L-9,9 L-4,0 Z" fill="#fff" stroke="#0F172A" stroke-width="1.6" stroke-linejoin="round"/></svg>`});
 }
 function renderMap(){
-  gQ.clearLayers(); gL.clearLayers(); gA.clearLayers();
+  gQ.clearLayers(); gL.clearLayers(); gA.clearLayers(); gM.clearLayers();
   let nq = 0, nl = 0;
+  const unpaired = Object.keys(quarries).filter(u => !roles[u]);
   if (selPair){
+    // neighbouring reservoirs and pairs stay visible, faded, so the pair is seen in context (click one to switch)
+    const skip = new Set([selPair.up, selPair.lo]);
+    Object.keys(roles).forEach(uid => { if (skip.has(uid)) return; const role = roleName(roles[uid]); addQuarry(uid, '#94A3B8', 1, role, true); addDot(uid, '#64748B', role, 4.5, true); });
+    unpaired.forEach(uid => addDot(uid, '#94A3B8', 'none', 3, true));
+    const others = []; cur.slice(0, MAX_LINKS).forEach(p => { if (p === selPair) return; const g = linkGeom(p); if (g) others.push({type:'Feature', geometry:g, properties:{}}); });
+    if (others.length) L.geoJSON({type:'FeatureCollection', features:others}, {style:{color:COL.link, weight:1, opacity:.3}, interactive:false}).addTo(gL);
+    addDot(selPair.up, COL.up, 'up', 7); addDot(selPair.lo, COL.lo, 'lo', 7);
     nq += addQuarry(selPair.up, COL.up, 2.5, 'up') + addQuarry(selPair.lo, COL.lo, 2.5, 'lo');
     const g = linkGeom(selPair);
     if (g){ const gj = {type:'Feature', geometry:g};
@@ -704,7 +744,8 @@ function renderMap(){
         .setContent((k === 'up' ? '▲ ' : '▼ ') + t + ' · ' + uid + stTxt(st)));
     });
   } else {
-    Object.keys(roles).forEach(uid => { const r = roles[uid]; nq += addQuarry(uid, r.up && r.lo ? COL.both : r.up ? COL.up : COL.lo, 1.5, r.up && r.lo ? 'both' : r.up ? 'up' : 'lo'); });
+    Object.keys(roles).forEach(uid => { const role = roleName(roles[uid]); nq += addQuarry(uid, COL[role], 1.5, role); addDot(uid, COL[role], role, 6); });
+    unpaired.forEach(uid => addDot(uid, '#94A3B8', 'none', 3.5));
     const feats = [];
     cur.slice(0, MAX_LINKS).forEach(p => { const g = linkGeom(p); if (g) feats.push({type:'Feature', geometry:g, properties:{}}); });
     if (feats.length){ const fc = {type:'FeatureCollection', features:feats};
@@ -712,6 +753,7 @@ function renderMap(){
       L.geoJSON(fc, {style:{color:COL.link, weight:1.4}, interactive:false}).addTo(gL); }
     nl = feats.length;
   }
+  syncDots();
   const d = $('diag');
   d.textContent = nq + ' reservoirs · ' + nl + ' links drawn' + (notes.length ? ' · ' + notes.join('; ') : '');
   if (cur.length && !nq) d.textContent += ' · ⚠ no quarry IDs matched. Quarry props: ' + (window._dbg?.qprops||[]).join(', ');
@@ -765,16 +807,19 @@ function goPair(p){
   const fs = [quarries[p.up], quarries[p.lo]].filter(Boolean);
   if (fs.length){
     const b = L.geoJSON(fs).getBounds();
-    if (b.isValid()) map.fitBounds(b, {padding:[50,50], maxZoom:17});
+    if (b.isValid()) map.fitBounds(b, {padding:[50,50], maxZoom:16});
   }
   if (window.matchMedia('(max-width:1280px)').matches) $('mapwrap').scrollIntoView({behavior:'smooth', block:'start'});
 }
 function clearSel(){ if (!selPair) return; selPair = null; renderMap(); renderTable(); popup(); }
+// clear the selection AND return to the whole district (or state) view
+function backToView(){ selPair = null; renderMap(); renderTable(); popup(); setActive(curD); }
 map.on('click', clearSel);
 
 // panel under the map: pair metrics, both reservoirs (with status), technology
 function popup(){
   updSelLcoe();
+  const mb = $('mapBack'); if (mb){ mb.style.display = selPair ? 'block' : 'none'; mb.textContent = '← Back to ' + (curD === ALL ? 'Kerala' : curD) + ' view'; }
   const el = $('info');
   if (!selPair){ el.style.display = 'none'; map.invalidateSize(); return; }
   const p = selPair, b = p.best, c = b && b.combo;
@@ -785,11 +830,11 @@ function popup(){
   el.style.display = 'flex';
   el.innerHTML = `<div class="ih"><span class="pn">PAIR #${p.rank}<em>${p.up} → ${p.lo}</em></span>
 <div class="ms">${m('HEAD', fmt(p.H,1) + ' m')}${m('DISTANCE', fmt(p.D) + ' m')}${m('H/D', fmt(p.hd,2) + ' %')}${m('VOLUME MATCH', fmt(p.match*100,1) + ' %')}${m('ENERGY', fmtE(p.E), 'var(--energy)')}${m('POWER', fmtP(p.E/HOURS), 'var(--power)')}${m('LCOE', p.lcoe == null ? '-' : '₹ ' + fmt(p.lcoe,2) + ' /kWh', 'var(--lcoe)')}</div>
-<button class="b" id="clr">✕ Clear</button></div>
+<button class="b primary" id="clr" title="Clear the selection and return to the full district / state view">✕ Clear · back to ${curD === ALL ? 'Kerala' : curD} view</button></div>
 <div class="rcs"><div class="rc" style="border-left-color:${COL.up}"><div class="rt" style="color:${COL.up}">▲ UPPER · ${p.up}</div>${resRows(p.up, p.upSt, true)}</div>
 <div class="rc" style="border-left-color:${COL.lo}"><div class="rt" style="color:${COL.lo}">▼ LOWER · ${p.lo}</div>${resRows(p.lo, p.loSt, true)}</div></div>
-<div class="tech">${tech}</div>`;
-  $('clr').onclick = clearSel;
+<div class="tech"><span class="indic" title="Chosen automatically: the lowest-LCOE pump/turbine whose head range covers this pair's head. Costs and efficiencies come from the demo equipment table.">Auto-selected by head · demo equipment data</span> ${tech}</div>`;
+  $('clr').onclick = backToView;
   L.DomEvent.disableClickPropagation(el);
   map.invalidateSize();          // the map just changed height
 }
@@ -943,6 +988,7 @@ $('tBack').onclick = () => tourShow(tIdx-1);
 $('tSkip').onclick = tourEnd; $('tX').onclick = tourEnd;
 $('bTour').onclick = tourStart;
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && selPair && !$('tour').classList.contains('on')){ backToView(); return; }
   if (!$('tour').classList.contains('on')) return;
   if (e.key === 'Escape') tourEnd();
   else if (e.key === 'ArrowRight') $('tNext').click();
