@@ -312,7 +312,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 <dt>Usable volume (m³)</dt><dd>80% of the estimated pit volume. For a pair, the smaller of the two governs.</dd>
 <dt>Estimated volume (m³)</dt><dd>Pit volume of a single reservoir, shown in the map hover and pair panel. Calculated as usable volume ÷ 0.8, so it appears only for quarries that appear in at least one pair.</dd>
 <dt>Status</dt><dd>The operating status of a reservoir (for example Abandoned, Abandoned water-filled or Active), taken from the quarry data and attached to each pair as the upper and lower reservoir status. It is shown in the pair panel when a pair is selected, and in the map hover for each quarry. A dash means no status is recorded.</dd>
-<dt>Village</dt><dd>The village in which the centre of the reservoir lies, found from the village boundary layer. Shown in the pair panel and the CSV export.</dd>
+<dt>Village</dt><dd>The village in which the reservoir lies, taken from the village boundary layer and stored in the quarry data. Shown in the pair panel and the CSV export.</dd>
 <dt>Distance</dt><dd>Shortest horizontal distance between the two reservoirs.</dd>
 <dt>Volume match (%)</dt><dd>(Smaller usable volume ÷ larger usable volume) × 100.</dd>
 <dt>H/D (%)</dt><dd>Head ÷ distance × 100: the hydraulic slope. A steeper link needs a shorter penstock for the same head.</dd>
@@ -334,7 +334,6 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 // ================= CONFIG =================
 const BOUNDARY_URL = 'data/boundary.geojson'; // all 14 districts (attribute: DISTRICT)
 const STATE_URL = 'data/kerala.geojson';      // optional dissolved state outline; if missing it is merged in the browser
-const VILLAGE_URL = 'data/village.geojson';   // village layer (attribute: NAME)
 const ALL = 'All Kerala';
 const DEFAULT_DISTRICT = 'Kollam';
 const DISTRICTS = {
@@ -446,7 +445,7 @@ lg.onAdd = () => {
 };
 lg.addTo(map);
 
-// "back to view" button now lives in the map header, next to the map title
+// "back to view" button lives in the map header, next to the map title
 $('mapBack').onclick = () => backToView();
 
 const DIST_STYLE = {color:'#fff', weight:1.5, fillColor:'#fff', fillOpacity:0.18};
@@ -490,7 +489,7 @@ function selectDistrict(name){
 }
 function showNoData(name){
   ++loadToken; loadedD = null;
-  all = []; cur = []; roles = {}; qvol = {}; qcache = {}; vilCache = {}; quarries = {}; nQuarries = 0; selPair = null; page = 0; query = ''; $('q').value = '';
+  all = []; cur = []; roles = {}; qvol = {}; qcache = {}; qvil = {}; quarries = {}; nQuarries = 0; selPair = null; page = 0; query = ''; $('q').value = '';
   gQ.clearLayers(); gL.clearLayers();
   ['kRes','kPairs','kEnergy','kPower','lMin','lAvg','lMax'].forEach(id => $(id).textContent = '-');
   $('ndT').textContent = name; $('nodata').style.display = 'block';
@@ -525,38 +524,10 @@ function loadBoundary(){
   return boundaryReady;
 }
 
-// ================= VILLAGES =================
-let villageFC = null, villageReady = null, vilCache = {};
-function loadVillages(){
-  if (!villageReady) villageReady = fetch(VILLAGE_URL)
-    .then(r => { if (!r.ok) throw new Error(VILLAGE_URL + ' → HTTP ' + r.status); return r.json(); })
-    .then(j => { fixCRS(j, 'villages'); j.features = j.features.filter(f => f.geometry); villageFC = j; })
-    .catch(e => { console.warn('Village file not loaded:', e.message); villageFC = null; });
-  return villageReady;
-}
-const vilName = p => p.NAME ?? p.name ?? p.VILLAGE ?? p.village ?? '';
-function villageOf(uid){
-  if (uid in vilCache) return vilCache[uid];
-  const f = quarries[uid]; let res = null;
-  if (f && villageFC){
-    const c = centroid(f), pt = turf.point(c);
-    let nearest = null, nd = 5;                       // fallback for point layers: nearest within 5 km
-    for (const v of villageFC.features){
-      const g = v.geometry;
-      if (g.type === 'Point'){
-        const d = turf.distance(pt, v, {units:'kilometers'});
-        if (d < nd){ nd = d; nearest = v; }
-        continue;
-      }
-      if (!v._bb) v._bb = turf.bbox(v);
-      const b = v._bb;
-      if (c[0] < b[0] || c[0] > b[2] || c[1] < b[1] || c[1] > b[3]) continue;
-      try { if (turf.booleanPointInPolygon(pt, v)){ res = v; break; } } catch(e){}
-    }
-    res = res || nearest;
-  }
-  return vilCache[uid] = res ? vilName(res.properties || {}) : null;
-}
+// ================= VILLAGES (names come from the data files) =================
+// quarries.geojson carries a "village" property for each quarry (added by add_villages.py)
+let qvil = {};
+const villageOf = uid => qvil[uid] || '';
 const villageName = uid => villageOf(uid) || '–';
 
 // ================= STATE =================
@@ -580,7 +551,7 @@ async function load(name){
   const names = d.all ? Object.keys(DISTRICTS).filter(n => DISTRICTS[n].ready && !DISTRICTS[n].all) : [name];
   const [parts, , ej] = await Promise.all([
     Promise.all(names.map(n => Promise.all([get(DISTRICTS[n].folder + '/pairs.geojson'), get(DISTRICTS[n].folder + '/quarries.geojson')]))),
-    loadBoundary(), get('data/equipment.json'), loadVillages()]);
+    loadBoundary(), get('data/equipment.json')]);
   EQUIP = ej.combos || []; EQUIP_META = ej.meta || {};
   if (token !== loadToken) return;
 
@@ -594,10 +565,11 @@ async function load(name){
   setActive(name);
 
   // quarries; each quarry's own status comes from its "operating_" column (used for map hover and as a fallback for pairs)
-  quarries = {}; qvol = {}; qcache = {}; qstat = {}; vilCache = {}; hasStatus = false;
+  quarries = {}; qvol = {}; qcache = {}; qstat = {}; qvil = {}; hasStatus = false;
   qf.forEach(f => {
     const pr = f.properties || {}, id = qid(pr);
     quarries[id] = f;
+    qvil[id] = String(pr.village ?? pr.VILLAGE ?? '').trim();
     const s = normStatus(pr.operating_ ?? pr.operating ?? pr.status);
     if (s){ qstat[id] = s; hasStatus = true; }
   });
@@ -611,6 +583,9 @@ async function load(name){
     p.loSt = normStatus(stFrom(q, ['lo_','lower_'])) || qstat[p.lo] || null;
     if (!(p.H>0 && p.D>0 && isFinite(p.uv) && isFinite(p.lv)) || seen.has(p.up+'|'+p.lo)) return;
     seen.add(p.up+'|'+p.lo);
+    // villages: the pair's own upper_village / lower_village if present, else the quarry's village
+    if (!qvil[p.up] && q.upper_village) qvil[p.up] = String(q.upper_village).trim();
+    if (!qvil[p.lo] && q.lower_village) qvil[p.lo] = String(q.lower_village).trim();
     p.pv = Math.min(p.uv,p.lv); p.hd = p.H/p.D*100;
     const mx = Math.max(p.uv,p.lv);
     p.match = isFinite(+q.volume_match_pct) ? +q.volume_match_pct/100 : (mx>0 ? p.pv/mx : 0);
