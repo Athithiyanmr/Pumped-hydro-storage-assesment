@@ -312,7 +312,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 <dt>Usable volume (m³)</dt><dd>80% of the estimated pit volume. For a pair, the smaller of the two governs.</dd>
 <dt>Estimated volume (m³)</dt><dd>Pit volume of a single reservoir, shown in the map hover and pair panel. Calculated as usable volume ÷ 0.8, so it appears only for quarries that appear in at least one pair.</dd>
 <dt>Status</dt><dd>The operating status of a reservoir (for example Abandoned, Abandoned water-filled or Active), taken from the quarry data and attached to each pair as the upper and lower reservoir status. It is shown in the pair panel when a pair is selected, and in the map hover for each quarry. A dash means no status is recorded.</dd>
-<dt>Village</dt><dd>The village in which the reservoir lies, taken from the village boundary layer and stored in the quarry data. Shown in the pair panel and the CSV export.</dd>
+<dt>Village</dt><dd>The village in which the reservoir lies, taken from the village boundary layer and stored in the pair and quarry data. Shown in the pair panel and the CSV export.</dd>
 <dt>Distance</dt><dd>Shortest horizontal distance between the two reservoirs.</dd>
 <dt>Volume match (%)</dt><dd>(Smaller usable volume ÷ larger usable volume) × 100.</dd>
 <dt>H/D (%)</dt><dd>Head ÷ distance × 100: the hydraulic slope. A steeper link needs a shorter penstock for the same head.</dd>
@@ -525,7 +525,7 @@ function loadBoundary(){
 }
 
 // ================= VILLAGES (names come from the data files) =================
-// quarries.geojson carries a "village" property for each quarry (added by add_villages.py)
+// pairs.geojson carries upper_village / lower_village; quarries.geojson carries "village" (both added by add_villages.py)
 let qvil = {};
 const villageOf = uid => qvil[uid] || '';
 const villageName = uid => villageOf(uid) || '–';
@@ -547,7 +547,8 @@ function linkGeom(p){
 async function load(name){
   const token = ++loadToken; $('nodata').style.display = 'none';
   $('status').style.display = 'block'; $('status').style.color = ''; $('status').textContent = '● Loading ' + name + '…';
-  const d = DISTRICTS[name], get = u => fetch(u).then(r => { if (!r.ok) throw new Error(u + ' → HTTP ' + r.status); return r.json(); });
+  // cache:'no-cache' makes the browser re-check the data files, so updated files (e.g. with village names) are never stale
+  const d = DISTRICTS[name], get = u => fetch(u, {cache:'no-cache'}).then(r => { if (!r.ok) throw new Error(u + ' → HTTP ' + r.status); return r.json(); });
   const names = d.all ? Object.keys(DISTRICTS).filter(n => DISTRICTS[n].ready && !DISTRICTS[n].all) : [name];
   const [parts, , ej] = await Promise.all([
     Promise.all(names.map(n => Promise.all([get(DISTRICTS[n].folder + '/pairs.geojson'), get(DISTRICTS[n].folder + '/quarries.geojson')]))),
@@ -583,9 +584,9 @@ async function load(name){
     p.loSt = normStatus(stFrom(q, ['lo_','lower_'])) || qstat[p.lo] || null;
     if (!(p.H>0 && p.D>0 && isFinite(p.uv) && isFinite(p.lv)) || seen.has(p.up+'|'+p.lo)) return;
     seen.add(p.up+'|'+p.lo);
-    // villages: the pair's own upper_village / lower_village if present, else the quarry's village
-    if (!qvil[p.up] && q.upper_village) qvil[p.up] = String(q.upper_village).trim();
-    if (!qvil[p.lo] && q.lower_village) qvil[p.lo] = String(q.lower_village).trim();
+    // village names: the pair's own upper_village / lower_village first, else the quarry's village
+    p.upVil = String(q.upper_village ?? '').trim() || qvil[p.up] || '';
+    p.loVil = String(q.lower_village ?? '').trim() || qvil[p.lo] || '';
     p.pv = Math.min(p.uv,p.lv); p.hd = p.H/p.D*100;
     const mx = Math.max(p.uv,p.lv);
     p.match = isFinite(+q.volume_match_pct) ? +q.volume_match_pct/100 : (mx>0 ? p.pv/mx : 0);
@@ -672,12 +673,13 @@ function qInfo(uid){
 }
 // st (optional): the pair's own status for this reservoir; if omitted, the quarry's status is used (map tooltips)
 // force: always show the Status row (a dash when there is no value) and the Village row, used in the pair panel
-function resRows(uid, st, force){
+// vil (optional): the pair's own village name for this reservoir
+function resRows(uid, st, force, vil){
   if (st === undefined) st = qstat[uid];
   const u = qvol[uid], i = qInfo(uid);
   const r = (l, v) => `<div class="rr"><i>${l}</i><span>${v}</span></div>`;
   return (st ? r('Status', statLabel(st)) : (force || hasStatus ? r('Status', '–') : '')) +
-    (force ? r('Village', villageName(uid)) : '') +
+    (force ? r('Village', vil || villageName(uid)) : '') +
     r('Est. volume', u != null ? fmt(u/USABLE) + ' m³' : '–') + r('Usable (80%)', u != null ? fmt(u) + ' m³' : '–') +
     r('Area', i.area != null ? fmt(i.area/1e4, 2) + ' ha' : '–') + (i.elev != null ? r('Elevation', fmt(i.elev,1) + ' m') : '');
 }
@@ -773,7 +775,7 @@ function renderTable(){
   const f = UF[unit()], d = UD[unit()], s = page*PAGE, rows = list.slice(s, s+PAGE);
   const th = (fld, label) => `<th class="sortable${sortField===fld?' on':''}" data-f="${fld}" title="Click to sort">${label}${sortField===fld ? (sortDir<0?' ▼':' ▲') : ''}</th>`;
   $('tbl').innerHTML = '<table><thead><tr><th>#</th>' + th('up','Upper → Lower') + th('H','Head m') + th('D','Dist m') + th('hd','H/D %') + th('E','E ('+unit()+')') + th('P','P ('+PU[unit()]+')') + th('lcoe','₹/kWh') + '<th>Map</th></tr></thead><tbody>' +
-    rows.map(p => `<tr data-no="${p.no}" class="${selPair && selPair.no===p.no ? 'sel':''}"><td>${p.rank}</td><td title="Upper ${p.up}: usable ${fmt(p.uv)} m³ (est. ${fmt(p.uv/USABLE)} m³)&#10;Lower ${p.lo}: usable ${fmt(p.lv)} m³ (est. ${fmt(p.lv/USABLE)} m³)${p.upSt || p.loSt ? '&#10;Status — upper' + (stTxt(p.upSt) || ' · unknown') + ', lower' + (stTxt(p.loSt) || ' · unknown') : ''}">${p.up} → ${p.lo}</td><td>${fmt(p.H,1)}</td><td>${fmt(p.D)}</td><td>${fmt(p.hd,2)}</td><td style="color:var(--energy)">${fmt(p.E*f,d)}</td><td style="color:var(--power)">${fmt(p.E*f/HOURS,d)}</td><td style="color:var(--lcoe)">${fmt(p.lcoe,2)}</td><td><button class="vb" data-no="${p.no}">${selPair && selPair.no===p.no ? '● Active' : 'View'}</button></td></tr>`).join('') +
+    rows.map(p => `<tr data-no="${p.no}" class="${selPair && selPair.no===p.no ? 'sel':''}"><td>${p.rank}</td><td title="Upper ${p.up}${p.upVil ? ' (' + p.upVil + ')' : ''}: usable ${fmt(p.uv)} m³ (est. ${fmt(p.uv/USABLE)} m³)&#10;Lower ${p.lo}${p.loVil ? ' (' + p.loVil + ')' : ''}: usable ${fmt(p.lv)} m³ (est. ${fmt(p.lv/USABLE)} m³)${p.upSt || p.loSt ? '&#10;Status — upper' + (stTxt(p.upSt) || ' · unknown') + ', lower' + (stTxt(p.loSt) || ' · unknown') : ''}">${p.up} → ${p.lo}</td><td>${fmt(p.H,1)}</td><td>${fmt(p.D)}</td><td>${fmt(p.hd,2)}</td><td style="color:var(--energy)">${fmt(p.E*f,d)}</td><td style="color:var(--power)">${fmt(p.E*f/HOURS,d)}</td><td style="color:var(--lcoe)">${fmt(p.lcoe,2)}</td><td><button class="vb" data-no="${p.no}">${selPair && selPair.no===p.no ? '● Active' : 'View'}</button></td></tr>`).join('') +
     '</tbody></table>' + (list.length ? '' : '<div style="padding:16px;color:var(--muted);font-weight:700">' + (DISTRICTS[curD] && DISTRICTS[curD].ready ? 'No pairs match the active criteria.' : 'No data yet for ' + curD + '. Select Kollam to view results.') + '</div>');
   $('pInfo').textContent = list.length ? `Showing ${s+1}–${s+rows.length} of ${fmt(list.length)}` : '';
   $('pF').disabled = $('pP').disabled = page<=0; $('pN').disabled = $('pL').disabled = page>=pages-1;
@@ -836,8 +838,8 @@ function popup(){
   el.innerHTML = `<div class="ih"><span class="pn">PAIR #${p.rank}<em>${p.up} → ${p.lo}</em></span>
 <div class="ms">${m('HEAD', fmt(p.H,1) + ' m')}${m('DISTANCE', fmt(p.D) + ' m')}${m('H/D', fmt(p.hd,2) + ' %')}${m('VOLUME MATCH', fmt(p.match*100,1) + ' %')}${m('ENERGY', fmtE(p.E), 'var(--energy)')}${m('POWER', fmtP(p.E/HOURS), 'var(--power)')}${m('LCOE', p.lcoe == null ? '-' : '₹ ' + fmt(p.lcoe,2) + ' /kWh', 'var(--lcoe)')}</div>
 <button class="b primary" id="clr" title="Clear the selection and return to the full district / state view">✕ Clear · back to ${curD === ALL ? 'Kerala' : curD} view</button></div>
-<div class="rcs"><div class="rc" style="border-left-color:${COL.up}"><div class="rt" style="color:${COL.up}">▲ UPPER · ${p.up}</div>${resRows(p.up, p.upSt, true)}</div>
-<div class="rc" style="border-left-color:${COL.lo}"><div class="rt" style="color:${COL.lo}">▼ LOWER · ${p.lo}</div>${resRows(p.lo, p.loSt, true)}</div></div>
+<div class="rcs"><div class="rc" style="border-left-color:${COL.up}"><div class="rt" style="color:${COL.up}">▲ UPPER · ${p.up}</div>${resRows(p.up, p.upSt, true, p.upVil)}</div>
+<div class="rc" style="border-left-color:${COL.lo}"><div class="rt" style="color:${COL.lo}">▼ LOWER · ${p.lo}</div>${resRows(p.lo, p.loSt, true, p.loVil)}</div></div>
 <div class="tech"><span class="indic" title="Chosen automatically: the lowest-LCOE pump/turbine whose head range covers this pair's head. Costs and efficiencies come from the demo equipment table.">Auto-selected by head · demo equipment data</span> ${tech}</div>`;
   $('clr').onclick = backToView;
   L.DomEvent.disableClickPropagation(el);
@@ -877,7 +879,7 @@ function renderCharts(){
 $('bExp').onclick = () => {
   const q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
   const head = ['district','rank','upper','lower','upper_village','lower_village','upper_status','lower_status','upper_usable_m3','lower_usable_m3','head_m','distance_m','head_dist_pct','pair_volume_m3','volume_match_pct','energy_MWh','power_MW','lcoe','combination','pump','turbine','equipment_capex_inr'];
-  const rows = filtered().slice(0,5000).map(p => [p.dist, p.rank, p.up, p.lo, q(villageOf(p.up)), q(villageOf(p.lo)), p.upSt ? statLabel(p.upSt) : '', p.loSt ? statLabel(p.loSt) : '', Math.round(p.uv), Math.round(p.lv), p.H.toFixed(2), Math.round(p.D), p.hd.toFixed(3), Math.round(p.pv), (p.match*100).toFixed(1), p.E.toFixed(5), (p.E/HOURS).toFixed(5), p.lcoe == null ? '' : p.lcoe.toFixed(3), p.best ? p.best.combo.id : '', p.best ? '"' + p.best.combo.pump + '"' : '', p.best ? '"' + p.best.combo.turbine + '"' : '', p.best ? Math.round(p.best.capex) : '']);
+  const rows = filtered().slice(0,5000).map(p => [p.dist, p.rank, p.up, p.lo, q(p.upVil || villageOf(p.up)), q(p.loVil || villageOf(p.lo)), p.upSt ? statLabel(p.upSt) : '', p.loSt ? statLabel(p.loSt) : '', Math.round(p.uv), Math.round(p.lv), p.H.toFixed(2), Math.round(p.D), p.hd.toFixed(3), Math.round(p.pv), (p.match*100).toFixed(1), p.E.toFixed(5), (p.E/HOURS).toFixed(5), p.lcoe == null ? '' : p.lcoe.toFixed(3), p.best ? p.best.combo.id : '', p.best ? '"' + p.best.combo.pump + '"' : '', p.best ? '"' + p.best.combo.turbine + '"' : '', p.best ? Math.round(p.best.capex) : '']);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([[head].concat(rows).map(r => r.join(',')).join('\n')], {type:'text/csv'}));
   a.download = 'phs_pairs_' + $('dist').value.toLowerCase().replace(/\s+/g,'_') + '.csv'; a.click();
