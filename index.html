@@ -136,13 +136,6 @@ tbody tr{height:var(--rh,auto)}
 tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:hover td{background:#E3F0FB}tr.sel td{background:var(--sel)!important}
 .pgbar{display:flex;gap:4px;align-items:center;padding:5px 8px;background:var(--soft);border-top:1px solid var(--line)}
 
-/* insights */
-.insbar{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--accent);border-radius:var(--r);padding:8px 12px;box-shadow:0 1px 3px rgba(2,132,199,.2)}.insbar span{color:var(--muted);font-size:11.5px;font-weight:600}
-#bCharts{padding:8px 18px;font-size:13px;background:var(--accent);border-color:var(--accent);color:#fff}
-#bCharts:hover{background:#0369A1}
-#bCharts.on{background:#fff;color:var(--accent)}
-.charts{display:none;grid-template-columns:repeat(3,1fr);gap:10px;height:250px}.charts.open{display:grid}.charts .card{padding:6px;min-width:0}
-
 /* user guide */
 #modal{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:5000;display:none;overflow:auto;padding:20px}
 #modal .in{background:var(--bg);max-width:1150px;margin:auto;border-radius:12px;padding:16px}
@@ -178,42 +171,127 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 #tPop .tskip:hover{color:var(--navy);text-decoration:underline}
 @media(max-width:700px){#tPop{left:12px!important;right:12px;top:auto!important;bottom:12px;width:auto}}
 
-/* ---------- responsive ---------- */
-@media(max-width:1280px){
-  .mid{display:flex;flex-direction:column;height:auto;gap:10px}
-  #mapwrap{order:1;height:auto}#tableCol{order:2;height:600px}.eq{font-size:13px}
-  #map{flex:none;height:440px}
-}
-@media(max-width:1100px){
-  .top,.prow{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .top>.dcard,.prow>.tcell{grid-column:1/-1}
-  .charts{grid-template-columns:1fr;height:auto}.charts .card{height:260px}
-  .gg{grid-template-columns:1fr}
-}
-@media(max-width:700px){
-  header{padding:8px 12px;gap:8px}header h1{font-size:12.5px;line-height:1.25}
-  .logo{height:34px;padding:3px 8px}.logo img{height:24px}
-  main{padding:8px;gap:8px}
-  .kpi{padding:8px}.kpi b{font-size:19px;word-break:break-word}.kpi span,.kpi small{font-size:9.5px}
-  .p{padding:6px}.p label{font-size:10px}.p small{font-size:9px}.fld input{font-size:16px}
-  .btns .b{font-size:10px;padding:6px 2px}
-  #map{height:360px}
-  #info .rcs{grid-template-columns:1fr}
-  .tb{flex-wrap:wrap}.tb b{flex-basis:100%}.tb input#q{flex:1;width:auto!important;font-size:16px}
-  #tbl table{min-width:540px}
-  .pgbar{flex-wrap:wrap;justify-content:center}.pgbar #pInfo{order:-1;flex-basis:100%}
-  .vb{padding:5px 10px}
-  .insbar span{display:none}#bCharts{width:100%}
-  .charts .card{height:240px}
-  #modal{padding:8px}#modal .in{padding:10px}
-  #nodata{width:86%;padding:12px}
-  .dcard select{font-size:16px}
-  .hd.mh{flex-wrap:wrap;gap:6px}
-}
 /* prominent clear */
 .b.primary{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 1px 3px rgba(2,132,199,.45);font-weight:800}
 .b.primary:hover{background:#0369A1}
 #info .tech .indic{margin:0 6px 2px 0;padding:2px 8px;font-size:10px}
+
+/* ======== v2 layout: mobile-first, single-screen desktop ======== */
+body{font-size:12px}
+header{padding:5px 10px;gap:8px;box-shadow:none}
+header>div:not(.sp){flex:1 1 140px}
+header h1{font-size:12.5px;letter-spacing:.2px;line-height:1.25}
+header button{padding:6px 10px}
+.logo{height:32px;padding:2px 8px;border-radius:6px;box-shadow:none}
+.logo img{height:24px}
+main{padding:6px;gap:6px}
+.card{border-radius:6px;box-shadow:none}
+.hd{padding:5px 10px}
+
+/* rows: 2 cols phone, 4 cols tablet, aligned 5-col grid on desktop */
+.top,.prow{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.top>.dcard,.prow>.tcell{grid-column:1/-1}
+.dcard{padding:6px 10px}
+.dcard .lbl{margin-bottom:4px;font-size:9.5px}
+.dcard select{font-size:16px;padding:6px}
+#status{margin-top:3px;min-height:0;font-size:10px}
+.kpi{padding:5px 8px;border-top-width:2px}
+.kpi span{font-size:9.5px}
+.kpi b,.kpi.sm b{font-size:19px;margin:0;line-height:1.2;word-break:break-word}
+.kpi small{font-size:9px}
+.tcell{padding:6px 10px}
+.tcell small{font-size:9.5px;margin:1px 0 4px}
+.p{padding:5px 8px}
+.fld{margin-top:4px}
+.fld input{font-size:16px}
+.btns .b{padding:7px 4px;font-size:10.5px}
+
+/* workspace: stacked */
+.mid{display:flex;flex-direction:column;gap:6px;height:auto}
+.lcol{display:flex;flex-direction:column;gap:6px;min-width:0}
+#mapwrap{height:auto}
+#map{flex:none;height:min(55vh,440px);min-height:300px}
+#tableCol{height:560px}
+.charts{display:grid;grid-template-columns:1fr;gap:6px}
+.charts .card{position:relative;height:230px;padding:4px;overflow:hidden;min-width:0}
+#info .rcs{grid-template-columns:1fr}
+.tb{flex-wrap:wrap}
+.tb b{flex:1 1 100%!important}
+.tb input#q{flex:1;width:auto!important;font-size:16px}
+#tbl table{min-width:540px}
+.pgbar{flex-wrap:wrap;justify-content:center}
+.pgbar #pInfo{order:-1;flex-basis:100%}
+.vb{padding:5px 10px}
+.pgbar .b,.tb .b{min-height:34px}
+.gg{grid-template-columns:1fr}
+#modal{padding:8px}#modal .in{padding:10px}
+#nodata{width:86%;padding:12px}
+
+/* tablet */
+@media(min-width:700px){
+  header h1{font-size:14px}
+  .top,.prow{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #info .rcs{grid-template-columns:1fr 1fr}
+  #map{height:min(50vh,460px)}
+  .tb{flex-wrap:nowrap}
+  .tb b{flex:1 1 auto!important}
+  .tb input#q{flex:none;width:120px!important;font-size:11px}
+  .pgbar{flex-wrap:nowrap}
+  .pgbar #pInfo{order:0;flex-basis:auto}
+}
+@media(min-width:820px){
+  .charts{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .charts .card{height:210px}
+  .gg{grid-template-columns:1fr 1fr}
+}
+
+/* desktop: everything inside the viewport, no page scroll */
+@media(min-width:1101px) and (min-height:600px){
+  html,body{height:100%;overflow:hidden}
+  body{display:flex;flex-direction:column}
+  header{flex:none}
+  main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 10px 8px}
+  main>*{flex:none}
+  main>.mid{flex:1 1 0;min-height:0}
+
+  .top,.prow{grid-template-columns:270px repeat(4,minmax(0,1fr))}
+  .top>.dcard,.prow>.tcell{grid-column:auto}
+  /* descriptions become tooltips (see JS) */
+  .top .kpi small,.p small,.tcell small{display:none}
+  .dcard select{font-size:12px;padding:3px 6px}
+  .kpi{display:flex;flex-direction:column;justify-content:center}
+  .kpi b,.kpi.sm b{font-size:20px}
+  .kpi.sm{flex-direction:row;align-items:baseline;justify-content:center;gap:6px;padding:4px 8px}
+  .kpi.sm b{font-size:18px}
+  .kpi.sm small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #lcoeRow .tcell,#crow .tcell{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:4px 10px;text-align:left}
+  .tcell b{font-size:10px}
+  .indic{margin:0;padding:1px 8px;font-size:9.5px;align-self:flex-start}
+  .btns .b{padding:3px 6px;font-size:10px}
+  .p{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 10px;text-align:left}
+  .p label{font-size:10.5px}
+  .fld{margin-top:0;padding:1px 6px}
+  .fld input{font-size:13px}
+
+  .mid{display:grid;grid-template-columns:minmax(0,1fr) clamp(440px,37%,600px);gap:8px}
+  .lcol{min-height:0}
+  #mapwrap{flex:1 1 0;min-height:0}
+  #map{flex:1;height:auto;min-height:120px}
+  .charts{flex:none;grid-template-columns:repeat(3,minmax(0,1fr));height:clamp(125px,24vh,215px)}
+  .charts .card{height:100%}
+  #info{padding:4px 10px;gap:4px;max-height:clamp(90px,22vh,170px)}
+  #info .m b{font-size:12px}
+  #tableCol{height:auto;min-height:0}
+  #tbl table{min-width:0}
+  .hd{padding:4px 10px}
+  .tb{flex-wrap:nowrap;padding:4px 8px}
+  .tb b{flex:1 1 auto!important}
+  .tb input#q{flex:none;width:120px!important;font-size:11px}
+  .tb .b,.pgbar .b{min-height:0}
+  .pgbar{flex-wrap:nowrap;padding:3px 6px}
+  .pgbar #pInfo{order:0;flex-basis:auto}
+  th{padding:4px 3px}td{padding:3px}
+}
 </style></head><body>
 
 <header>
@@ -237,11 +315,11 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 
 <div class="prow" id="lcoeRow">
 <div class="card tcell"><b>LEVELISED COST OF ENERGY (LCOE)</b><small>₹ per kWh delivered, across the filtered pairs</small>
-<div class="indic" title="The equipment costs and efficiencies in the equipment table are demo values">Indicative LCOE · demo equipment costs &amp; efficiencies</div></div>
-<div class="card kpi sm" style="border-top-color:var(--power)"><span>MINIMUM LCOE</span><b id="lMin" style="color:var(--power)">-</b><small>₹ / kWh · lowest-cost pair</small></div>
-<div class="card kpi sm" style="border-top-color:var(--lcoe)"><span>AVERAGE LCOE</span><b id="lAvg" style="color:var(--lcoe)">-</b><small>₹ / kWh · energy-weighted</small></div>
-<div class="card kpi sm" style="border-top-color:#B91C1C"><span>MAXIMUM LCOE</span><b id="lMax" style="color:#B91C1C">-</b><small>₹ / kWh · highest-cost pair</small></div>
-<div class="card kpi sm" style="border-top-color:var(--accent)"><span>SELECTED PAIR</span><b id="lSel" style="color:var(--accent)">–</b><small id="lSelS">Select a pair on the map or table</small></div>
+<div class="indic" title="The equipment costs and efficiencies in the equipment table are demo values">Indicative LCOE · demo equipment data</div></div>
+<div class="card kpi sm" style="border-top-color:var(--power)"><span>MINIMUM LCOE</span><b id="lMin" style="color:var(--power)">-</b><small>₹/kWh · lowest pair</small></div>
+<div class="card kpi sm" style="border-top-color:var(--lcoe)"><span>AVERAGE LCOE</span><b id="lAvg" style="color:var(--lcoe)">-</b><small>₹/kWh · energy-weighted</small></div>
+<div class="card kpi sm" style="border-top-color:#B91C1C"><span>MAXIMUM LCOE</span><b id="lMax" style="color:#B91C1C">-</b><small>₹/kWh · highest pair</small></div>
+<div class="card kpi sm" style="border-top-color:var(--accent)"><span>SELECTED PAIR</span><b id="lSel" style="color:var(--accent)">–</b><small id="lSelS">Select a pair</small></div>
 </div>
 
 <div class="prow" id="crow">
@@ -262,8 +340,11 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 </div>
 
 <div class="mid">
+<div class="lcol">
 <div class="card col" id="mapwrap"><div class="hd mh">INTERACTIVE RESERVOIR &amp; LINK MAP<button type="button" id="mapBack" class="b primary" style="display:none"></button></div><div id="map"></div><div id="info"></div><div id="diag"></div>
 <div id="nodata"><b id="ndT"></b><span>Data for this district has not been added yet.</span><button class="b" id="bBack">← Back to Kollam</button></div></div>
+<div class="charts" id="charts"><div class="card"><canvas id="c1"></canvas></div><div class="card"><canvas id="c2"></canvas></div><div class="card"><canvas id="c3"></canvas></div></div>
+</div>
 
 <div class="card col" id="tableCol"><div class="tb"><b id="tTitle" style="flex:1;font-size:10.5px;letter-spacing:.4px">RANKED PAIRS (0)</b>
 <input id="q" placeholder="Search quarry ID…" style="width:120px">
@@ -271,9 +352,6 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 <div id="tbl"></div>
 <div class="pgbar"><button class="b" id="pF">⏮</button><button class="b" id="pP">‹ Prev</button><span id="pInfo" style="flex:1;text-align:center;font-weight:700;font-size:11px"></span><button class="b" id="pN">Next ›</button><button class="b" id="pL">⏭</button></div></div>
 </div>
-
-<div class="insbar" id="insbar"><button class="b" id="bCharts">📊 Show Charts ▾</button><span>Energy &amp; number of pairs vs. H/D, usable volume and head</span></div>
-<div class="charts" id="charts"><div class="card"><canvas id="c1"></canvas></div><div class="card"><canvas id="c2"></canvas></div><div class="card"><canvas id="c3"></canvas></div></div>
 </main>
 
 <div id="tour" role="dialog" aria-modal="true" aria-label="Quick tour"><div id="tShade"></div><div id="tSpot"></div>
@@ -298,7 +376,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 
 <dt>7. Map legend</dt><dd>Click <b>ⓘ Legend</b> at the bottom right of the map to show or hide the legend. Use the layers button at the top right of the map to switch the basemap (hybrid satellite with labels, satellite only, street, terrain) and to show or hide the district boundaries.</dd>
 
-<dt>8. Charts</dt><dd>Click <b>📊 Show Charts</b> below the map and table to open charts of energy and number of pairs against H/D ratio, usable volume and head.</dd>
+<dt>8. Charts</dt><dd>The three charts below the map (H/D ratio, usable volume and head, each against energy and number of pairs) are always visible and follow the same filters, district and unit as the table.</dd>
 
 <dt>9. Export</dt><dd><b>⬇ CSV</b> in the Ranked Pairs toolbar downloads the filtered, ranked pairs (including the upper and lower village, reservoir status, the selected machines and equipment CAPEX).</dd>
 </dl></div>
@@ -636,7 +714,7 @@ function apply(){
 function updSelLcoe(){
   const p = selPair;
   $('lSel').textContent = p && p.lcoe != null ? fmt(p.lcoe,2) : '–';
-  $('lSelS').textContent = p ? '₹ / kWh · Pair #' + p.rank : 'Select a pair on the map or table';
+  $('lSelS').textContent = p ? '₹/kWh · Pair #' + p.rank : 'Select a pair';
 }
 
 // ================= RESERVOIR INFO =================
@@ -816,7 +894,7 @@ function goPair(p){
     const b = L.geoJSON(fs).getBounds();
     if (b.isValid()) map.fitBounds(b, {padding:[50,50], maxZoom:16});
   }
-  if (window.matchMedia('(max-width:1280px)').matches) $('mapwrap').scrollIntoView({behavior:'smooth', block:'start'});
+  if (window.matchMedia('(max-width:1100px),(max-height:599px)').matches) $('mapwrap').scrollIntoView({behavior:'smooth', block:'start'});
 }
 function clearSel(){ if (!selPair) return; selPair = null; renderMap(); renderTable(); popup(); }
 // clear the selection AND return to the whole district (or state) view
@@ -849,14 +927,16 @@ function popup(){
 // ================= CHARTS =================
 const charts = {};
 function mkChart(id, title, xTitle){
+  const fs = {size:9}, ax = {font:fs, maxTicksLimit:5};
   return new Chart($(id), {data:{labels:[], datasets:[
     {type:'bar', label:'Energy', data:[], backgroundColor:'#B45309', yAxisID:'y', order:2},
-    {type:'line', label:'No. of Pairs', data:[], borderColor:'#0F766E', backgroundColor:'#0F766E', borderWidth:2.5, pointRadius:3, yAxisID:'y1', order:1}]},
+    {type:'line', label:'No. of Pairs', data:[], borderColor:'#0F766E', backgroundColor:'#0F766E', borderWidth:2, pointRadius:2.5, yAxisID:'y1', order:1}]},
     options:{responsive:true, maintainAspectRatio:false, animation:false,
-      plugins:{title:{display:true, text:title}, legend:{position:'top', labels:{boxWidth:12}}},
-      scales:{x:{title:{display:true, text:xTitle}, ticks:{maxRotation:25, font:{size:10}}},
-        y:{beginAtZero:true, title:{display:true, text:'Energy'}},
-        y1:{beginAtZero:true, position:'right', grid:{drawOnChartArea:false}, title:{display:true, text:'Pairs'}}}}});
+      plugins:{title:{display:true, text:title, font:{size:11, weight:'700'}, padding:{top:0, bottom:2}},
+        legend:{position:'top', labels:{boxWidth:10, boxHeight:8, font:fs, padding:6}}},
+      scales:{x:{title:{display:true, text:xTitle, font:fs, padding:0}, ticks:{font:fs, maxRotation:30, autoSkip:true, maxTicksLimit:6}},
+        y:{beginAtZero:true, title:{display:true, text:'Energy', font:fs, padding:0}, ticks:ax},
+        y1:{beginAtZero:true, position:'right', grid:{drawOnChartArea:false}, title:{display:true, text:'Pairs', font:fs, padding:0}, ticks:ax}}}});
 }
 charts.c1 = mkChart('c1','H/D Ratio vs. Energy & Pairs','H/D Ratio (%)');
 charts.c2 = mkChart('c2','Usable Volume vs. Energy & Pairs','Usable Volume (m³)');
@@ -911,19 +991,18 @@ $('dist').value = DEFAULT_DISTRICT;
 const showErr = err => { $('status').style.display='block'; $('status').style.color='#B91C1C'; $('status').textContent = '⚠ ' + err.message + ' — serve over http (python3 -m http.server)'; };
 $('dist').onchange = e => selectDistrict(e.target.value);
 $('bBack').onclick = () => selectDistrict(DEFAULT_DISTRICT);
-function setCharts(open){
-  const c = $('charts');
-  c.classList.toggle('open', open); $('bCharts').classList.toggle('on', open);
-  $('bCharts').textContent = open ? '📊 Hide Charts ▴' : '📊 Show Charts ▾';
-  if (open){ requestAnimationFrame(() => { Object.values(charts).forEach(ch => { ch.resize(); ch.update(); }); c.scrollIntoView({behavior:'smooth', block:'nearest'}); }); }
-}
-$('bCharts').onclick = () => setCharts(!$('charts').classList.contains('open'));
 
 window.addEventListener('resize', () => map.invalidateSize());
 window.addEventListener('orientationchange', () => setTimeout(() => map.invalidateSize(), 250));
 $('bGuide').onclick = () => $('modal').style.display = 'block';
 $('bClose').onclick = () => $('modal').style.display = 'none';
 $('modal').onclick = e => { if (e.target.id === 'modal') $('modal').style.display = 'none'; };
+
+// descriptions moved into tooltips (shown as text on small screens)
+document.querySelectorAll('.top .kpi, #crow .p, #crow .tcell').forEach(c => { const s = c.querySelector('small'); if (s) c.title = s.textContent; });
+// keep map and table fitted when the workspace changes size (advanced row, selection panel, rotation)
+new ResizeObserver(() => map.invalidateSize()).observe($('map'));
+let rT; new ResizeObserver(() => { clearTimeout(rT); rT = setTimeout(renderTable, 120); }).observe($('tbl'));
 
 // ================= FIRST-VISIT TOUR =================
 const TOUR_KEY = 'phes_tour_done_v1';
@@ -937,7 +1016,7 @@ const TOUR = [
   {sel:'#mapwrap', pair:true, t:'Explore the map', b:'<p>We selected the top pair for you:</p><ul><li>The <b>arrow</b> runs from the <b>upper</b> to the <b>lower</b> reservoir.</li><li>The panel under the map shows both reservoirs (status, village, volume, usable volume, area) and the pair\'s head, distance, energy, power and LCOE.</li><li>The <b>← Back</b> button next to the map title returns to the full view.</li><li><b>Hover</b> any quarry for its details. <b>Click</b> a quarry or press <b>View</b> in the table to select another pair.</li></ul>', pad:0},
   {sel:'.leaflet-control-layers', pair:true, t:'Map layers', b:'<p>Switch the basemap between <b>hybrid (satellite with labels), satellite only, street</b> and <b>terrain</b>, and show or hide the <b>district boundaries</b>.</p>', pad:4},
   {sel:'#tableCol', t:'Ranked pairs', b:'<p>All pairs that pass your filters, ranked. Click a <b>column header</b> to sort, search by <b>quarry ID</b>, press <b>View</b> to show a pair on the map, and use <b>⬇ CSV</b> to download the list.</p>'},
-  {sel:'#insbar', t:'Charts', b:'<p>Press <b>Show Charts</b> at the bottom of the page to see how energy and the number of pairs vary with head, usable volume and H/D ratio.</p><p>That is everything. Press <b>▶ Take a tour</b> to see this again, or <b>ⓘ User guide</b> for definitions.</p>', pad:4}
+  {sel:'#charts', t:'Charts', b:'<p>The three charts under the map show how energy and the number of pairs vary with <b>H/D ratio, usable volume</b> and <b>head</b>. They always follow your filters.</p><p>That is everything. Press <b>▶ Take a tour</b> to see this again, or <b>ⓘ User guide</b> for definitions.</p>', pad:4}
 ];
 let tourAdv = false, tourSelPair = false;
 function tourSync(st){   // open Advanced / select the top pair only while the step needs it
