@@ -232,6 +232,9 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
   #info{max-height:150px}
   .charts{flex:none;height:28vh;min-height:170px}.charts .card{min-height:0}
 }
+#info .tech{display:flex;flex-wrap:wrap;gap:6px 20px;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:#F8FBFE}
+#info .tech .m b{font-size:12px}
+@media(min-width:1281px) and (min-height:640px){#info{max-height:60%;gap:4px;padding:6px 10px}#info .rr{line-height:1.25}}
 </style></head><body>
 
 <header>
@@ -240,7 +243,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 <div class="sp"></div>
 <button id="bTour" class="alt" title="Replay the step-by-step introduction">▶ Take a tour</button>
 <button id="bCharts" type="button" aria-controls="charts" aria-expanded="false">📊 Show Charts</button>
-<button id="bGuide">ⓘ User guide</button>
+<button id="bGuide" title="How to use this dashboard">ⓘ User guide</button>
 </header>
 
 <main>
@@ -265,9 +268,9 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 
 <div class="prow" id="crow">
 <div class="card tcell"><b>PAIRING CRITERIA</b><small>Type a value to filter. More inputs under Advanced</small>
-<div class="btns"><button class="b pri" id="bAdv" title="Slope ratio, charging cost, project life and annual cycles">⚙ Advanced criteria ▸</button><button class="b" id="bReset">↺ Reset</button></div></div>
+<div class="btns"><button class="b pri" id="bAdv" title="Slope ratio, charging cost, project life and annual cycles">⚙ Advanced criteria ▸</button><button class="b" id="bReset" title="Restore the default criteria">↺ Reset</button></div></div>
 <div class="card p"><label>HEAD</label><small>Elevation difference (upper − lower reservoirs)</small><input id="head" data-d="2" data-pre="≥" data-unit="m"></div>
-<div class="card p"><label>USABLE VOLUME</label><small>80% of estimated reservoir volume</small><input id="vol" data-d="100" data-pre="≥" data-unit="m³"></div>
+<div class="card p"><label>USABLE VOLUME</label><small>80% of reservoir volume</small><input id="vol" data-d="100" data-pre="≥" data-unit="m³"></div>
 <div class="card p"><label>DISTANCE</label><small>Maximum shortest separation between upper and lower reservoir</small><input id="dist_km" data-d="5" data-pre="≤" data-unit="km"></div>
 <div class="card p"><label>VOLUME MATCH</label><small>Minimum reservoir balance ratio (smaller ÷ larger)</small><input id="match" data-d="50" data-pre="≥" data-unit="%"></div>
 </div>
@@ -288,7 +291,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 <input id="q" placeholder="Search quarry ID…" style="width:120px">
 <button class="b" id="bExp" title="Download the filtered, ranked pairs as CSV">⬇ CSV</button></div>
 <div id="tbl"></div>
-<div class="pgbar"><button class="b" id="pF">⏮</button><button class="b" id="pP">‹ Prev</button><span id="pInfo" style="flex:1;text-align:center;font-weight:700;font-size:11px"></span><button class="b" id="pN">Next ›</button><button class="b" id="pL">⏭</button></div></div>
+<div class="pgbar"><button class="b" id="pF" title="First page" aria-label="First page">⏮</button><button class="b" id="pP" title="Previous page" aria-label="Previous page">‹ Prev</button><span id="pInfo" style="flex:1;text-align:center;font-weight:700;font-size:11px"></span><button class="b" id="pN" title="Next page" aria-label="Next page">Next ›</button><button class="b" id="pL" title="Last page" aria-label="Last page">⏭</button></div></div>
 </div>
 
 <div class="charts" id="charts"><div class="card"><canvas id="c1"></canvas></div><div class="card"><canvas id="c2"></canvas></div><div class="card"><canvas id="c3"></canvas></div></div>
@@ -310,7 +313,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 
 <dt>4. Read the summary</dt><dd>The cards at the top show the number of reservoirs and pairings, total energy storage and total power for the filtered pairs. The <b>LCOE row</b> under them shows the minimum, average and maximum LCOE, plus the LCOE of the pair you select.</dd>
 
-<dt>5. Inspect a pair</dt><dd>Click <b>View</b> on a row in the Ranked Pairs table, or click a quarry on the map, to zoom to that pair. The map draws an arrow from the upper to the lower reservoir (the same order as the table), and a panel under the map shows both reservoirs (status, village, estimated volume, usable volume, area), the pair's head, distance, H/D, energy, power and LCOE, and the selected pump / turbine technology. A dash in the Status or Village row means no value is recorded. Hover over any quarry on the map to see its details. Click <b>✕ Clear</b>, the <b>← Back</b> button next to the map title, or an empty part of the map to clear the selection.</dd>
+<dt>5. Inspect a pair</dt><dd>Click <b>View</b> on a row in the Ranked Pairs table, or click a quarry on the map, to zoom to that pair. The map draws an arrow from the upper to the lower reservoir (the same order as the table), and a panel under the map shows both reservoirs (status, village, usable volume, area), the pair's head, distance, H/D, energy, power and LCOE, and the selected pump / turbine technology. A dash in the Status or Village row means no value is recorded. Hover over any quarry on the map to see its details. Click <b>✕ Clear</b>, the <b>← Back</b> button next to the map title, or an empty part of the map to clear the selection.</dd>
 
 <dt>6. Search and sort</dt><dd>Search by quarry ID above the table. Click any column header (pair, head, distance, H/D, energy, power, LCOE) to sort; click again to reverse. The # column shows the position in the current sort.</dd>
 
@@ -318,7 +321,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 
 <dt>8. Charts</dt><dd>Click <b>📊 Show Charts</b> at the top of the page to open charts of energy and number of pairs against H/D ratio, usable volume and head.</dd>
 
-<dt>9. Export</dt><dd><b>⬇ CSV</b> in the Ranked Pairs toolbar downloads the filtered, ranked pairs (including the upper and lower village, reservoir status, the selected machines and equipment CAPEX).</dd>
+<dt>9. Export</dt><dd><b>⬇ CSV</b> in the Ranked Pairs toolbar downloads the filtered, ranked pairs (including the upper and lower village, reservoir status, the selected machines and total capital cost).</dd>
 </dl></div>
 
 <div class="card gc"><div class="hd">CLOSED-LOOP PHES SCHEMATIC</div><div style="padding:8px 12px;color:var(--muted)">Off-peak electricity pumps water from the lower quarry to the upper quarry. At peak demand, water flows back down through a penstock and turbine to generate power.</div><img src="data/phes.gif" alt="" onerror="this.style.display='none'"></div>
@@ -327,8 +330,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 
 <div class="card gc"><div class="hd">DEFINITIONS</div><dl>
 <dt>Head (m)</dt><dd>Elevation difference between the upper and lower reservoir.</dd>
-<dt>Usable volume (m³)</dt><dd>80% of the estimated pit volume. For a pair, the smaller of the two governs.</dd>
-<dt>Estimated volume (m³)</dt><dd>Pit volume of a single reservoir, shown in the map hover and pair panel. Calculated as usable volume ÷ 0.8, so it appears only for quarries that appear in at least one pair.</dd>
+<dt>Usable volume (m³)</dt><dd>80% of the pit volume. For a pair, the smaller of the two governs.</dd>
 <dt>Status</dt><dd>The operating status of a reservoir (for example Abandoned, Abandoned water-filled or Active), taken from the quarry data and attached to each pair as the upper and lower reservoir status. It is shown in the pair panel when a pair is selected, and in the map hover for each quarry. A dash means no status is recorded.</dd>
 <dt>Village</dt><dd>The village in which the reservoir lies, taken from the village boundary layer and stored in the pair and quarry data. Shown in the pair panel and the CSV export.</dd>
 <dt>Distance</dt><dd>Shortest horizontal distance between the two reservoirs.</dd>
@@ -340,7 +342,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 <div class="card gc"><div class="hd">LCOE: WHAT IT IS BASED ON</div><dl>
 <dt>Note on the data</dt><dd>Screening-level estimate using the indicative costs and efficiencies in the PSH Master Table. Penstock length is not costed separately.</dd>
 <dt>Levelised cost of energy (LCOE)</dt><dd>The average cost of each kWh delivered back to the grid over the project's life, in ₹ per kWh. It combines the cost of the equipment, yearly operation and maintenance, and the electricity used for pumping.</dd>
-<dt>Capital cost</dt><dd>Pump and turbine cost plus balance of plant (0.70×), indirect costs (12%) and contingency (10%). New reservoir cost is set to ₹0.</dd>
+<dt>Total capital cost</dt><dd>Pump and turbine cost plus balance of plant (0.70×), indirect costs (12%) and contingency (10%). New reservoir cost is set to ₹0.</dd>
 <dt>Equipment selection</dt><dd>A combination must match the pair's head, generating power and pump motor power. The lowest-LCOE match is chosen. Pairs with no match show "-".</dd>
 <dt>Fixed assumptions</dt><dd>Discount rate 9.38%, fixed O&amp;M 4% of capital per year, variable O&amp;M ₹0.185/kWh, availability 95%, 6-hour pumping and discharge, machine replacement included. Energy and Power totals are gross, before losses.</dd>
 <dt>Editable assumptions (Advanced)</dt><dd>Charging cost (default ₹3.00/kWh), project life n (default 40 years) and annual cycles (default 300 per year).</dd></dl></div>
@@ -703,7 +705,7 @@ function resRows(uid, st, force, vil){
   const r = (l, v) => `<div class="rr"><i>${l}</i><span>${v}</span></div>`;
   return (st ? r('Status', statLabel(st)) : (force || hasStatus ? r('Status', '–') : '')) +
     (force ? r('Village', vil || villageName(uid)) : '') +
-    r('Est. volume', u != null ? fmt(u/USABLE) + ' m³' : '–') + r('Usable (80%)', u != null ? fmt(u) + ' m³' : '–') +
+    r('Usable (80%)', u != null ? fmt(u) + ' m³' : '–') +
     r('Area', i.area != null ? fmt(i.area/1e4, 2) + ' ha' : '–') + (i.elev != null ? r('Elevation', fmt(i.elev,1) + ' m') : '');
 }
 const ROLE_TXT = {up:'Upper reservoir', lo:'Lower reservoir', both:'Upper in some pairs, lower in others', none:'Identified reservoir (not in a pair under the current criteria)'};
@@ -798,7 +800,7 @@ function renderTable(){
   const f = UF[unit()], d = UD[unit()], s = page*PAGE, rows = list.slice(s, s+PAGE);
   const th = (fld, label) => `<th class="sortable${sortField===fld?' on':''}" data-f="${fld}" title="Click to sort">${label}${sortField===fld ? (sortDir<0?' ▼':' ▲') : ''}</th>`;
   $('tbl').innerHTML = '<table><thead><tr><th>#</th>' + th('up','Upper → Lower') + th('H','Head m') + th('D','Dist m') + th('hd','H/D %') + th('E','E ('+unit()+')') + th('P','P ('+PU[unit()]+')') + th('lcoe','₹/kWh') + '<th>Map</th></tr></thead><tbody>' +
-    rows.map(p => `<tr data-no="${p.no}" class="${selPair && selPair.no===p.no ? 'sel':''}"><td>${p.rank}</td><td title="Upper ${p.up}${p.upVil ? ' (' + p.upVil + ')' : ''}: usable ${fmt(p.uv)} m³ (est. ${fmt(p.uv/USABLE)} m³)&#10;Lower ${p.lo}${p.loVil ? ' (' + p.loVil + ')' : ''}: usable ${fmt(p.lv)} m³ (est. ${fmt(p.lv/USABLE)} m³)${p.upSt || p.loSt ? '&#10;Status — upper' + (stTxt(p.upSt) || ' · unknown') + ', lower' + (stTxt(p.loSt) || ' · unknown') : ''}">${p.up} → ${p.lo}</td><td>${fmt(p.H,1)}</td><td>${fmt(p.D)}</td><td>${fmt(p.hd,2)}</td><td style="color:var(--energy)">${fmt(p.E*f,d)}</td><td style="color:var(--power)">${fmt(p.E*f/HOURS,d)}</td><td style="color:var(--lcoe)">${fmt(p.lcoe,2)}</td><td><button class="vb" data-no="${p.no}">${selPair && selPair.no===p.no ? '● Active' : 'View'}</button></td></tr>`).join('') +
+    rows.map(p => `<tr data-no="${p.no}" class="${selPair && selPair.no===p.no ? 'sel':''}"><td>${p.rank}</td><td title="Upper ${p.up}${p.upVil ? ' (' + p.upVil + ')' : ''}: usable ${fmt(p.uv)} m³&#10;Lower ${p.lo}${p.loVil ? ' (' + p.loVil + ')' : ''}: usable ${fmt(p.lv)} m³${p.upSt || p.loSt ? '&#10;Status — upper' + (stTxt(p.upSt) || ' · unknown') + ', lower' + (stTxt(p.loSt) || ' · unknown') : ''}">${p.up} → ${p.lo}</td><td>${fmt(p.H,1)}</td><td>${fmt(p.D)}</td><td>${fmt(p.hd,2)}</td><td style="color:var(--energy)">${fmt(p.E*f,d)}</td><td style="color:var(--power)">${fmt(p.E*f/HOURS,d)}</td><td style="color:var(--lcoe)">${fmt(p.lcoe,2)}</td><td><button class="vb" data-no="${p.no}">${selPair && selPair.no===p.no ? '● Active' : 'View'}</button></td></tr>`).join('') +
     '</tbody></table>' + (list.length ? '' : '<div style="padding:16px;color:var(--muted);font-weight:700">' + (DISTRICTS[curD] && DISTRICTS[curD].ready ? 'No pairs match the active criteria.' : 'No data yet for ' + curD + '. Select Kollam to view results.') + '</div>');
   $('pInfo').textContent = list.length ? `Showing ${s+1}–${s+rows.length} of ${fmt(list.length)}` : '';
   $('pF').disabled = $('pP').disabled = page<=0; $('pN').disabled = $('pL').disabled = page>=pages-1;
@@ -853,18 +855,22 @@ function popup(){
   const el = $('info');
   if (!selPair){ el.style.display = 'none'; map.invalidateSize(); return; }
   const p = selPair, b = p.best, c = b && b.combo;
+  const cell = (l, v) => `<span class="m"><i>${l}</i><b>${v}</b></span>`;
+  const same = c && c.pump === c.turbine;
   const tech = c
-    ? `<i>Technology</i> ${c.machines === 1 ? 'Single combined unit' : 'Separate pump + turbine'} · <i>Pump</i> ${c.pump} <em>(η ${fmt(c.etaP*100)}%)</em>${c.machines === 1 ? '' : ` · <i>Turbine</i> ${c.turbine} <em>(η ${fmt(c.etaT*100)}%)</em>`} · <i>Round-trip</i> ${fmt(b.rt*100,1)}% · <i>Output</i> ${fmt(b.pGen,1)} kW · <i>Annual delivered</i> ${fmt(b.annualKWh)} kWh · <i>CAPEX</i> ${fmtINR(b.capex)}`
-    : `No pump/turbine in the table matches this head (${fmt(p.H,1)} m) and the resulting power`;
+    ? (same ? cell('PUMP & TURBINE', c.pump) : cell('PUMP', c.pump) + cell('TURBINE', c.turbine))
+      + cell('EFFICIENCY (PUMP / TURBINE)', `${fmt(c.etaP*100)}% / ${fmt(c.etaT*100)}%`)
+      + cell('ROUND-TRIP', fmt(b.rt*100,1) + '%') + cell('NET OUTPUT', fmt(b.pGen,1) + ' kW')
+      + cell('ANNUAL ENERGY', fmt(b.annualKWh) + ' kWh') + cell('TOTAL CAPITAL COST', fmtINR(b.capex))
+    : `<span>No pump/turbine in the table matches this head (${fmt(p.H,1)} m) and the resulting power.</span>`;
   const m = (l, v, col) => `<span class="m"><i>${l}</i><b${col ? ` style="color:${col}"` : ''}>${v}</b></span>`;
   el.style.display = 'flex';
-  el.innerHTML = `<div class="ih"><span class="pn">PAIR #${p.rank}<em>${p.up} → ${p.lo}</em></span>
-<div class="ms">${m('HEAD', fmt(p.H,1) + ' m')}${m('DISTANCE', fmt(p.D) + ' m')}${m('H/D', fmt(p.hd,2) + ' %')}${m('VOLUME MATCH', fmt(p.match*100,1) + ' %')}${m('ENERGY', fmtE(p.E), 'var(--energy)')}${m('POWER', fmtP(p.E/HOURS), 'var(--power)')}${m('LCOE', p.lcoe == null ? '-' : '₹ ' + fmt(p.lcoe,2) + ' /kWh', 'var(--lcoe)')}</div>
-<button class="b primary" id="clr" title="Clear the selection and return to the full district / state view">✕ Clear · back to ${curD === ALL ? 'Kerala' : curD} view</button></div>
+  el.innerHTML = `<div class="ih"><span class="pn">PAIR #${p.rank}</span>
+<div class="ms">${m('HEAD', fmt(p.H,1) + ' m')}${m('DISTANCE', fmt(p.D) + ' m')}${m('H/D', fmt(p.hd,2) + ' %')}${m('VOLUME MATCH', fmt(p.match*100,1) + ' %')}${m('ENERGY', fmtE(p.E), 'var(--energy)')}${m('POWER', fmtP(p.E/HOURS), 'var(--power)')}</div>
+</div>
 <div class="rcs"><div class="rc" style="border-left-color:${COL.up}"><div class="rt" style="color:${COL.up}">▲ UPPER · ${p.up}</div>${resRows(p.up, p.upSt, true, p.upVil)}</div>
 <div class="rc" style="border-left-color:${COL.lo}"><div class="rt" style="color:${COL.lo}">▼ LOWER · ${p.lo}</div>${resRows(p.lo, p.loSt, true, p.loVil)}</div></div>
-<div class="tech"><span class="indic" title="Chosen automatically: the lowest-LCOE pump/turbine whose head range covers this pair's head. Costs and efficiencies come from the equipment table.">Auto-selected by head · indicative equipment data</span> ${tech}</div>`;
-  $('clr').onclick = backToView;
+<div class="tech">${tech}</div>`;
   L.DomEvent.disableClickPropagation(el);
   map.invalidateSize();          // the map just changed height
 }
@@ -1026,6 +1032,7 @@ $('tBack').onclick = () => tourShow(tIdx-1);
 $('tSkip').onclick = tourEnd; $('tX').onclick = tourEnd;
 $('bTour').onclick = tourStart;
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && getComputedStyle($('modal')).display !== 'none'){ $('bClose').click(); return; }
   if (e.key === 'Escape' && selPair && !$('tour').classList.contains('on')){ backToView(); return; }
   if (!$('tour').classList.contains('on')) return;
   if (e.key === 'Escape') tourEnd();
