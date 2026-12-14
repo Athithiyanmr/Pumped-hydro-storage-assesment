@@ -1,237 +1,149 @@
 #!/usr/bin/env python3
+"""Build data/equipment.json from the PSH "Master Table" workbook (INR costs).
+
+Usage:
+  python3 build_equipment.py MASTER.xlsx --out data/equipment.json \
+      --pairs data/kollam/pairs.geojson --report data/kollam/pairs_equipment.csv
+
+Inputs (column D) and the 35 combinations are read from the sheet, so edit the
+workbook and re-run. The maths follows section 3 of the sheet; index.html mirrors it.
+Requires Python 3.8+ and openpyxl.
 """
-build_equipment.py  --  Equipment table (Excel) -> data/equipment.json  (+ optional per-pair report)
+import argparse, csv, datetime, json
+from pathlib import Path
 
-WHAT IT DOES
-  1. Reads the pump / turbine combination table (US$ costs) from an Excel file.
-  2. Validates it (head ranges, efficiencies, costs, duplicate IDs).
-  3. Converts US$ costs to INR with the exchange rate you give.
-  4. Writes data/equipment.json, which the dashboard (index.html) loads.
-  5. (optional) For every quarry pair in pairs.geojson, picks the cheapest valid
-     pump + turbine combination for that pair's head and writes a CSV report.
-     The dashboard uses the SAME maths, so this CSV is a cross-check.
+import openpyxl
 
-USAGE
-  python3 build_equipment.py LCOE_demo_data.xlsx --rate 92.97
-  python3 build_equipment.py LCOE_demo_data.xlsx --rate 92.97 \
-        --pairs data/kollam/pairs.geojson --report data/kollam/pairs_equipment.csv
-
-REQUIRES  Python 3.8+ and openpyxl  (pip install openpyxl)
-
-SELECTION LOGIC (per pair, head H in metres)
-  A combination is VALID if H lies inside BOTH the pump head range and the turbine head range.
-  For each valid combination:
-      E_gross      = 2.725e-6 * H * V_limiting          [MWh]  (V = smaller usable volume, m3)
-      P_hyd        = E_gross / discharge_hours           [kW]
-      P_generator  = P_hyd * turbine_efficiency          [kW]
-      P_motor      = (E_gross / pump_hours) / pump_eff   [kW]
-      CAPEX        = P_motor * pump_cost + P_generator * turbine_cost         (2 machines)
-                   = unit_cost * max(P_motor, P_generator)                    (1 combined unit)
-      CRF          = r (1+r)^n / ((1+r)^n - 1)
-      Delivered    = E_gross * 1000 * turbine_eff * cycles_per_year           [kWh/yr]
-      LCOE         = CAPEX * (CRF + O&M%) / Delivered + charging_cost / (pump_eff * turbine_eff)
-  The combination with the LOWEST LCOE is chosen (ties: lower CAPEX).
-  Pairs whose head is outside every valid range get no combination (LCOE blank).
-"""
-import argparse, csv, datetime, json, sys
-
-try:
-    import openpyxl
-except ImportError:
-    sys.exit("openpyxl is required:  pip install openpyxl")
-
-RHO_G = 2.725e-6  # MWh per (m * m3)
-
-# header text (lower-case, partial match) -> field name
-COLUMNS = [
-    ("combination number",            "id"),
-    ("configuration",                 "config"),
-    ("pump (or pumping machine)",     "pump"),
-    ("turbine (or generating",        "turbine"),
-    ("number of machines",            "machines"),
-    ("pump head range - minimum",     "pumpMin"),
-    ("pump head range - maximum",     "pumpMax"),
-    ("turbine head range - minimum",  "turbMin"),
-    ("turbine head range - maximum",  "turbMax"),
-    ("pump efficiency",               "etaP"),
-    ("turbine efficiency",            "etaT"),
-    ("pump equipment cost",           "pumpCostUSD"),
-    ("turbine equipment cost",        "turbCostUSD"),
-]
+SHEET = "Master Table"
+# name -> (row in column D, start of the column B label, used to detect moved rows)
+INPUTS = {
+    "discharge_hours": (7, "discharge duration"), "charge_hours": (8, "charge (pumping)"),
+    "cycles": (9, "full charge-discharge"), "availability": (10, "plant availability"),
+    "charge_price": (11, "price paid for charging"), "discount_rate": (12, "discount rate"),
+    "project_life": (13, "project life"), "new_reservoirs": (14, "number of reservoirs"),
+    "motor_eff": (15, "motor efficiency"), "generator_eff": (16, "generator efficiency"),
+    "electrical_eff": (17, "electrical equipment"), "head_loss": (18, "hydraulic head loss"),
+    "bop_factor": (19, "balance-of-plant"), "reservoir_cost_m3": (20, "reservoir construction"),
+    "indirect": (21, "indirect costs"), "contingency": (22, "contingency"),
+    "fixed_om": (23, "fixed operation"), "variable_om": (24, "variable operation"),
+    "replacement": (25, "include machine replacement"), "g": (26, "gravitational"),
+}
+# key -> start of the header text in the master table
+COLUMNS = {
+    "id": "combination number", "config": "configuration", "pump": "pump (or pumping",
+    "turbine": "turbine (or generating", "machines": "number of machines",
+    "pumpMin": "pump head range - minimum", "pumpMax": "pump head range - maximum",
+    "turbMin": "turbine head range - minimum", "turbMax": "turbine head range - maximum",
+    "genMinKW": "turbine power range - minimum", "genMaxKW": "turbine power range - maximum",
+    "motorMinKW": "pump motor power range - minimum", "motorMaxKW": "pump motor power range - maximum",
+    "etaP": "pump efficiency", "etaT": "turbine efficiency", "pumpCost": "pump equipment cost",
+    "turbCost": "turbine equipment cost", "life": "machine design life",
+}
+TEXT = {"config", "pump", "turbine"}
 
 
-def read_table(path):
-    ws = openpyxl.load_workbook(path, data_only=True).worksheets[0]
-    headers = {}
-    for c in ws[1]:
-        if c.value is None:
-            continue
-        h = str(c.value).strip().lower()
-        for key, field in COLUMNS:
-            if h.startswith(key) and field not in headers.values():
-                if field in ("pumpCostUSD", "turbCostUSD") and "us$" not in h:
-                    continue          # only the US$ columns (ignore any ₹ columns added later)
-                headers[c.column] = field
-                break
-    missing = [f for _, f in COLUMNS if f not in headers.values()]
-    if missing:
-        sys.exit(f"Missing columns in the Excel header row: {missing}")
+def read_workbook(path):
+    """Return (assumptions, combos). Raises ValueError if the layout or a value is wrong."""
+    ws = openpyxl.load_workbook(path, data_only=True)[SHEET]
+    inputs = {}
+    for key, (row, label) in INPUTS.items():
+        found, value = str(ws.cell(row, 2).value).strip().lower(), ws.cell(row, 4).value
+        if not found.startswith(label) or not isinstance(value, (int, float)):
+            raise ValueError(f"row {row}: expected a number for '{label}', got '{found}' = {value!r}")
+        inputs[key] = value
+    header = next((r for r in ws.iter_rows()
+                   if str(r[0].value).strip().lower() == "combination number"), None)
+    if header is None:
+        raise ValueError("master table header not found")
+    cols = {}
+    for key, start in COLUMNS.items():
+        cell = next((c for c in header if str(c.value).strip().lower().startswith(start)), None)
+        if cell is None:
+            raise ValueError(f"missing column '{start}'")
+        cols[key] = cell.column
+    combos, row = [], header[0].row + 1
+    while isinstance(ws.cell(row, cols["id"]).value, int):
+        c = {k: ws.cell(row, n).value for k, n in cols.items()}
+        bad = [k for k, v in c.items() if k not in TEXT and not isinstance(v, (int, float))]
+        if bad or not (0 < c["etaP"] <= 1 and 0 < c["etaT"] <= 1) or c["life"] <= 0:
+            raise ValueError(f"combination {c['id']}: invalid values {bad}")
+        combos.append(c)
+        row += 1
+    if not combos or len({c["id"] for c in combos}) != len(combos):
+        raise ValueError("no combinations, or duplicate combination numbers")
+    return inputs, combos
+
+
+def evaluate(c, head, volume, a):
+    """Sheet columns X..AU for one combination; None if it does not match the site."""
+    if not max(c["pumpMin"], c["turbMin"]) <= head <= min(c["pumpMax"], c["turbMax"]):
+        return None
+    eta_rt = (c["etaP"] * c["etaT"] * a["motor_eff"] * a["generator_eff"] * a["electrical_eff"] ** 2
+              * (1 - a["head_loss"]) / (1 + a["head_loss"]))
+    gen = (a["g"] * volume / (a["discharge_hours"] * 3600) * head * (1 - a["head_loss"])
+           * c["etaT"] * a["generator_eff"] * a["electrical_eff"])
+    motor = gen * a["discharge_hours"] / eta_rt / a["charge_hours"]
+    if not (c["genMinKW"] <= gen <= c["genMaxKW"] and c["motorMinKW"] <= motor <= c["motorMaxKW"]):
+        return None
+    r, n = a["discount_rate"], a["project_life"]
+    crf = 1 / n if r == 0 else r * (1 + r) ** n / ((1 + r) ** n - 1)
+    energy = gen * a["discharge_hours"] * a["cycles"] * a["availability"]
+    equip = (max(gen, motor) * c["turbCost"] if c["machines"] == 1
+             else gen * c["turbCost"] + motor * c["pumpCost"])
+    capex = ((equip * (1 + a["bop_factor"]) + a["new_reservoirs"] * volume * a["reservoir_cost_m3"])
+             * (1 + a["indirect"]) * (1 + a["contingency"]))
+    replace, year = 0.0, c["life"]
+    while a["replacement"] and year < n:
+        replace += (1 + r) ** -year
+        year += c["life"]
+    annual = (capex * (crf + a["fixed_om"]) + equip * replace * crf
+              + energy / eta_rt * a["charge_price"])
+    return {"lcoe": annual / energy + a["variable_om"], "capex": capex, "gen_kW": gen,
+            "motor_kW": motor, "annual_kWh": energy, "round_trip": eta_rt}
+
+
+def best_combo(combos, head, volume, a):
+    """Lowest-LCOE matching combination (ties: first in table), or (None, None)."""
+    found = [(c, e) for c in combos if (e := evaluate(c, head, volume, a))]
+    return min(found, key=lambda x: x[1]["lcoe"]) if found else (None, None)
+
+
+def pair_report(a, combos, pairs_path, report_path):
+    features = json.loads(Path(pairs_path).read_text(encoding="utf-8"))["features"]
     rows = []
-    for r in ws.iter_rows(min_row=2):
-        rec = {headers[c.column]: c.value for c in r if c.column in headers}
-        if rec.get("id") is None:
-            continue
-        rows.append(rec)
-    return rows
-
-
-def validate(rows):
-    errs, seen = [], set()
-    for r in rows:
-        i = r["id"]
-        if i in seen:
-            errs.append(f"duplicate combination number {i}")
-        seen.add(i)
-        for k in ("pumpMin", "pumpMax", "turbMin", "turbMax", "etaP", "etaT", "pumpCostUSD", "turbCostUSD", "machines"):
-            if not isinstance(r[k], (int, float)):
-                errs.append(f"#{i}: '{k}' is not a number ({r[k]!r})")
-        if errs and errs[-1].startswith(f"#{i}"):
-            continue
-        if r["pumpMin"] > r["pumpMax"] or r["turbMin"] > r["turbMax"]:
-            errs.append(f"#{i}: head range minimum is above maximum")
-        for k in ("etaP", "etaT"):
-            if not 0 < r[k] <= 1:
-                errs.append(f"#{i}: {k} must be between 0 and 1 (got {r[k]})")
-        if r["pumpCostUSD"] <= 0 or r["turbCostUSD"] <= 0:
-            errs.append(f"#{i}: costs must be positive")
-        if r["machines"] not in (1, 2):
-            errs.append(f"#{i}: 'Number of machines' should be 1 (combined unit) or 2 (pump + turbine)")
-    return errs
-
-
-def to_combos(rows, rate):
-    out = []
-    for r in rows:
-        out.append({
-            "id": int(r["id"]), "config": r["config"], "pump": r["pump"], "turbine": r["turbine"],
-            "machines": int(r["machines"]),
-            "pumpMin": r["pumpMin"], "pumpMax": r["pumpMax"],
-            "turbMin": r["turbMin"], "turbMax": r["turbMax"],
-            "etaP": r["etaP"], "etaT": r["etaT"],
-            "pumpCost": round(r["pumpCostUSD"] * rate, 2),     # INR per kW of motor power
-            "turbCost": round(r["turbCostUSD"] * rate, 2),     # INR per kW of generator power
-            "pumpCostUSD": r["pumpCostUSD"], "turbCostUSD": r["turbCostUSD"],
-        })
-    return out
-
-
-# ---------------- same maths as the dashboard ----------------
-def evaluate(c, e_mwh, years, cycles, charge, opex, wacc, dis_h, pump_h):
-    e_kwh = e_mwh * 1000
-    p_hyd = e_kwh / dis_h
-    p_gen = p_hyd * c["etaT"]
-    p_motor = (e_kwh / pump_h) / c["etaP"]
-    capex = (c["pumpCost"] * max(p_motor, p_gen) if c["machines"] == 1
-             else p_motor * c["pumpCost"] + p_gen * c["turbCost"])
-    crf = wacc * (1 + wacc) ** years / ((1 + wacc) ** years - 1)
-    delivered = e_kwh * c["etaT"] * cycles
-    lcoe = capex * (crf + opex) / delivered + charge / (c["etaP"] * c["etaT"])
-    return lcoe, capex, p_motor, p_gen
-
-
-def valid(c, h):
-    return c["pumpMin"] <= h <= c["pumpMax"] and c["turbMin"] <= h <= c["turbMax"]
-
-
-def best_for_pair(combos, h, v, a):
-    e_mwh = RHO_G * h * v
-    best = None
-    for c in combos:
-        if not valid(c, h):
-            continue
-        l, cap, pm, pg = evaluate(c, e_mwh, a.years, a.cycles, a.charge, a.opex, a.wacc, a.discharge_hours, a.pump_hours)
-        if best is None or l < best[0] - 1e-9 or (abs(l - best[0]) <= 1e-9 and cap < best[1]):
-            best = (l, cap, pm, pg, c)
-    return e_mwh, best
-
-
-def pair_report(combos, pairs_path, report_path, a):
-    gj = json.load(open(pairs_path))
-    rows, none_count, tally = [], 0, {}
-    for f in gj["features"]:
-        q = f.get("properties") or {}
-        try:
-            h, d = float(q["head_m"]), float(q["distance_m"])
-            v = min(float(q["upper_usable_m3"]), float(q["lower_usable_m3"]))
-        except (KeyError, TypeError, ValueError):
-            continue
-        if h <= 0 or d <= 0:
-            continue
-        e_mwh, b = best_for_pair(combos, h, v, a)
+    for f in features:
+        q = f["properties"]
+        head = float(q["head_m"])
+        volume = min(float(q["upper_usable_m3"]), float(q["lower_usable_m3"]))
+        c, e = best_combo(combos, head, volume, a)
         row = {"pair": q.get("pair"), "upper": q.get("upper_uid"), "lower": q.get("lower_uid"),
-               "head_m": round(h, 2), "distance_m": round(d), "limiting_volume_m3": round(v),
-               "energy_MWh": round(e_mwh, 5)}
-        if b:
-            l, cap, pm, pg, c = b
-            row.update({"combination": c["id"], "pump": c["pump"], "turbine": c["turbine"],
-                        "motor_kW": round(pm, 2), "generator_kW": round(pg, 2),
-                        "capex_INR": round(cap), "lcoe_INR_per_kWh": round(l, 3)})
-            key = f'{c["pump"]} + {c["turbine"]}' if c["machines"] == 2 else c["pump"]
-            tally[key] = tally.get(key, 0) + 1
-        else:
-            none_count += 1
-            row.update({"combination": "", "pump": "", "turbine": "", "motor_kW": "", "generator_kW": "",
-                        "capex_INR": "", "lcoe_INR_per_kWh": ""})
+               "head_m": head, "usable_m3": volume, "combination": c["id"] if c else "",
+               "pump": c["pump"] if c else "", "turbine": c["turbine"] if c else ""}
+        for k in ("gen_kW", "motor_kW", "annual_kWh", "round_trip", "capex", "lcoe"):
+            row[k] = round(e[k], 3) if e else ""
         rows.append(row)
-    if rows:
-        with open(report_path, "w", newline="", encoding="utf-8") as fh:
-            w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
-            w.writeheader()
-            w.writerows(rows)
-    print(f"\nPair report: {len(rows)} pairs -> {report_path}")
-    print(f"  pairs with NO valid pump/turbine for their head: {none_count}")
-    print("  technology chosen:")
-    for k, n in sorted(tally.items(), key=lambda x: -x[1]):
-        print(f"    {n:5d}  {k}")
+    with open(report_path, "w", newline="", encoding="utf-8") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        w.writeheader()
+        w.writerows(rows)
+    print(f"{sum(bool(r['combination']) for r in rows)} of {len(rows)} pairs have a match -> {report_path}")
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Build data/equipment.json from the Excel equipment table.")
-    ap.add_argument("excel", help="Excel file with the pump/turbine combination table (US$ costs)")
-    ap.add_argument("--rate", type=float, required=True, help="INR per US$ (e.g. 92.97)")
-    ap.add_argument("--rate-note", default="", help="Source/date of the exchange rate (stored in the JSON)")
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("excel")
     ap.add_argument("--out", default="data/equipment.json")
-    ap.add_argument("--pairs", help="pairs.geojson to produce the per-pair report")
+    ap.add_argument("--pairs")
     ap.add_argument("--report", default="pairs_equipment.csv")
-    # assumptions (must match the dashboard defaults)
-    ap.add_argument("--years", type=float, default=40)
-    ap.add_argument("--cycles", type=float, default=300)
-    ap.add_argument("--charge", type=float, default=2.5, help="charging cost INR/kWh")
-    ap.add_argument("--opex", type=float, default=0.015)
-    ap.add_argument("--wacc", type=float, default=0.09)
-    ap.add_argument("--discharge-hours", type=float, default=6)
-    ap.add_argument("--pump-hours", type=float, default=6)
-    a = ap.parse_args()
-
-    rows = read_table(a.excel)
-    errs = validate(rows)
-    if errs:
-        print("Problems found in the Excel table:")
-        for e in errs:
-            print("  -", e)
-        sys.exit(1)
-    combos = to_combos(rows, a.rate)
-    meta = {"usd_inr": a.rate, "rate_note": a.rate_note, "source_file": a.excel.split("/")[-1],
+    args = ap.parse_args()
+    a, combos = read_workbook(args.excel)
+    meta = {"source_file": Path(args.excel).name, "currency": "INR",
             "generated": datetime.date.today().isoformat(), "count": len(combos)}
-    json.dump({"meta": meta, "combos": combos}, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    print(f"OK: {len(combos)} combinations, rate {a.rate} INR/US$  ->  {a.out}")
-
-    lo = min(min(c["pumpMin"], c["turbMin"]) for c in combos)
-    hi = max(max(c["pumpMax"], c["turbMax"]) for c in combos)
-    print(f"Head range covered by at least one machine: {lo}-{hi} m")
-
-    if a.pairs:
-        pair_report(combos, a.pairs, a.report, a)
+    Path(args.out).write_text(json.dumps({"meta": meta, "assumptions": a, "combos": combos},
+                                         ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f"{len(combos)} combinations -> {args.out}")
+    if args.pairs:
+        pair_report(a, combos, args.pairs, args.report)
 
 
 if __name__ == "__main__":

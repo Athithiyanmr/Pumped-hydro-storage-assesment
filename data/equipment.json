@@ -1,10 +1,31 @@
 {
  "meta": {
-  "usd_inr": 92.97,
-  "rate_note": "Rupee close (provisional) 2 Dec 2026, PTI via ETV Bharat",
-  "source_file": "LCOE_demo_data.xlsx",
-  "generated": "2026-12-04",
+  "source_file": "261211_PSHE_Master_Table_LCOE_INR.xlsx",
+  "currency": "INR",
+  "generated": "2026-12-14",
   "count": 35
+ },
+ "assumptions": {
+  "discharge_hours": 6,
+  "charge_hours": 6,
+  "cycles": 300,
+  "availability": 0.95,
+  "charge_price": 3,
+  "discount_rate": 0.0938,
+  "project_life": 40,
+  "new_reservoirs": 2,
+  "motor_eff": 0.92,
+  "generator_eff": 0.92,
+  "electrical_eff": 0.98,
+  "head_loss": 0.05,
+  "bop_factor": 0.7,
+  "reservoir_cost_m3": 0,
+  "indirect": 0.12,
+  "contingency": 0.1,
+  "fixed_om": 0.04,
+  "variable_om": 0.185,
+  "replacement": 1,
+  "g": 9.81
  },
  "combos": [
   {
@@ -17,12 +38,15 @@
    "pumpMax": 80,
    "turbMin": 20,
    "turbMax": 1300,
+   "genMinKW": 0.3,
+   "genMaxKW": 1000,
+   "motorMinKW": 0.5,
+   "motorMaxKW": 500,
    "etaP": 0.7,
    "etaT": 0.86,
-   "pumpCost": 23242.5,
-   "turbCost": 111564.0,
-   "pumpCostUSD": 250,
-   "turbCostUSD": 1200
+   "pumpCost": 9253.42,
+   "turbCost": 44416.44,
+   "life": 20
   },
   {
    "id": 2,
@@ -34,12 +58,15 @@
    "pumpMax": 80,
    "turbMin": 50,
    "turbMax": 250,
+   "genMinKW": 0.5,
+   "genMaxKW": 1000,
+   "motorMinKW": 0.5,
+   "motorMaxKW": 500,
    "etaP": 0.7,
    "etaT": 0.83,
-   "pumpCost": 23242.5,
-   "turbCost": 111564.0,
-   "pumpCostUSD": 250,
-   "turbCostUSD": 1200
+   "pumpCost": 9253.42,
+   "turbCost": 44416.44,
+   "life": 20
   },
   {
    "id": 3,
@@ -51,12 +78,15 @@
    "pumpMax": 80,
    "turbMin": 5,
    "turbMax": 200,
+   "genMinKW": 1,
+   "genMaxKW": 1000,
+   "motorMinKW": 0.5,
+   "motorMaxKW": 500,
    "etaP": 0.7,
    "etaT": 0.75,
-   "pumpCost": 23242.5,
-   "turbCost": 92970.0,
-   "pumpCostUSD": 250,
-   "turbCostUSD": 1000
+   "pumpCost": 9253.42,
+   "turbCost": 37013.7,
+   "life": 20
   },
   {
    "id": 4,
@@ -68,12 +98,15 @@
    "pumpMax": 80,
    "turbMin": 25,
    "turbMax": 350,
+   "genMinKW": 10,
+   "genMaxKW": 1000,
+   "motorMinKW": 0.5,
+   "motorMaxKW": 500,
    "etaP": 0.7,
    "etaT": 0.86,
-   "pumpCost": 23242.5,
-   "turbCost": 120861.0,
-   "pumpCostUSD": 250,
-   "turbCostUSD": 1300
+   "pumpCost": 9253.42,
+   "turbCost": 48117.81,
+   "life": 20
   },
   {
    "id": 5,
@@ -85,12 +118,15 @@
    "pumpMax": 80,
    "turbMin": 2,
    "turbMax": 40,
+   "genMinKW": 10,
+   "genMaxKW": 1000,
+   "motorMinKW": 0.5,
+   "motorMaxKW": 500,
    "etaP": 0.7,
    "etaT": 0.88,
-   "pumpCost": 23242.5,
-   "turbCost": 158049.0,
-   "pumpCostUSD": 250,
-   "turbCostUSD": 1700
+   "pumpCost": 9253.42,
+   "turbCost": 62923.29,
+   "life": 20
   },
   {
    "id": 6,
@@ -102,12 +138,15 @@
    "pumpMax": 80,
    "turbMin": 1.5,
    "turbMax": 10,
+   "genMinKW": 5,
+   "genMaxKW": 500,
+   "motorMinKW": 0.5,
+   "motorMaxKW": 500,
    "etaP": 0.7,
    "etaT": 0.8,
-   "pumpCost": 23242.5,
-   "turbCost": 148752.0,
-   "pumpCostUSD": 250,
-   "turbCostUSD": 1600
+   "pumpCost": 9253.42,
+   "turbCost": 59221.92,
+   "life": 20
   },
   {
    "id": 7,
@@ -119,12 +158,15 @@
    "pumpMax": 500,
    "turbMin": 20,
    "turbMax": 1300,
+   "genMinKW": 0.3,
+   "genMaxKW": 1000,
+   "motorMinKW": 1,
+   "motorMaxKW": 1000,
    "etaP": 0.68,
    "etaT": 0.86,
-   "pumpCost": 37188.0,
-   "turbCost": 111564.0,
-   "pumpCostUSD": 400,
-   "turbCostUSD": 1200
+   "pumpCost": 14805.48,
+   "turbCost": 44416.44,
+   "life": 20
   },
   {
    "id": 8,
@@ -136,12 +178,15 @@
    "pumpMax": 500,
    "turbMin": 50,
    "turbMax": 250,
+   "genMinKW": 0.5,
+   "genMaxKW": 1000,
+   "motorMinKW": 1,
+   "motorMaxKW": 1000,
    "etaP": 0.68,
    "etaT": 0.83,
-   "pumpCost": 37188.0,
-   "turbCost": 111564.0,
-   "pumpCostUSD": 400,
-   "turbCostUSD": 1200
+   "pumpCost": 14805.48,
+   "turbCost": 44416.44,
+   "life": 20
   },
   {
    "id": 9,
@@ -153,12 +198,15 @@
    "pumpMax": 500,
    "turbMin": 5,
    "turbMax": 200,
+   "genMinKW": 1,
+   "genMaxKW": 1000,
+   "motorMinKW": 1,
+   "motorMaxKW": 1000,
    "etaP": 0.68,
    "etaT": 0.75,
-   "pumpCost": 37188.0,
-   "turbCost": 92970.0,
-   "pumpCostUSD": 400,
-   "turbCostUSD": 1000
+   "pumpCost": 14805.48,
+   "turbCost": 37013.7,
+   "life": 20
   },
   {
    "id": 10,
@@ -170,12 +218,15 @@
    "pumpMax": 500,
    "turbMin": 25,
    "turbMax": 350,
+   "genMinKW": 10,
+   "genMaxKW": 1000,
+   "motorMinKW": 1,
+   "motorMaxKW": 1000,
    "etaP": 0.68,
    "etaT": 0.86,
-   "pumpCost": 37188.0,
-   "turbCost": 120861.0,
-   "pumpCostUSD": 400,
-   "turbCostUSD": 1300
+   "pumpCost": 14805.48,
+   "turbCost": 48117.81,
+   "life": 20
   },
   {
    "id": 11,
@@ -187,12 +238,15 @@
    "pumpMax": 500,
    "turbMin": 2,
    "turbMax": 40,
+   "genMinKW": 10,
+   "genMaxKW": 1000,
+   "motorMinKW": 1,
+   "motorMaxKW": 1000,
    "etaP": 0.68,
    "etaT": 0.88,
-   "pumpCost": 37188.0,
-   "turbCost": 158049.0,
-   "pumpCostUSD": 400,
-   "turbCostUSD": 1700
+   "pumpCost": 14805.48,
+   "turbCost": 62923.29,
+   "life": 20
   },
   {
    "id": 12,
@@ -204,12 +258,15 @@
    "pumpMax": 500,
    "turbMin": 1.5,
    "turbMax": 10,
+   "genMinKW": 5,
+   "genMaxKW": 500,
+   "motorMinKW": 1,
+   "motorMaxKW": 1000,
    "etaP": 0.68,
    "etaT": 0.8,
-   "pumpCost": 37188.0,
-   "turbCost": 148752.0,
-   "pumpCostUSD": 400,
-   "turbCostUSD": 1600
+   "pumpCost": 14805.48,
+   "turbCost": 59221.92,
+   "life": 20
   },
   {
    "id": 13,
@@ -221,12 +278,15 @@
    "pumpMax": 600,
    "turbMin": 20,
    "turbMax": 1300,
+   "genMinKW": 0.3,
+   "genMaxKW": 1000,
+   "motorMinKW": 5,
+   "motorMaxKW": 1000,
    "etaP": 0.65,
    "etaT": 0.86,
-   "pumpCost": 46485.0,
-   "turbCost": 111564.0,
-   "pumpCostUSD": 500,
-   "turbCostUSD": 1200
+   "pumpCost": 18506.85,
+   "turbCost": 44416.44,
+   "life": 15
   },
   {
    "id": 14,
@@ -238,12 +298,15 @@
    "pumpMax": 600,
    "turbMin": 50,
    "turbMax": 250,
+   "genMinKW": 0.5,
+   "genMaxKW": 1000,
+   "motorMinKW": 5,
+   "motorMaxKW": 1000,
    "etaP": 0.65,
    "etaT": 0.83,
-   "pumpCost": 46485.0,
-   "turbCost": 111564.0,
-   "pumpCostUSD": 500,
-   "turbCostUSD": 1200
+   "pumpCost": 18506.85,
+   "turbCost": 44416.44,
+   "life": 15
   },
   {
    "id": 15,
@@ -255,12 +318,15 @@
    "pumpMax": 600,
    "turbMin": 5,
    "turbMax": 200,
+   "genMinKW": 1,
+   "genMaxKW": 1000,
+   "motorMinKW": 5,
+   "motorMaxKW": 1000,
    "etaP": 0.65,
    "etaT": 0.75,
-   "pumpCost": 46485.0,
-   "turbCost": 92970.0,
-   "pumpCostUSD": 500,
-   "turbCostUSD": 1000
+   "pumpCost": 18506.85,
+   "turbCost": 37013.7,
+   "life": 15
   },
   {
    "id": 16,
@@ -272,12 +338,15 @@
    "pumpMax": 600,
    "turbMin": 25,
    "turbMax": 350,
+   "genMinKW": 10,
+   "genMaxKW": 1000,
+   "motorMinKW": 5,
+   "motorMaxKW": 1000,
    "etaP": 0.65,
    "etaT": 0.86,
-   "pumpCost": 46485.0,
-   "turbCost": 120861.0,
-   "pumpCostUSD": 500,
-   "turbCostUSD": 1300
+   "pumpCost": 18506.85,
+   "turbCost": 48117.81,
+   "life": 15
   },
   {
    "id": 17,
@@ -289,12 +358,15 @@
    "pumpMax": 600,
    "turbMin": 2,
    "turbMax": 40,
+   "genMinKW": 10,
+   "genMaxKW": 1000,
+   "motorMinKW": 5,
+   "motorMaxKW": 1000,
    "etaP": 0.65,
    "etaT": 0.88,
-   "pumpCost": 46485.0,
-   "turbCost": 158049.0,
-   "pumpCostUSD": 500,
-   "turbCostUSD": 1700
+   "pumpCost": 18506.85,
+   "turbCost": 62923.29,
+   "life": 15
   },
   {
    "id": 18,
@@ -306,12 +378,15 @@
    "pumpMax": 600,
    "turbMin": 1.5,
    "turbMax": 10,
+   "genMinKW": 5,
+   "genMaxKW": 500,
+   "motorMinKW": 5,
+   "motorMaxKW": 1000,
    "etaP": 0.65,
    "etaT": 0.8,
-   "pumpCost": 46485.0,
-   "turbCost": 148752.0,
-   "pumpCostUSD": 500,
-   "turbCostUSD": 1600
+   "pumpCost": 18506.85,
+   "turbCost": 59221.92,
+   "life": 15
   },
   {
    "id": 19,
@@ -323,12 +398,15 @@
    "pumpMax": 30,
    "turbMin": 20,
    "turbMax": 1300,
+   "genMinKW": 0.3,
+   "genMaxKW": 1000,
+   "motorMinKW": 5,
+   "motorMaxKW": 1000,
    "etaP": 0.8,
    "etaT": 0.86,
-   "pumpCost": 46485.0,
-   "turbCost": 111564.0,
-   "pumpCostUSD": 500,
-   "turbCostUSD": 1200
+   "pumpCost": 18506.85,
+   "turbCost": 44416.44,
+   "life": 25
   },
   {
    "id": 20,
@@ -340,12 +418,15 @@
    "pumpMax": 30,
    "turbMin": 50,
    "turbMax": 250,
+   "genMinKW": 0.5,
+   "genMaxKW": 1000,
+   "motorMinKW": 5,
+   "motorMaxKW": 1000,
    "etaP": 0.8,
    "etaT": 0.83,
-   "pumpCost": 46485.0,
-   "turbCost": 111564.0,
-   "pumpCostUSD": 500,
-   "turbCostUSD": 1200
+   "pumpCost": 18506.85,
+   "turbCost": 44416.44,
+   "life": 25
   },
   {
    "id": 21,
@@ -357,12 +438,15 @@
    "pumpMax": 30,
    "turbMin": 5,
    "turbMax": 200,
+   "genMinKW": 1,
+   "genMaxKW": 1000,
+   "motorMinKW": 5,
+   "motorMaxKW": 1000,
    "etaP": 0.8,
    "etaT": 0.75,
-   "pumpCost": 46485.0,
-   "turbCost": 92970.0,
-   "pumpCostUSD": 500,
-   "turbCostUSD": 1000
+   "pumpCost": 18506.85,
+   "turbCost": 37013.7,
+   "life": 25
   },
   {
    "id": 22,
@@ -374,12 +458,15 @@
    "pumpMax": 30,
    "turbMin": 25,
    "turbMax": 350,
+   "genMinKW": 10,
+   "genMaxKW": 1000,
+   "motorMinKW": 5,
+   "motorMaxKW": 1000,
    "etaP": 0.8,
    "etaT": 0.86,
-   "pumpCost": 46485.0,
-   "turbCost": 120861.0,
-   "pumpCostUSD": 500,
-   "turbCostUSD": 1300
+   "pumpCost": 18506.85,
+   "turbCost": 48117.81,
+   "life": 25
   },
   {
    "id": 23,
@@ -391,12 +478,15 @@
    "pumpMax": 30,
    "turbMin": 2,
    "turbMax": 40,
+   "genMinKW": 10,
+   "genMaxKW": 1000,
+   "motorMinKW": 5,
+   "motorMaxKW": 1000,
    "etaP": 0.8,
    "etaT": 0.88,
-   "pumpCost": 46485.0,
-   "turbCost": 158049.0,
-   "pumpCostUSD": 500,
-   "turbCostUSD": 1700
+   "pumpCost": 18506.85,
+   "turbCost": 62923.29,
+   "life": 25
   },
   {
    "id": 24,
@@ -408,12 +498,15 @@
    "pumpMax": 30,
    "turbMin": 1.5,
    "turbMax": 10,
+   "genMinKW": 5,
+   "genMaxKW": 500,
+   "motorMinKW": 5,
+   "motorMaxKW": 1000,
    "etaP": 0.8,
    "etaT": 0.8,
-   "pumpCost": 46485.0,
-   "turbCost": 148752.0,
-   "pumpCostUSD": 500,
-   "turbCostUSD": 1600
+   "pumpCost": 18506.85,
+   "turbCost": 59221.92,
+   "life": 25
   },
   {
    "id": 25,
@@ -425,12 +518,15 @@
    "pumpMax": 8,
    "turbMin": 20,
    "turbMax": 1300,
+   "genMinKW": 0.3,
+   "genMaxKW": 1000,
+   "motorMinKW": 2,
+   "motorMaxKW": 500,
    "etaP": 0.7,
    "etaT": 0.86,
-   "pumpCost": 139455.0,
-   "turbCost": 111564.0,
-   "pumpCostUSD": 1500,
-   "turbCostUSD": 1200
+   "pumpCost": 55520.55,
+   "turbCost": 44416.44,
+   "life": 30
   },
   {
    "id": 26,
@@ -442,12 +538,15 @@
    "pumpMax": 8,
    "turbMin": 50,
    "turbMax": 250,
+   "genMinKW": 0.5,
+   "genMaxKW": 1000,
+   "motorMinKW": 2,
+   "motorMaxKW": 500,
    "etaP": 0.7,
    "etaT": 0.83,
-   "pumpCost": 139455.0,
-   "turbCost": 111564.0,
-   "pumpCostUSD": 1500,
-   "turbCostUSD": 1200
+   "pumpCost": 55520.55,
+   "turbCost": 44416.44,
+   "life": 30
   },
   {
    "id": 27,
@@ -459,12 +558,15 @@
    "pumpMax": 8,
    "turbMin": 5,
    "turbMax": 200,
+   "genMinKW": 1,
+   "genMaxKW": 1000,
+   "motorMinKW": 2,
+   "motorMaxKW": 500,
    "etaP": 0.7,
    "etaT": 0.75,
-   "pumpCost": 139455.0,
-   "turbCost": 92970.0,
-   "pumpCostUSD": 1500,
-   "turbCostUSD": 1000
+   "pumpCost": 55520.55,
+   "turbCost": 37013.7,
+   "life": 30
   },
   {
    "id": 28,
@@ -476,12 +578,15 @@
    "pumpMax": 8,
    "turbMin": 25,
    "turbMax": 350,
+   "genMinKW": 10,
+   "genMaxKW": 1000,
+   "motorMinKW": 2,
+   "motorMaxKW": 500,
    "etaP": 0.7,
    "etaT": 0.86,
-   "pumpCost": 139455.0,
-   "turbCost": 120861.0,
-   "pumpCostUSD": 1500,
-   "turbCostUSD": 1300
+   "pumpCost": 55520.55,
+   "turbCost": 48117.81,
+   "life": 30
   },
   {
    "id": 29,
@@ -493,12 +598,15 @@
    "pumpMax": 8,
    "turbMin": 2,
    "turbMax": 40,
+   "genMinKW": 10,
+   "genMaxKW": 1000,
+   "motorMinKW": 2,
+   "motorMaxKW": 500,
    "etaP": 0.7,
    "etaT": 0.88,
-   "pumpCost": 139455.0,
-   "turbCost": 158049.0,
-   "pumpCostUSD": 1500,
-   "turbCostUSD": 1700
+   "pumpCost": 55520.55,
+   "turbCost": 62923.29,
+   "life": 30
   },
   {
    "id": 30,
@@ -510,12 +618,15 @@
    "pumpMax": 8,
    "turbMin": 1.5,
    "turbMax": 10,
+   "genMinKW": 5,
+   "genMaxKW": 500,
+   "motorMinKW": 2,
+   "motorMaxKW": 500,
    "etaP": 0.7,
    "etaT": 0.8,
-   "pumpCost": 139455.0,
-   "turbCost": 148752.0,
-   "pumpCostUSD": 1500,
-   "turbCostUSD": 1600
+   "pumpCost": 55520.55,
+   "turbCost": 59221.92,
+   "life": 30
   },
   {
    "id": 31,
@@ -527,12 +638,15 @@
    "pumpMax": 75,
    "turbMin": 13,
    "turbMax": 75,
+   "genMinKW": 1,
+   "genMaxKW": 250,
+   "motorMinKW": 1,
+   "motorMaxKW": 250,
    "etaP": 0.7,
    "etaT": 0.68,
-   "pumpCost": 38350.12,
-   "turbCost": 38350.12,
-   "pumpCostUSD": 412.5,
-   "turbCostUSD": 412.5
+   "pumpCost": 15268.15,
+   "turbCost": 15268.15,
+   "life": 20
   },
   {
    "id": 32,
@@ -544,12 +658,15 @@
    "pumpMax": 300,
    "turbMin": 50,
    "turbMax": 300,
+   "genMinKW": 1,
+   "genMaxKW": 250,
+   "motorMinKW": 1,
+   "motorMaxKW": 250,
    "etaP": 0.68,
    "etaT": 0.62,
-   "pumpCost": 61360.2,
-   "turbCost": 61360.2,
-   "pumpCostUSD": 660,
-   "turbCostUSD": 660
+   "pumpCost": 24429.04,
+   "turbCost": 24429.04,
+   "life": 20
   },
   {
    "id": 33,
@@ -561,12 +678,15 @@
    "pumpMax": 300,
    "turbMin": 25,
    "turbMax": 300,
+   "genMinKW": 50,
+   "genMaxKW": 1000,
+   "motorMinKW": 50,
+   "motorMaxKW": 1000,
    "etaP": 0.84,
    "etaT": 0.84,
-   "pumpCost": 232425.0,
-   "turbCost": 232425.0,
-   "pumpCostUSD": 2500,
-   "turbCostUSD": 2500
+   "pumpCost": 92534.25,
+   "turbCost": 92534.25,
+   "life": 30
   },
   {
    "id": 34,
@@ -578,12 +698,15 @@
    "pumpMax": 20,
    "turbMin": 2,
    "turbMax": 20,
+   "genMinKW": 50,
+   "genMaxKW": 1000,
+   "motorMinKW": 50,
+   "motorMaxKW": 1000,
    "etaP": 0.82,
    "etaT": 0.82,
-   "pumpCost": 260316.0,
-   "turbCost": 260316.0,
-   "pumpCostUSD": 2800,
-   "turbCostUSD": 2800
+   "pumpCost": 103638.36,
+   "turbCost": 103638.36,
+   "life": 30
   },
   {
    "id": 35,
@@ -595,12 +718,15 @@
    "pumpMax": 6,
    "turbMin": 1,
    "turbMax": 6,
+   "genMinKW": 1,
+   "genMaxKW": 100,
+   "motorMinKW": 1,
+   "motorMaxKW": 100,
    "etaP": 0.7,
    "etaT": 0.7,
-   "pumpCost": 278910.0,
-   "turbCost": 278910.0,
-   "pumpCostUSD": 3000,
-   "turbCostUSD": 3000
+   "pumpCost": 111041.1,
+   "turbCost": 111041.1,
+   "life": 25
   }
  ]
 }

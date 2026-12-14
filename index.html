@@ -136,6 +136,13 @@ tbody tr{height:var(--rh,auto)}
 tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:hover td{background:#E3F0FB}tr.sel td{background:var(--sel)!important}
 .pgbar{display:flex;gap:4px;align-items:center;padding:5px 8px;background:var(--soft);border-top:1px solid var(--line)}
 
+/* insights */
+.insbar{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--accent);border-radius:var(--r);padding:8px 12px;box-shadow:0 1px 3px rgba(2,132,199,.2)}.insbar span{color:var(--muted);font-size:11.5px;font-weight:600}
+#bCharts{padding:8px 18px;font-size:13px;background:var(--accent);border-color:var(--accent);color:#fff}
+#bCharts:hover{background:#0369A1}
+#bCharts.on{background:#fff;color:var(--accent)}
+.charts{display:none;grid-template-columns:repeat(3,1fr);gap:10px;height:250px}.charts.open{display:grid}.charts .card{padding:6px;min-width:0}
+
 /* user guide */
 #modal{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:5000;display:none;overflow:auto;padding:20px}
 #modal .in{background:var(--bg);max-width:1150px;margin:auto;border-radius:12px;padding:16px}
@@ -171,127 +178,42 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 #tPop .tskip:hover{color:var(--navy);text-decoration:underline}
 @media(max-width:700px){#tPop{left:12px!important;right:12px;top:auto!important;bottom:12px;width:auto}}
 
+/* ---------- responsive ---------- */
+@media(max-width:1280px){
+  .mid{display:flex;flex-direction:column;height:auto;gap:10px}
+  #mapwrap{order:1;height:auto}#tableCol{order:2;height:600px}.eq{font-size:13px}
+  #map{flex:none;height:440px}
+}
+@media(max-width:1100px){
+  .top,.prow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .top>.dcard,.prow>.tcell{grid-column:1/-1}
+  .charts{grid-template-columns:1fr;height:auto}.charts .card{height:260px}
+  .gg{grid-template-columns:1fr}
+}
+@media(max-width:700px){
+  header{padding:8px 12px;gap:8px}header h1{font-size:12.5px;line-height:1.25}
+  .logo{height:34px;padding:3px 8px}.logo img{height:24px}
+  main{padding:8px;gap:8px}
+  .kpi{padding:8px}.kpi b{font-size:19px;word-break:break-word}.kpi span,.kpi small{font-size:9.5px}
+  .p{padding:6px}.p label{font-size:10px}.p small{font-size:9px}.fld input{font-size:16px}
+  .btns .b{font-size:10px;padding:6px 2px}
+  #map{height:360px}
+  #info .rcs{grid-template-columns:1fr}
+  .tb{flex-wrap:wrap}.tb b{flex-basis:100%}.tb input#q{flex:1;width:auto!important;font-size:16px}
+  #tbl table{min-width:540px}
+  .pgbar{flex-wrap:wrap;justify-content:center}.pgbar #pInfo{order:-1;flex-basis:100%}
+  .vb{padding:5px 10px}
+  .insbar span{display:none}#bCharts{width:100%}
+  .charts .card{height:240px}
+  #modal{padding:8px}#modal .in{padding:10px}
+  #nodata{width:86%;padding:12px}
+  .dcard select{font-size:16px}
+  .hd.mh{flex-wrap:wrap;gap:6px}
+}
 /* prominent clear */
 .b.primary{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 1px 3px rgba(2,132,199,.45);font-weight:800}
 .b.primary:hover{background:#0369A1}
 #info .tech .indic{margin:0 6px 2px 0;padding:2px 8px;font-size:10px}
-
-/* ======== v2 layout: mobile-first, single-screen desktop ======== */
-body{font-size:12px}
-header{padding:5px 10px;gap:8px;box-shadow:none}
-header>div:not(.sp){flex:1 1 140px}
-header h1{font-size:12.5px;letter-spacing:.2px;line-height:1.25}
-header button{padding:6px 10px}
-.logo{height:32px;padding:2px 8px;border-radius:6px;box-shadow:none}
-.logo img{height:24px}
-main{padding:6px;gap:6px}
-.card{border-radius:6px;box-shadow:none}
-.hd{padding:5px 10px}
-
-/* rows: 2 cols phone, 4 cols tablet, aligned 5-col grid on desktop */
-.top,.prow{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
-.top>.dcard,.prow>.tcell{grid-column:1/-1}
-.dcard{padding:6px 10px}
-.dcard .lbl{margin-bottom:4px;font-size:9.5px}
-.dcard select{font-size:16px;padding:6px}
-#status{margin-top:3px;min-height:0;font-size:10px}
-.kpi{padding:5px 8px;border-top-width:2px}
-.kpi span{font-size:9.5px}
-.kpi b,.kpi.sm b{font-size:19px;margin:0;line-height:1.2;word-break:break-word}
-.kpi small{font-size:9px}
-.tcell{padding:6px 10px}
-.tcell small{font-size:9.5px;margin:1px 0 4px}
-.p{padding:5px 8px}
-.fld{margin-top:4px}
-.fld input{font-size:16px}
-.btns .b{padding:7px 4px;font-size:10.5px}
-
-/* workspace: stacked */
-.mid{display:flex;flex-direction:column;gap:6px;height:auto}
-.lcol{display:flex;flex-direction:column;gap:6px;min-width:0}
-#mapwrap{height:auto}
-#map{flex:none;height:min(55vh,440px);min-height:300px}
-#tableCol{height:560px}
-.charts{display:grid;grid-template-columns:1fr;gap:6px}
-.charts .card{position:relative;height:230px;padding:4px;overflow:hidden;min-width:0}
-#info .rcs{grid-template-columns:1fr}
-.tb{flex-wrap:wrap}
-.tb b{flex:1 1 100%!important}
-.tb input#q{flex:1;width:auto!important;font-size:16px}
-#tbl table{min-width:540px}
-.pgbar{flex-wrap:wrap;justify-content:center}
-.pgbar #pInfo{order:-1;flex-basis:100%}
-.vb{padding:5px 10px}
-.pgbar .b,.tb .b{min-height:34px}
-.gg{grid-template-columns:1fr}
-#modal{padding:8px}#modal .in{padding:10px}
-#nodata{width:86%;padding:12px}
-
-/* tablet */
-@media(min-width:700px){
-  header h1{font-size:14px}
-  .top,.prow{grid-template-columns:repeat(4,minmax(0,1fr))}
-  #info .rcs{grid-template-columns:1fr 1fr}
-  #map{height:min(50vh,460px)}
-  .tb{flex-wrap:nowrap}
-  .tb b{flex:1 1 auto!important}
-  .tb input#q{flex:none;width:120px!important;font-size:11px}
-  .pgbar{flex-wrap:nowrap}
-  .pgbar #pInfo{order:0;flex-basis:auto}
-}
-@media(min-width:820px){
-  .charts{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .charts .card{height:210px}
-  .gg{grid-template-columns:1fr 1fr}
-}
-
-/* desktop: everything inside the viewport, no page scroll */
-@media(min-width:1101px) and (min-height:600px){
-  html,body{height:100%;overflow:hidden}
-  body{display:flex;flex-direction:column}
-  header{flex:none}
-  main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 10px 8px}
-  main>*{flex:none}
-  main>.mid{flex:1 1 0;min-height:0}
-
-  .top,.prow{grid-template-columns:270px repeat(4,minmax(0,1fr))}
-  .top>.dcard,.prow>.tcell{grid-column:auto}
-  /* descriptions become tooltips (see JS) */
-  .top .kpi small,.p small,.tcell small{display:none}
-  .dcard select{font-size:12px;padding:3px 6px}
-  .kpi{display:flex;flex-direction:column;justify-content:center}
-  .kpi b,.kpi.sm b{font-size:20px}
-  .kpi.sm{flex-direction:row;align-items:baseline;justify-content:center;gap:6px;padding:4px 8px}
-  .kpi.sm b{font-size:18px}
-  .kpi.sm small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
-  #lcoeRow .tcell,#crow .tcell{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:4px 10px;text-align:left}
-  .tcell b{font-size:10px}
-  .indic{margin:0;padding:1px 8px;font-size:9.5px;align-self:flex-start}
-  .btns .b{padding:3px 6px;font-size:10px}
-  .p{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 10px;text-align:left}
-  .p label{font-size:10.5px}
-  .fld{margin-top:0;padding:1px 6px}
-  .fld input{font-size:13px}
-
-  .mid{display:grid;grid-template-columns:minmax(0,1fr) clamp(440px,37%,600px);gap:8px}
-  .lcol{min-height:0}
-  #mapwrap{flex:1 1 0;min-height:0}
-  #map{flex:1;height:auto;min-height:120px}
-  .charts{flex:none;grid-template-columns:repeat(3,minmax(0,1fr));height:clamp(125px,24vh,215px)}
-  .charts .card{height:100%}
-  #info{padding:4px 10px;gap:4px;max-height:clamp(90px,22vh,170px)}
-  #info .m b{font-size:12px}
-  #tableCol{height:auto;min-height:0}
-  #tbl table{min-width:0}
-  .hd{padding:4px 10px}
-  .tb{flex-wrap:nowrap;padding:4px 8px}
-  .tb b{flex:1 1 auto!important}
-  .tb input#q{flex:none;width:120px!important;font-size:11px}
-  .tb .b,.pgbar .b{min-height:0}
-  .pgbar{flex-wrap:nowrap;padding:3px 6px}
-  .pgbar #pInfo{order:0;flex-basis:auto}
-  th{padding:4px 3px}td{padding:3px}
-}
 </style></head><body>
 
 <header>
@@ -315,11 +237,11 @@ main{padding:6px;gap:6px}
 
 <div class="prow" id="lcoeRow">
 <div class="card tcell"><b>LEVELISED COST OF ENERGY (LCOE)</b><small>₹ per kWh delivered, across the filtered pairs</small>
-<div class="indic" title="The equipment costs and efficiencies in the equipment table are demo values">Indicative LCOE · demo equipment data</div></div>
-<div class="card kpi sm" style="border-top-color:var(--power)"><span>MINIMUM LCOE</span><b id="lMin" style="color:var(--power)">-</b><small>₹/kWh · lowest pair</small></div>
-<div class="card kpi sm" style="border-top-color:var(--lcoe)"><span>AVERAGE LCOE</span><b id="lAvg" style="color:var(--lcoe)">-</b><small>₹/kWh · energy-weighted</small></div>
-<div class="card kpi sm" style="border-top-color:#B91C1C"><span>MAXIMUM LCOE</span><b id="lMax" style="color:#B91C1C">-</b><small>₹/kWh · highest pair</small></div>
-<div class="card kpi sm" style="border-top-color:var(--accent)"><span>SELECTED PAIR</span><b id="lSel" style="color:var(--accent)">–</b><small id="lSelS">Select a pair</small></div>
+<div class="indic" title="The equipment costs and efficiencies in the equipment table are demo values">Indicative LCOE · demo equipment costs &amp; efficiencies</div></div>
+<div class="card kpi sm" style="border-top-color:var(--power)"><span>MINIMUM LCOE</span><b id="lMin" style="color:var(--power)">-</b><small>₹ / kWh · lowest-cost pair</small></div>
+<div class="card kpi sm" style="border-top-color:var(--lcoe)"><span>AVERAGE LCOE</span><b id="lAvg" style="color:var(--lcoe)">-</b><small>₹ / kWh · energy-weighted</small></div>
+<div class="card kpi sm" style="border-top-color:#B91C1C"><span>MAXIMUM LCOE</span><b id="lMax" style="color:#B91C1C">-</b><small>₹ / kWh · highest-cost pair</small></div>
+<div class="card kpi sm" style="border-top-color:var(--accent)"><span>SELECTED PAIR</span><b id="lSel" style="color:var(--accent)">–</b><small id="lSelS">Select a pair on the map or table</small></div>
 </div>
 
 <div class="prow" id="crow">
@@ -334,17 +256,14 @@ main{padding:6px;gap:6px}
 <div class="prow adv" id="adv">
 <div class="card tcell"><b>ADDITIONAL CRITERIA</b><small>Slope ratio &amp; LCOE assumptions</small></div>
 <div class="card p"><label>HEAD / DISTANCE</label><small>Minimum slope ratio (H ÷ D × 100)</small><input id="hd" data-d="0" data-pre="≥" data-unit="%"></div>
-<div class="card p"><label>CHARGING COST</label><small>Off-peak tariff for pumping</small><input id="chg" data-d="2.5" data-pre="₹" data-unit="/kWh"></div>
+<div class="card p"><label>CHARGING COST</label><small>Off-peak tariff for pumping</small><input id="chg" data-d="3" data-pre="₹" data-unit="/kWh"></div>
 <div class="card p"><label>PROJECT LIFE (n)</label><small>Economic operating lifetime</small><input id="yrs" data-d="40" data-pre="n =" data-unit="yrs"></div>
 <div class="card p"><label>ANNUAL CYCLES</label><small>Charge–discharge cycles per year</small><input id="cyc" data-d="300" data-pre="" data-unit="cyc/yr"></div>
 </div>
 
 <div class="mid">
-<div class="lcol">
 <div class="card col" id="mapwrap"><div class="hd mh">INTERACTIVE RESERVOIR &amp; LINK MAP<button type="button" id="mapBack" class="b primary" style="display:none"></button></div><div id="map"></div><div id="info"></div><div id="diag"></div>
 <div id="nodata"><b id="ndT"></b><span>Data for this district has not been added yet.</span><button class="b" id="bBack">← Back to Kollam</button></div></div>
-<div class="charts" id="charts"><div class="card"><canvas id="c1"></canvas></div><div class="card"><canvas id="c2"></canvas></div><div class="card"><canvas id="c3"></canvas></div></div>
-</div>
 
 <div class="card col" id="tableCol"><div class="tb"><b id="tTitle" style="flex:1;font-size:10.5px;letter-spacing:.4px">RANKED PAIRS (0)</b>
 <input id="q" placeholder="Search quarry ID…" style="width:120px">
@@ -352,6 +271,9 @@ main{padding:6px;gap:6px}
 <div id="tbl"></div>
 <div class="pgbar"><button class="b" id="pF">⏮</button><button class="b" id="pP">‹ Prev</button><span id="pInfo" style="flex:1;text-align:center;font-weight:700;font-size:11px"></span><button class="b" id="pN">Next ›</button><button class="b" id="pL">⏭</button></div></div>
 </div>
+
+<div class="insbar" id="insbar"><button class="b" id="bCharts">📊 Show Charts ▾</button><span>Energy &amp; number of pairs vs. H/D, usable volume and head</span></div>
+<div class="charts" id="charts"><div class="card"><canvas id="c1"></canvas></div><div class="card"><canvas id="c2"></canvas></div><div class="card"><canvas id="c3"></canvas></div></div>
 </main>
 
 <div id="tour" role="dialog" aria-modal="true" aria-label="Quick tour"><div id="tShade"></div><div id="tSpot"></div>
@@ -376,7 +298,7 @@ main{padding:6px;gap:6px}
 
 <dt>7. Map legend</dt><dd>Click <b>ⓘ Legend</b> at the bottom right of the map to show or hide the legend. Use the layers button at the top right of the map to switch the basemap (hybrid satellite with labels, satellite only, street, terrain) and to show or hide the district boundaries.</dd>
 
-<dt>8. Charts</dt><dd>The three charts below the map (H/D ratio, usable volume and head, each against energy and number of pairs) are always visible and follow the same filters, district and unit as the table.</dd>
+<dt>8. Charts</dt><dd>Click <b>📊 Show Charts</b> below the map and table to open charts of energy and number of pairs against H/D ratio, usable volume and head.</dd>
 
 <dt>9. Export</dt><dd><b>⬇ CSV</b> in the Ranked Pairs toolbar downloads the filtered, ranked pairs (including the upper and lower village, reservoir status, the selected machines and equipment CAPEX).</dd>
 </dl></div>
@@ -400,10 +322,10 @@ main{padding:6px;gap:6px}
 <div class="card gc"><div class="hd">LCOE: WHAT IT IS BASED ON</div><dl>
 <dt>Note on the data</dt><dd><b>The equipment costs and efficiencies currently used are demo data.</b> LCOE values are indicative only and will be updated once the actual data is finalised.</dd>
 <dt>Levelised cost of energy (LCOE)</dt><dd>The average cost of each kWh delivered back to the grid over the project's life, in ₹ per kWh. It combines the cost of the equipment, yearly operation and maintenance, and the electricity used for pumping.</dd>
-<dt>Equipment cost</dt><dd>Installed cost of the pump and turbine selected for the pair. It covers pumping and generating equipment only, not civil, storage or penstock costs.</dd>
-<dt>Equipment selection</dt><dd>For each pair, only pumps and turbines whose head range includes the pair's head are considered. The lowest-LCOE combination is chosen automatically and shown in the bar under the map. Pairs whose head is outside every range show "-".</dd>
-<dt>Fixed assumptions</dt><dd>Discount rate 9%, O&amp;M 1.5% of CAPEX per year, 6-hour pumping and discharge window.</dd>
-<dt>Editable assumptions (Advanced)</dt><dd>Charging cost (default ₹2.50/kWh), project life n (default 40 years) and annual cycles (default 300 per year).</dd></dl></div>
+<dt>Capital cost</dt><dd>Pump and turbine cost plus balance of plant (0.70×), indirect costs (12%) and contingency (10%). New reservoir cost is set to ₹0.</dd>
+<dt>Equipment selection</dt><dd>A combination must match the pair's head, generating power and pump motor power. The lowest-LCOE match is chosen. Pairs with no match show "-".</dd>
+<dt>Fixed assumptions</dt><dd>Discount rate 9.38%, fixed O&amp;M 4% of capital per year, variable O&amp;M ₹0.185/kWh, availability 95%, 6-hour pumping and discharge, machine replacement included. Energy and Power totals are gross, before losses.</dd>
+<dt>Editable assumptions (Advanced)</dt><dd>Charging cost (default ₹3.00/kWh), project life n (default 40 years) and annual cycles (default 300 per year).</dd></dl></div>
 
 </div></div>
 </div></div>
@@ -425,8 +347,7 @@ const DISTRICTS = {
 };
 const HOURS = 6, RHO_G = 2.725e-6, MAX_LINKS = 3000;
 let PAGE = 15;   // rows per page; set from the table's height so there is no empty gap
-const LC = {opex:0.015, wacc:0.09};
-const PUMP_HOURS = 6;
+let ASSUME = {};
 let EQUIP = [], EQUIP_META = {};
 const UF = {kWh:1000, MWh:1, GWh:0.001}, UD = {kWh:1, MWh:2, GWh:4}, PU = {kWh:'kW', MWh:'MW', GWh:'GW'};
 const COL = {up:'#0284C7', lo:'#D97706', both:'#A78BFA', link:'#8B4513'};
@@ -453,22 +374,28 @@ const kDec = v => { if (unit() === 'kWh') return 0; const a = Math.abs(v); retur
 const fmtEK = mwh => { const v = mwh*UF[unit()]; return fmt(v, kDec(v)) + ' ' + unit(); };
 const fmtPK = mw  => { const v = mw*UF[unit()];  return fmt(v, kDec(v)) + ' ' + PU[unit()]; };
 
-const validCombos = H => EQUIP.filter(c => H >= c.pumpMin && H <= c.pumpMax && H >= c.turbMin && H <= c.turbMax);
-function evalCombo(c, Emwh, n, cyc, chg){
-  const Ekwh = Emwh*1000;
-  const pHyd = Ekwh/HOURS;
-  const pGen = pHyd*c.etaT;
-  const pMotor = (Ekwh/PUMP_HOURS)/c.etaP;
-  const capex = c.machines === 1 ? c.pumpCost*Math.max(pMotor, pGen) : pMotor*c.pumpCost + pGen*c.turbCost;
-  const r = LC.wacc, crf = r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
-  const delivered = Ekwh*c.etaT*cyc;
-  return {lcoe: capex*(crf+LC.opex)/delivered + chg/(c.etaP*c.etaT), capex, pMotor, pGen};
+const validCombos = H => EQUIP.filter(c => H >= Math.max(c.pumpMin, c.turbMin) && H <= Math.min(c.pumpMax, c.turbMax));
+// same maths as build_equipment.py evaluate() / the Master Table sheet; null = combination does not match
+function evalCombo(c, H, V, a){
+  const rt = c.etaP*c.etaT*a.motor_eff*a.generator_eff*a.electrical_eff**2*(1-a.head_loss)/(1+a.head_loss);
+  const pGen = a.g*V/(a.discharge_hours*3600)*H*(1-a.head_loss)*c.etaT*a.generator_eff*a.electrical_eff;
+  const pMotor = pGen*a.discharge_hours/rt/a.charge_hours;
+  if (pGen < c.genMinKW || pGen > c.genMaxKW || pMotor < c.motorMinKW || pMotor > c.motorMaxKW) return null;
+  const r = a.discount_rate, n = a.project_life, crf = r === 0 ? 1/n : r*(1+r)**n/((1+r)**n-1);
+  const annualKWh = pGen*a.discharge_hours*a.cycles*a.availability;
+  const equip = c.machines === 1 ? Math.max(pGen, pMotor)*c.turbCost : pGen*c.turbCost + pMotor*c.pumpCost;
+  const capex = (equip*(1+a.bop_factor) + a.new_reservoirs*V*a.reservoir_cost_m3)*(1+a.indirect)*(1+a.contingency);
+  let repl = 0;
+  if (a.replacement) for (let y = c.life; y < n; y += c.life) repl += (1+r)**-y;
+  const annual = capex*(crf+a.fixed_om) + equip*repl*crf + annualKWh/rt*a.charge_price;
+  return {lcoe: annual/annualKWh + a.variable_om, capex, pGen, pMotor, annualKWh, rt};
 }
 function bestCombo(p, n, cyc, chg){
+  const a = Object.assign({}, ASSUME, {project_life:n, cycles:cyc, charge_price:chg});
   let best = null;
   (p.valid || []).forEach(c => {
-    const r = evalCombo(c, p.E, n, cyc, chg);
-    if (!best || r.lcoe < best.lcoe - 1e-9 || (Math.abs(r.lcoe - best.lcoe) <= 1e-9 && r.capex < best.capex)) best = Object.assign({combo:c}, r);
+    const r = evalCombo(c, p.H, p.pv, a);
+    if (r && (!best || r.lcoe < best.lcoe)) best = Object.assign({combo:c}, r);
   });
   return best;
 }
@@ -631,7 +558,7 @@ async function load(name){
   const [parts, , ej] = await Promise.all([
     Promise.all(names.map(n => Promise.all([get(DISTRICTS[n].folder + '/pairs.geojson'), get(DISTRICTS[n].folder + '/quarries.geojson')]))),
     loadBoundary(), get('data/equipment.json')]);
-  EQUIP = ej.combos || []; EQUIP_META = ej.meta || {};
+  EQUIP = ej.combos || []; EQUIP_META = ej.meta || {}; ASSUME = ej.assumptions;
   if (token !== loadToken) return;
 
   notes = [boundaryNote]; const qf = [], pf = [];
@@ -714,7 +641,7 @@ function apply(){
 function updSelLcoe(){
   const p = selPair;
   $('lSel').textContent = p && p.lcoe != null ? fmt(p.lcoe,2) : '–';
-  $('lSelS').textContent = p ? '₹/kWh · Pair #' + p.rank : 'Select a pair';
+  $('lSelS').textContent = p ? '₹ / kWh · Pair #' + p.rank : 'Select a pair on the map or table';
 }
 
 // ================= RESERVOIR INFO =================
@@ -894,7 +821,7 @@ function goPair(p){
     const b = L.geoJSON(fs).getBounds();
     if (b.isValid()) map.fitBounds(b, {padding:[50,50], maxZoom:16});
   }
-  if (window.matchMedia('(max-width:1100px),(max-height:599px)').matches) $('mapwrap').scrollIntoView({behavior:'smooth', block:'start'});
+  if (window.matchMedia('(max-width:1280px)').matches) $('mapwrap').scrollIntoView({behavior:'smooth', block:'start'});
 }
 function clearSel(){ if (!selPair) return; selPair = null; renderMap(); renderTable(); popup(); }
 // clear the selection AND return to the whole district (or state) view
@@ -909,8 +836,8 @@ function popup(){
   if (!selPair){ el.style.display = 'none'; map.invalidateSize(); return; }
   const p = selPair, b = p.best, c = b && b.combo;
   const tech = c
-    ? `<i>Technology</i> ${c.machines === 1 ? 'Single combined unit' : 'Separate pump + turbine'} · <i>Pump</i> ${c.pump} <em>(η ${fmt(c.etaP*100)}%)</em>${c.machines === 1 ? '' : ` · <i>Turbine</i> ${c.turbine} <em>(η ${fmt(c.etaT*100)}%)</em>`} · <i>Round-trip</i> ${fmt(c.etaP*c.etaT*100,1)}% · <i>CAPEX</i> ${fmtINR(b.capex)}`
-    : `No pump/turbine in the table covers a head of ${fmt(p.H,1)} m`;
+    ? `<i>Technology</i> ${c.machines === 1 ? 'Single combined unit' : 'Separate pump + turbine'} · <i>Pump</i> ${c.pump} <em>(η ${fmt(c.etaP*100)}%)</em>${c.machines === 1 ? '' : ` · <i>Turbine</i> ${c.turbine} <em>(η ${fmt(c.etaT*100)}%)</em>`} · <i>Round-trip</i> ${fmt(b.rt*100,1)}% · <i>Output</i> ${fmt(b.pGen,1)} kW · <i>Annual delivered</i> ${fmt(b.annualKWh)} kWh · <i>CAPEX</i> ${fmtINR(b.capex)}`
+    : `No pump/turbine in the table matches this head (${fmt(p.H,1)} m) and the resulting power`;
   const m = (l, v, col) => `<span class="m"><i>${l}</i><b${col ? ` style="color:${col}"` : ''}>${v}</b></span>`;
   el.style.display = 'flex';
   el.innerHTML = `<div class="ih"><span class="pn">PAIR #${p.rank}<em>${p.up} → ${p.lo}</em></span>
@@ -918,7 +845,7 @@ function popup(){
 <button class="b primary" id="clr" title="Clear the selection and return to the full district / state view">✕ Clear · back to ${curD === ALL ? 'Kerala' : curD} view</button></div>
 <div class="rcs"><div class="rc" style="border-left-color:${COL.up}"><div class="rt" style="color:${COL.up}">▲ UPPER · ${p.up}</div>${resRows(p.up, p.upSt, true, p.upVil)}</div>
 <div class="rc" style="border-left-color:${COL.lo}"><div class="rt" style="color:${COL.lo}">▼ LOWER · ${p.lo}</div>${resRows(p.lo, p.loSt, true, p.loVil)}</div></div>
-<div class="tech"><span class="indic" title="Chosen automatically: the lowest-LCOE pump/turbine whose head range covers this pair's head. Costs and efficiencies come from the demo equipment table.">Auto-selected by head · demo equipment data</span> ${tech}</div>`;
+<div class="tech"><span class="indic" title="Chosen automatically: the lowest-LCOE pump/turbine whose head range covers this pair's head. Costs and efficiencies come from the equipment table.">Auto-selected by head · indicative equipment data</span> ${tech}</div>`;
   $('clr').onclick = backToView;
   L.DomEvent.disableClickPropagation(el);
   map.invalidateSize();          // the map just changed height
@@ -927,16 +854,14 @@ function popup(){
 // ================= CHARTS =================
 const charts = {};
 function mkChart(id, title, xTitle){
-  const fs = {size:9}, ax = {font:fs, maxTicksLimit:5};
   return new Chart($(id), {data:{labels:[], datasets:[
     {type:'bar', label:'Energy', data:[], backgroundColor:'#B45309', yAxisID:'y', order:2},
-    {type:'line', label:'No. of Pairs', data:[], borderColor:'#0F766E', backgroundColor:'#0F766E', borderWidth:2, pointRadius:2.5, yAxisID:'y1', order:1}]},
+    {type:'line', label:'No. of Pairs', data:[], borderColor:'#0F766E', backgroundColor:'#0F766E', borderWidth:2.5, pointRadius:3, yAxisID:'y1', order:1}]},
     options:{responsive:true, maintainAspectRatio:false, animation:false,
-      plugins:{title:{display:true, text:title, font:{size:11, weight:'700'}, padding:{top:0, bottom:2}},
-        legend:{position:'top', labels:{boxWidth:10, boxHeight:8, font:fs, padding:6}}},
-      scales:{x:{title:{display:true, text:xTitle, font:fs, padding:0}, ticks:{font:fs, maxRotation:30, autoSkip:true, maxTicksLimit:6}},
-        y:{beginAtZero:true, title:{display:true, text:'Energy', font:fs, padding:0}, ticks:ax},
-        y1:{beginAtZero:true, position:'right', grid:{drawOnChartArea:false}, title:{display:true, text:'Pairs', font:fs, padding:0}, ticks:ax}}}});
+      plugins:{title:{display:true, text:title}, legend:{position:'top', labels:{boxWidth:12}}},
+      scales:{x:{title:{display:true, text:xTitle}, ticks:{maxRotation:25, font:{size:10}}},
+        y:{beginAtZero:true, title:{display:true, text:'Energy'}},
+        y1:{beginAtZero:true, position:'right', grid:{drawOnChartArea:false}, title:{display:true, text:'Pairs'}}}}});
 }
 charts.c1 = mkChart('c1','H/D Ratio vs. Energy & Pairs','H/D Ratio (%)');
 charts.c2 = mkChart('c2','Usable Volume vs. Energy & Pairs','Usable Volume (m³)');
@@ -958,8 +883,8 @@ function renderCharts(){
 // ================= EXPORT / CONTROLS =================
 $('bExp').onclick = () => {
   const q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
-  const head = ['district','rank','upper','lower','upper_village','lower_village','upper_status','lower_status','upper_usable_m3','lower_usable_m3','head_m','distance_m','head_dist_pct','pair_volume_m3','volume_match_pct','energy_MWh','power_MW','lcoe','combination','pump','turbine','equipment_capex_inr'];
-  const rows = filtered().slice(0,5000).map(p => [p.dist, p.rank, p.up, p.lo, q(p.upVil || villageOf(p.up)), q(p.loVil || villageOf(p.lo)), p.upSt ? statLabel(p.upSt) : '', p.loSt ? statLabel(p.loSt) : '', Math.round(p.uv), Math.round(p.lv), p.H.toFixed(2), Math.round(p.D), p.hd.toFixed(3), Math.round(p.pv), (p.match*100).toFixed(1), p.E.toFixed(5), (p.E/HOURS).toFixed(5), p.lcoe == null ? '' : p.lcoe.toFixed(3), p.best ? p.best.combo.id : '', p.best ? '"' + p.best.combo.pump + '"' : '', p.best ? '"' + p.best.combo.turbine + '"' : '', p.best ? Math.round(p.best.capex) : '']);
+  const head = ['district','rank','upper','lower','upper_village','lower_village','upper_status','lower_status','upper_usable_m3','lower_usable_m3','head_m','distance_m','head_dist_pct','pair_volume_m3','volume_match_pct','energy_MWh','power_MW','lcoe','combination','pump','turbine','total_capex_inr','net_power_kW','annual_delivered_kWh','round_trip_eff'];
+  const rows = filtered().slice(0,5000).map(p => [p.dist, p.rank, p.up, p.lo, q(p.upVil || villageOf(p.up)), q(p.loVil || villageOf(p.lo)), p.upSt ? statLabel(p.upSt) : '', p.loSt ? statLabel(p.loSt) : '', Math.round(p.uv), Math.round(p.lv), p.H.toFixed(2), Math.round(p.D), p.hd.toFixed(3), Math.round(p.pv), (p.match*100).toFixed(1), p.E.toFixed(5), (p.E/HOURS).toFixed(5), p.lcoe == null ? '' : p.lcoe.toFixed(3), p.best ? p.best.combo.id : '', p.best ? '"' + p.best.combo.pump + '"' : '', p.best ? '"' + p.best.combo.turbine + '"' : '', p.best ? Math.round(p.best.capex) : '', p.best ? p.best.pGen.toFixed(2) : '', p.best ? Math.round(p.best.annualKWh) : '', p.best ? p.best.rt.toFixed(3) : '']);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([[head].concat(rows).map(r => r.join(',')).join('\n')], {type:'text/csv'}));
   a.download = 'phs_pairs_' + $('dist').value.toLowerCase().replace(/\s+/g,'_') + '.csv'; a.click();
@@ -991,18 +916,19 @@ $('dist').value = DEFAULT_DISTRICT;
 const showErr = err => { $('status').style.display='block'; $('status').style.color='#B91C1C'; $('status').textContent = '⚠ ' + err.message + ' — serve over http (python3 -m http.server)'; };
 $('dist').onchange = e => selectDistrict(e.target.value);
 $('bBack').onclick = () => selectDistrict(DEFAULT_DISTRICT);
+function setCharts(open){
+  const c = $('charts');
+  c.classList.toggle('open', open); $('bCharts').classList.toggle('on', open);
+  $('bCharts').textContent = open ? '📊 Hide Charts ▴' : '📊 Show Charts ▾';
+  if (open){ requestAnimationFrame(() => { Object.values(charts).forEach(ch => { ch.resize(); ch.update(); }); c.scrollIntoView({behavior:'smooth', block:'nearest'}); }); }
+}
+$('bCharts').onclick = () => setCharts(!$('charts').classList.contains('open'));
 
 window.addEventListener('resize', () => map.invalidateSize());
 window.addEventListener('orientationchange', () => setTimeout(() => map.invalidateSize(), 250));
 $('bGuide').onclick = () => $('modal').style.display = 'block';
 $('bClose').onclick = () => $('modal').style.display = 'none';
 $('modal').onclick = e => { if (e.target.id === 'modal') $('modal').style.display = 'none'; };
-
-// descriptions moved into tooltips (shown as text on small screens)
-document.querySelectorAll('.top .kpi, #crow .p, #crow .tcell').forEach(c => { const s = c.querySelector('small'); if (s) c.title = s.textContent; });
-// keep map and table fitted when the workspace changes size (advanced row, selection panel, rotation)
-new ResizeObserver(() => map.invalidateSize()).observe($('map'));
-let rT; new ResizeObserver(() => { clearTimeout(rT); rT = setTimeout(renderTable, 120); }).observe($('tbl'));
 
 // ================= FIRST-VISIT TOUR =================
 const TOUR_KEY = 'phes_tour_done_v1';
@@ -1016,7 +942,7 @@ const TOUR = [
   {sel:'#mapwrap', pair:true, t:'Explore the map', b:'<p>We selected the top pair for you:</p><ul><li>The <b>arrow</b> runs from the <b>upper</b> to the <b>lower</b> reservoir.</li><li>The panel under the map shows both reservoirs (status, village, volume, usable volume, area) and the pair\'s head, distance, energy, power and LCOE.</li><li>The <b>← Back</b> button next to the map title returns to the full view.</li><li><b>Hover</b> any quarry for its details. <b>Click</b> a quarry or press <b>View</b> in the table to select another pair.</li></ul>', pad:0},
   {sel:'.leaflet-control-layers', pair:true, t:'Map layers', b:'<p>Switch the basemap between <b>hybrid (satellite with labels), satellite only, street</b> and <b>terrain</b>, and show or hide the <b>district boundaries</b>.</p>', pad:4},
   {sel:'#tableCol', t:'Ranked pairs', b:'<p>All pairs that pass your filters, ranked. Click a <b>column header</b> to sort, search by <b>quarry ID</b>, press <b>View</b> to show a pair on the map, and use <b>⬇ CSV</b> to download the list.</p>'},
-  {sel:'#charts', t:'Charts', b:'<p>The three charts under the map show how energy and the number of pairs vary with <b>H/D ratio, usable volume</b> and <b>head</b>. They always follow your filters.</p><p>That is everything. Press <b>▶ Take a tour</b> to see this again, or <b>ⓘ User guide</b> for definitions.</p>', pad:4}
+  {sel:'#insbar', t:'Charts', b:'<p>Press <b>Show Charts</b> at the bottom of the page to see how energy and the number of pairs vary with head, usable volume and H/D ratio.</p><p>That is everything. Press <b>▶ Take a tour</b> to see this again, or <b>ⓘ User guide</b> for definitions.</p>', pad:4}
 ];
 let tourAdv = false, tourSelPair = false;
 function tourSync(st){   // open Advanced / select the top pair only while the step needs it
