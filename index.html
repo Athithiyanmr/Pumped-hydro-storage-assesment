@@ -214,6 +214,24 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 .b.primary{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 1px 3px rgba(2,132,199,.45);font-weight:800}
 .b.primary:hover{background:#0369A1}
 #info .tech .indic{margin:0 6px 2px 0;padding:2px 8px;font-size:10px}
+
+/* ---------- one-screen dashboard (wide desktop screens) ---------- */
+#bCharts{padding:6px 10px;font-size:12px;background:#fff;color:var(--accent);border:1px solid var(--accent)}
+#bCharts:hover{background:var(--soft)}#bCharts.on{background:var(--accent);color:#fff}
+@media(min-width:1281px) and (min-height:640px){
+  body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+  header{padding:4px 14px}.logo{height:36px}.logo img{height:28px}
+  main{flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 8px;gap:6px}
+  .top,.prow{gap:6px;flex:none}.prow.adv{display:none}
+  .dcard,.kpi,.tcell,.p{padding:4px 8px}
+  .dcard .lbl{margin-bottom:3px}#status{margin-top:2px;min-height:0}
+  .kpi b,.kpi.sm b{font-size:19px;margin:0}
+  .kpi small,.p small,.tcell small{display:none}
+  .fld{margin-top:2px}.indic{padding:1px 8px}
+  .mid{flex:1;height:auto;min-height:0}
+  #info{max-height:150px}
+  .charts{flex:none;height:28vh;min-height:170px}.charts .card{min-height:0}
+}
 </style></head><body>
 
 <header>
@@ -221,6 +239,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 <div><h1>QUARRY-BASED PUMPED HYDRO STORAGE ASSESSMENT — KERALA</h1></div>
 <div class="sp"></div>
 <button id="bTour" class="alt" title="Replay the step-by-step introduction">▶ Take a tour</button>
+<button id="bCharts" type="button" aria-controls="charts" aria-expanded="false">📊 Show Charts</button>
 <button id="bGuide">ⓘ User guide</button>
 </header>
 
@@ -237,7 +256,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 
 <div class="prow" id="lcoeRow">
 <div class="card tcell"><b>LEVELISED COST OF ENERGY (LCOE)</b><small>₹ per kWh delivered, across the filtered pairs</small>
-<div class="indic" title="The equipment costs and efficiencies in the equipment table are demo values">Indicative LCOE · demo equipment costs &amp; efficiencies</div></div>
+<div class="indic" title="Screening-level estimate from the PSH Master Table">Indicative LCOE · screening estimate</div></div>
 <div class="card kpi sm" style="border-top-color:var(--power)"><span>MINIMUM LCOE</span><b id="lMin" style="color:var(--power)">-</b><small>₹ / kWh · lowest-cost pair</small></div>
 <div class="card kpi sm" style="border-top-color:var(--lcoe)"><span>AVERAGE LCOE</span><b id="lAvg" style="color:var(--lcoe)">-</b><small>₹ / kWh · energy-weighted</small></div>
 <div class="card kpi sm" style="border-top-color:#B91C1C"><span>MAXIMUM LCOE</span><b id="lMax" style="color:#B91C1C">-</b><small>₹ / kWh · highest-cost pair</small></div>
@@ -272,7 +291,6 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 <div class="pgbar"><button class="b" id="pF">⏮</button><button class="b" id="pP">‹ Prev</button><span id="pInfo" style="flex:1;text-align:center;font-weight:700;font-size:11px"></span><button class="b" id="pN">Next ›</button><button class="b" id="pL">⏭</button></div></div>
 </div>
 
-<div class="insbar" id="insbar"><button class="b" id="bCharts">📊 Show Charts ▾</button><span>Energy &amp; number of pairs vs. H/D, usable volume and head</span></div>
 <div class="charts" id="charts"><div class="card"><canvas id="c1"></canvas></div><div class="card"><canvas id="c2"></canvas></div><div class="card"><canvas id="c3"></canvas></div></div>
 </main>
 
@@ -298,7 +316,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 
 <dt>7. Map legend</dt><dd>Click <b>ⓘ Legend</b> at the bottom right of the map to show or hide the legend. Use the layers button at the top right of the map to switch the basemap (hybrid satellite with labels, satellite only, street, terrain) and to show or hide the district boundaries.</dd>
 
-<dt>8. Charts</dt><dd>Click <b>📊 Show Charts</b> below the map and table to open charts of energy and number of pairs against H/D ratio, usable volume and head.</dd>
+<dt>8. Charts</dt><dd>Click <b>📊 Show Charts</b> at the top of the page to open charts of energy and number of pairs against H/D ratio, usable volume and head.</dd>
 
 <dt>9. Export</dt><dd><b>⬇ CSV</b> in the Ranked Pairs toolbar downloads the filtered, ranked pairs (including the upper and lower village, reservoir status, the selected machines and equipment CAPEX).</dd>
 </dl></div>
@@ -320,7 +338,7 @@ tbody tr:nth-child(even) td{background:#F3F8FD}tbody tr{cursor:pointer}tbody tr:
 <dt>Power</dt><dd>Energy ÷ 6 hours of discharge.</dd></dl></div>
 
 <div class="card gc"><div class="hd">LCOE: WHAT IT IS BASED ON</div><dl>
-<dt>Note on the data</dt><dd><b>The equipment costs and efficiencies currently used are demo data.</b> LCOE values are indicative only and will be updated once the actual data is finalised.</dd>
+<dt>Note on the data</dt><dd>Screening-level estimate using the indicative costs and efficiencies in the PSH Master Table. Penstock length is not costed separately.</dd>
 <dt>Levelised cost of energy (LCOE)</dt><dd>The average cost of each kWh delivered back to the grid over the project's life, in ₹ per kWh. It combines the cost of the equipment, yearly operation and maintenance, and the electricity used for pumping.</dd>
 <dt>Capital cost</dt><dd>Pump and turbine cost plus balance of plant (0.70×), indirect costs (12%) and contingency (10%). New reservoir cost is set to ₹0.</dd>
 <dt>Equipment selection</dt><dd>A combination must match the pair's head, generating power and pump motor power. The lowest-LCOE match is chosen. Pairs with no match show "-".</dd>
@@ -791,7 +809,7 @@ function fitPage(){
   box.style.removeProperty('--rh');                       // measure the natural row height first
   const tr = box.querySelector('tbody tr'), th = box.querySelector('thead');
   const rh = tr ? tr.getBoundingClientRect().height : 29, hh = th ? th.getBoundingClientRect().height : 28;
-  const n = Math.max(5, Math.floor((box.clientHeight - hh) / rh));
+  const n = Math.max(3, Math.floor((box.clientHeight - hh) / rh));
   box.style.setProperty('--rh', Math.max(rh, (box.clientHeight - hh) / n - 1) + 'px');   // stretch rows a little so the page ends exactly at the pager
   if (n === PAGE) return false;
   const first = page * PAGE; PAGE = n; page = Math.floor(first / PAGE); return true;
@@ -919,8 +937,15 @@ $('bBack').onclick = () => selectDistrict(DEFAULT_DISTRICT);
 function setCharts(open){
   const c = $('charts');
   c.classList.toggle('open', open); $('bCharts').classList.toggle('on', open);
-  $('bCharts').textContent = open ? '📊 Hide Charts ▴' : '📊 Show Charts ▾';
-  if (open){ requestAnimationFrame(() => { Object.values(charts).forEach(ch => { ch.resize(); ch.update(); }); c.scrollIntoView({behavior:'smooth', block:'nearest'}); }); }
+  $('bCharts').setAttribute('aria-expanded', open);
+  $('bCharts').textContent = open ? '📊 Hide Charts' : '📊 Show Charts';
+  requestAnimationFrame(() => {            // map and table change height with the charts
+    map.invalidateSize(); renderTable();
+    if (open){
+      Object.values(charts).forEach(ch => { ch.resize(); ch.update(); });
+      if (document.body.scrollHeight > innerHeight) c.scrollIntoView({behavior:'smooth', block:'nearest'});
+    }
+  });
 }
 $('bCharts').onclick = () => setCharts(!$('charts').classList.contains('open'));
 
@@ -942,7 +967,7 @@ const TOUR = [
   {sel:'#mapwrap', pair:true, t:'Explore the map', b:'<p>We selected the top pair for you:</p><ul><li>The <b>arrow</b> runs from the <b>upper</b> to the <b>lower</b> reservoir.</li><li>The panel under the map shows both reservoirs (status, village, volume, usable volume, area) and the pair\'s head, distance, energy, power and LCOE.</li><li>The <b>← Back</b> button next to the map title returns to the full view.</li><li><b>Hover</b> any quarry for its details. <b>Click</b> a quarry or press <b>View</b> in the table to select another pair.</li></ul>', pad:0},
   {sel:'.leaflet-control-layers', pair:true, t:'Map layers', b:'<p>Switch the basemap between <b>hybrid (satellite with labels), satellite only, street</b> and <b>terrain</b>, and show or hide the <b>district boundaries</b>.</p>', pad:4},
   {sel:'#tableCol', t:'Ranked pairs', b:'<p>All pairs that pass your filters, ranked. Click a <b>column header</b> to sort, search by <b>quarry ID</b>, press <b>View</b> to show a pair on the map, and use <b>⬇ CSV</b> to download the list.</p>'},
-  {sel:'#insbar', t:'Charts', b:'<p>Press <b>Show Charts</b> at the bottom of the page to see how energy and the number of pairs vary with head, usable volume and H/D ratio.</p><p>That is everything. Press <b>▶ Take a tour</b> to see this again, or <b>ⓘ User guide</b> for definitions.</p>', pad:4}
+  {sel:'#bCharts', t:'Charts', b:'<p>Press <b>Show Charts</b> at the top of the page to see how energy and the number of pairs vary with head, usable volume and H/D ratio.</p><p>That is everything. Press <b>▶ Take a tour</b> to see this again, or <b>ⓘ User guide</b> for definitions.</p>', pad:4}
 ];
 let tourAdv = false, tourSelPair = false;
 function tourSync(st){   // open Advanced / select the top pair only while the step needs it
