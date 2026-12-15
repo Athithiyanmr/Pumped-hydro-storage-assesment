@@ -40,7 +40,11 @@ main>*,.top>*,.prow>*,.mid>*{min-width:0}
 .dcard select{font-size:14px;font-weight:700;padding:8px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);min-width:0}
 #dist{flex:1}#unit{width:86px}
 #status{display:block;margin-top:6px;font-size:11.5px;font-weight:700;color:var(--energy);min-height:14px}
-.kpi{padding:10px 16px;border-top:3px solid;text-align:left}
+.kpi{padding:10px 16px;border-top:3px solid;text-align:center}
+#lcoeRow>.tcell{text-align:center}
+#crow>.tcell,#adv>.tcell,.p{text-align:center}
+.p{align-items:center}
+.p .fld{align-self:center}
 .kpi span{font-size:11px;font-weight:700;color:#374151;letter-spacing:.5px}
 .kpi b{display:block;font-size:26px;margin:2px 0}
 .kpi small{display:block;color:var(--muted);font-size:11.5px}
@@ -891,7 +895,7 @@ function mkChart(id, title, xTitle){
     {type:'bar', label:'Energy', data:[], backgroundColor:'#B45309', yAxisID:'y', order:2},
     {type:'line', label:'No. of Pairs', data:[], borderColor:'#0F766E', backgroundColor:'#0F766E', borderWidth:2.5, pointRadius:3, yAxisID:'y1', order:1}]},
     options:{responsive:true, maintainAspectRatio:false, animation:false,
-      plugins:{title:{display:true, text:title}, legend:{position:'top', labels:{boxWidth:12}}},
+      plugins:{title:{display:false}, legend:{position:'top', labels:{boxWidth:12}}},
       scales:{x:{title:{display:true, text:xTitle}, ticks:{maxRotation:25, font:{size:10}}},
         y:{beginAtZero:true, title:{display:true, text:'Energy'}},
         y1:{beginAtZero:true, position:'right', grid:{drawOnChartArea:false}, title:{display:true, text:'Pairs'}}}}});
