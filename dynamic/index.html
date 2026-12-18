@@ -286,7 +286,6 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 </div>
 <div class="rules"><select id="prio" aria-label="Pair priority" title="When a quarry fits several pairs, which pair keeps it"><option value="E">Priority: highest energy first</option><option value="H">Priority: highest head first</option><option value="dh">Priority: lowest D/H first</option><option value="match">Priority: best volume match first</option></select></div>
 <div class="btns"><button class="b" id="bReset" title="Restore the default pairing values"><svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reset to default pairing</button></div>
-<div class="pstat" id="pstat" aria-live="polite"></div>
 </section>
 
 <section class="sbox" id="sAdv">
@@ -337,7 +336,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 <div class="card gc"><div class="hd">HOW TO USE</div><dl>
 <dt>1. Choose a district and unit</dt><dd>Pick a district from the dropdown, or click it on the map. Choose <b>All Kerala</b> to combine every district that has data: the state boundary is outlined and the totals cover all those districts. Districts marked "yet to be added" show a "no data" message; choose Kollam to return. Use the unit dropdown to show energy in kWh, MWh or GWh (power follows: kW, MW, GW).</dd>
 
-<dt>2. Set the pairing parameters</dt><dd>The <b>Pairing parameters</b> panel on the left pairs the quarries live, in your browser. Head, Usable volume (each reservoir), Distance, Volume match, <b>D/H min</b> and <b>D/H max</b> (leave max empty for no limit) and the <b>Usable share</b> of each pit are editable. Type a value and the quarries are paired again within a moment. By default each quarry is used in <b>one pair</b> only, giving priority to the pair with the <b>highest energy</b>; untick <b>One pair each</b> to see every possible pair, or change the priority. A box under the panel shows how many quarries pass the volume value, how many candidate pairs meet all values and how many pairs are kept. Values you changed are highlighted. <b>Reset to default pairing</b> restores the defaults (head ≥ 2 m, volume ≥ 100 m³, distance ≤ 5 km, volume match ≥ 50 %, D/H 0 to no limit, usable share 80 %).</dd>
+<dt>2. Set the pairing parameters</dt><dd>The <b>Pairing parameters</b> panel on the left pairs the quarries live, in your browser. Head, Usable volume (each reservoir), Distance, Volume match, <b>D/H min</b> and <b>D/H max</b> (leave max empty for no limit) and the <b>Usable share</b> of each pit are editable. Type a value and the quarries are paired again within a moment. By default each quarry is used in <b>one pair</b> only, giving priority to the pair with the <b>highest energy</b>; untick <b>One pair each</b> to see every possible pair, or change the priority. Values you changed are highlighted. <b>Reset to default pairing</b> restores the defaults (head ≥ 2 m, volume ≥ 100 m³, distance ≤ 5 km, volume match ≥ 50 %, D/H 0 to no limit, usable share 80 %).</dd>
 
 <dt>3. LCOE assumptions</dt><dd>Click <b>LCOE assumptions</b> to show Reservoir cost, Charging cost, Project life (n) and Annual cycles. They change the LCOE, not the pairing. A badge shows how many differ from their defaults.</dd>
 
@@ -550,7 +549,7 @@ function selectDistrict(name){
 function showNoData(name){
   ++loadToken; loadedD = null;
   all = []; cur = []; roles = {}; qvol = {}; qcache = {}; qvil = {}; qlvl = {}; quarries = {}; nQuarries = 0; selPair = null; page = 0; query = ''; $('q').value = '';
-  groups = []; lastRun = null; pairSig = ''; $('pstat').className = 'pstat'; $('pstat').innerHTML = '';
+  groups = []; lastRun = null; pairSig = '';
   gQ.clearLayers(); gL.clearLayers();
   ['kRes','kPairs','kEnergy','kPower','lMin','lAvg','lMax'].forEach(id => $(id).textContent = '-');
   $('ndT').textContent = name; $('nodata').style.display = 'block';
@@ -737,7 +736,9 @@ function setMode(){
   ['usable','one','prio'].forEach(id => { $(id).disabled = !dyn; const p = $(id).closest('.p'); if (p) p.classList.toggle('off', !dyn); });
 }
 function pairStatus(){
-  const el = $('pstat'), nch = changedPairing(), chTxt = nch ? nch + ' value' + (nch > 1 ? 's' : '') + ' changed from the default' : 'Default pairing';
+  const el = $('pstat'), nch = changedPairing();
+  if (!el) return;                       // the status box is not shown on the page; only the changed-value highlights are kept
+  const chTxt = nch ? nch + ' value' + (nch > 1 ? 's' : '') + ' changed from the default' : 'Default pairing';
   if (!loadedD){ el.className = 'pstat'; el.innerHTML = ''; return; }
   if (dyn && lastRun){
     const r = lastRun, rule = r.P.one ? 'one pair per quarry, ' + PRIO_TXT[r.P.prio] : 'all pairs (a quarry may be in several)';
@@ -1191,7 +1192,7 @@ const TOUR_KEY = 'phes_tour_done_v1';
 const TOUR = [
   {t:'Welcome 👋', b:'<p>This tool screens <b>abandoned quarries in Kerala</b> for closed-loop pumped hydro storage: it pairs an upper and a lower quarry and estimates the energy, power and cost of each pair.</p><p>The tour takes about a minute and has a few short steps. Close it any time with ✕ or Esc.</p>'},
   {sel:'#sDist', t:'Choose a district and unit', b:'<p>Pick a <b>district</b> (or <b>All Kerala</b>) and the <b>unit</b> for energy: kWh, MWh or GWh. Districts marked "yet to be added" have no data yet.</p>'},
-  {sel:'#sPair', t:'Pair the quarries live', b:'<p>These are the <b>pairing parameters</b>: head, usable volume, distance, volume match, a <b>D/H range</b> and the usable share of each pit. Change any value and the quarries are <b>paired again</b> in your browser.</p><p>By default each quarry joins <b>one pair</b>, the one with the highest energy. The box below shows how many quarries, candidates and pairs result. <b>Reset</b> restores the default pairing.</p>'},
+  {sel:'#sPair', t:'Pair the quarries live', b:'<p>These are the <b>pairing parameters</b>: head, usable volume, distance, volume match, a <b>D/H range</b> and the usable share of each pit. Change any value and the quarries are <b>paired again</b> in your browser.</p><p>By default each quarry joins <b>one pair</b>, the one with the highest energy. <b>Reset</b> restores the default pairing.</p>'},
   {sel:'.kpis', t:'Key results', b:'<p>The number of <b>reservoirs</b> and <b>pairings</b>, the <b>total energy</b> and <b>power</b>, and the <b>minimum, average and maximum LCOE</b> (₹ per kWh) of the pairs found. When you select a pair, its own LCOE appears in the last card.</p>'},
   {sel:'#sAdv', adv:true, t:'LCOE assumptions', b:'<p>Reservoir cost, charging cost, project life and annual cycles. They change the <b>cost</b> of each pair, not the pairing. A badge shows how many you have changed.</p>'},
   {sel:'#mapwrap', pair:true, t:'Explore the map', b:'<p>We selected the top pair for you:</p><ul><li>The <b>arrow</b> runs from the <b>upper</b> to the <b>lower</b> reservoir, labelled with the head and distance.</li><li>The panel under the map shows both reservoirs (status, village, usable volume, area) and the pump / turbine technology.</li><li>The <b>← Back</b> button next to the map title returns to the full view.</li><li><b>Hover</b> any quarry for its details. <b>Click</b> a quarry or press <b>View</b> in the table to select another pair.</li></ul>', pad:0},
