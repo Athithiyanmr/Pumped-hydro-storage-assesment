@@ -11,12 +11,12 @@ Prepared by **Auroville Consulting**.
 ## What it does
 
 - Maps identified quarries (reservoirs) and candidate upper → lower pairings for a district.
-- Filters pairs instantly by head, usable volume, distance, volume match, head/distance ratio and LCOE assumptions.
-- Ranks pairs by energy, LCOE, head, H/D, volume or distance, with search by quarry ID.
+- Filters pairs instantly by head, usable volume, distance, volume match, distance/head ratio and LCOE assumptions.
+- Ranks pairs by energy, LCOE, head, D/H, volume or distance, with search by quarry ID.
 - Shows district-level KPIs: identified reservoirs, number of pairings, total energy storage and total power.
 - Shows an LCOE summary (minimum, average, maximum in ₹/kWh) for the filtered pairs.
 - Opens a detail card for any selected pair (reservoir volumes, head, distance, energy, power, LCOE).
-- Provides optional Insights charts: energy and number of pairs against H/D ratio, usable volume and head.
+- Provides optional Insights charts: energy and number of pairs against D/H ratio, usable volume and head.
 - Exports the filtered, ranked pairs to CSV.
 - Displays energy in kWh, MWh or GWh, with power following the same unit (kW, MW, GW).
 - Works on desktop, tablet and mobile.
@@ -133,7 +133,7 @@ All values are screening-level estimates.
 | Energy storage | `E = ρ · g · H · V` (gross), with `H` in m and `V` in m³ |
 | Power | `P = E ÷ 6 h` (6-hour discharge) |
 | Volume match | `(smaller usable volume ÷ larger usable volume) × 100` |
-| H/D ratio | `Head ÷ Distance × 100` |
+| D/H ratio | `Distance ÷ Head` (lower = shorter waterway per metre of head) |
 
 All assumptions and the 35 pump/turbine combinations come from the `Master Table` sheet of the PSH workbook (INR). Section 3 of that sheet lists the calculation steps.
 
