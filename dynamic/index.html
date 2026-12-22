@@ -427,6 +427,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 
 <div class="card gc"><div class="hd">BEFORE YOU USE A RESULT</div><dl>
 <dt>These are screening estimates</dt><dd>Use them to shortlist pairs, then check each one on site.</dd>
+<dt>Pit volumes are estimates</dt><dd>They show how much rock was removed, worked out from 30 m elevation data. A pit that is open on one side holds less water than this. A water-filled pit can be deeper than the data shows.</dd>
 <dt>Some costs are left out</dt><dd>LCOE and capital cost do not include the pipe between the quarries or the grid connection.</dd>
 <dt>The road check is approximate</dt><dd>It tests a straight line between the two reservoirs against OpenStreetMap roads. Small roads can be missing, and a real pipe may take another route.</dd>
 </dl></div>
@@ -435,7 +436,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 
 <div class="card gc"><div class="hd">DEFINITIONS</div><dl>
 <dt>Head (m)</dt><dd>Height difference between the mid-depth levels of the two reservoirs. Mid-depth level = (pit floor + rim level) ÷ 2.</dd>
-<dt>Usable volume (m³)</dt><dd>The usable share (default 80%) of the pit volume. The smaller reservoir sets the volume of the pair.</dd>
+<dt>Usable volume (m³)</dt><dd>The usable share (default 80%) of the excavated pit volume. The smaller reservoir sets the volume of the pair.</dd>
 <dt>Volume match (%)</dt><dd>Smaller usable volume ÷ larger usable volume × 100.</dd>
 <dt>Distance (m)</dt><dd>Shortest straight distance between the edges of the two reservoirs. Pits that touch or overlap are not paired.</dd>
 <dt>D/H</dt><dd>Distance ÷ head. Lower is better: less pipe for the same head. D/H does not directly change the LCOE, because the pipe is not costed.</dd>
@@ -1608,7 +1609,7 @@ $('bLink').onclick = () => {
 // ================= INFO (i) BUTTONS on the summary cards: tap / click / hover shows the description from the user guide =================
 const INFO = {
   head:['Head', 'Elevation difference between the mid-depth levels of the upper and lower reservoir. Mid-depth level = (pit floor + rim reference level) ÷ 2. Pairs need at least this head.'],
-  vol:['Usable volume', 'The usable share (default 80%) of the pit volume. Each reservoir must have at least this much; for a pair, the smaller of the two governs.'],
+  vol:['Usable volume', 'The usable share (default 80%) of the excavated pit volume. Each reservoir must have at least this much; for a pair, the smaller of the two governs.'],
   dist_km:['Distance', 'Shortest horizontal edge-to-edge distance between the two reservoir outlines. Outlines that touch or overlap (under 1 m) are not paired.'],
   match:['Volume match', '(Smaller usable volume ÷ larger usable volume) × 100. Pairs need at least this match.'],
   dhmin:['D/H min', 'Distance ÷ head: metres of waterway needed for each metre of head. Lower is better: a lower D/H means a shorter penstock for the same head.'],
