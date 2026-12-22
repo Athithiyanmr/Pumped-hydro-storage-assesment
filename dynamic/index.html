@@ -65,6 +65,8 @@ main>*,.work>*,.kpis>*,.mid>*{min-width:0}
 .chk{display:flex;align-items:center;gap:7px;font-weight:700;font-size:12px;color:var(--navy);cursor:pointer}
 .chk input{accent-color:var(--accent);width:15px;height:15px;margin:0}
 #prio,#stf,#road{width:100%;font-size:13px;font-weight:700;padding:4px 6px;border-color:#AEB8B3;border-radius:6px;color:var(--navy)}
+/* values in the dropdowns and number boxes: regular weight, slate grey; the labels above stay bold navy */
+#side select,#side .fld input{font-weight:500;color:#475569}
 .btns{display:flex;gap:6px;margin-top:8px}.btns .b{flex:1;padding:6px 8px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .pstat{margin-top:8px;padding:7px 9px;border-radius:8px;background:var(--soft);font-size:11.5px;font-weight:600;color:var(--text);line-height:1.5}
 .pstat b{color:var(--navy)}
@@ -286,6 +288,12 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
   .hd{padding:5px 10px}
   #info{max-height:60%;gap:4px;padding:6px 10px}#info .rr{line-height:1.25}
   .charts{flex:none;height:27vh;min-height:150px;gap:6px}.charts .card{min-height:0}
+  /* no blank space at the bottom of the sidebar: the pairing and LCOE sections share the spare height and
+     their boxes grow taller to fill it (they never shrink below their content, so nothing has to scroll) */
+  #sPair{flex:7 0 auto;display:flex;flex-direction:column}#sAdv{flex:3 0 auto;display:flex;flex-direction:column;border-bottom:0}
+  #sPair>.pgrid,#sAdv>.pgrid{flex:1;grid-auto-rows:1fr;align-content:stretch}
+  #sPair>.rules{flex:.42}
+  #side .pgrid>.p{justify-content:center}
 }
 /* shorter screens: tighten the parameters so the sidebar fits without scrolling */
 @media(min-width:1281px) and (min-height:600px) and (max-height:860px){
@@ -558,8 +566,12 @@ const E = (svc, attr) => L.tileLayer(ESRI + svc + '/MapServer/tile/{z}/{y}/{x}',
 const ESRI_ATTR = 'Imagery © Esri, Maxar, Earthstar Geographics (Wayback 31 Jul 2025)';
 // satellite: Esri World Imagery Wayback release of 2025-07-31 (release 49999), chosen because later releases have cloud cover over Kollam
 const IMG = () => L.tileLayer('https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/49999/{z}/{y}/{x}', {maxNativeZoom:19, maxZoom:20, attribution:ESRI_ATTR});
-const baseHybrid = L.layerGroup([IMG(), E('Reference/World_Transportation', ''), E('Reference/World_Boundaries_and_Places', '')]).addTo(map);   // satellite + roads + labels (default)
-const baseSat = IMG();
+// BASEMAP: 'google' = Google satellite tiles (internal use); 'esri' = Esri Wayback imagery above. Change this one word to switch back.
+const BASEMAP = 'esri';
+const G = l => L.tileLayer('https://mt{s}.google.com/vt/lyrs=' + l + '&x={x}&y={y}&z={z}', {subdomains:'0123', maxZoom:20, attribution:'Imagery © Google'});
+const baseHybrid = (BASEMAP === 'google' ? G('y')                // Google hybrid: satellite + roads + labels
+  : L.layerGroup([IMG(), E('Reference/World_Transportation', ''), E('Reference/World_Boundaries_and_Places', '')])).addTo(map);   // default base map
+const baseSat = BASEMAP === 'google' ? G('s') : IMG();
 const baseStreet = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap contributors'});
 const baseTopo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {maxZoom:17, attribution:'© OpenTopoMap (CC-BY-SA), © OpenStreetMap contributors'});
 map.setView(DISTRICTS[DEFAULT_DISTRICT].center, DISTRICTS[DEFAULT_DISTRICT].zoom);
