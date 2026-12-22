@@ -287,6 +287,29 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
   #info{max-height:60%;gap:4px;padding:6px 10px}#info .rr{line-height:1.25}
   .charts{flex:none;height:27vh;min-height:150px;gap:6px}.charts .card{min-height:0}
 }
+/* shorter screens: tighten the parameters so the sidebar fits without scrolling */
+@media(min-width:1281px) and (min-height:600px) and (max-height:860px){
+  .sbox{padding-bottom:5px}
+  #side .sh{margin-bottom:5px;padding-top:4px;padding-bottom:4px}
+  #side .pgrid{gap:4px 6px}#side .rules{margin-top:4px}
+  #side .p{padding:3px 6px;gap:1px}
+  #side .p .chk{margin-top:1px!important}
+  .fld{padding:1px 6px}
+  #sDist .sel select{padding:4px 8px}
+  #side .rules select{padding:2px 6px}
+  .btns{margin-top:4px}.btns .b{padding:4px 8px}
+}
+@media(min-width:1281px) and (min-height:600px) and (max-height:710px){
+  .sbox{padding-bottom:3px}
+  #side .sh{margin-bottom:3px;padding-top:2px;padding-bottom:2px}
+  #side .pgrid{gap:2px 6px}#side .rules{margin-top:2px}
+  #side .p{padding:1px 6px 2px;gap:0}
+  #side .p label{font-size:10px;line-height:1.25}
+  #side .fld{padding:0 6px}#side .fld input{font-size:13px;line-height:1.2}
+  #side .rules select{padding:0 6px;font-size:12.5px}
+  #sDist .sel select{padding:2px 8px}
+  .btns{margin-top:3px}.btns .b{padding:2px 8px}
+}
 </style></head><body>
 
 <header>
