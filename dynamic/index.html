@@ -61,10 +61,10 @@ main>*,.work>*,.kpis>*,.mid>*{min-width:0}
 .fld input::placeholder{color:#94A3B8;font-weight:600}
 .fld span,.fld em{font-style:normal;font-weight:700;font-size:12px;color:var(--muted);white-space:nowrap}
 .rules{margin-top:6px}
-.rules .p{grid-column:1/-1;flex-direction:row;align-items:center;gap:8px}.rules .p label{width:96px;flex:none}.rules .p select{flex:1;min-width:0}
+.rules .p{grid-column:1/-1;flex-direction:row;align-items:center;gap:6px}.rules .p label{width:108px;flex:none;letter-spacing:.1px}.rules .p select{flex:1;min-width:0}
 .chk{display:flex;align-items:center;gap:7px;font-weight:700;font-size:12px;color:var(--navy);cursor:pointer}
 .chk input{accent-color:var(--accent);width:15px;height:15px;margin:0}
-#prio,#stf,#road{width:100%;font-size:13px;font-weight:700;padding:4px 6px;border-color:#AEB8B3;border-radius:6px;color:var(--navy)}
+#prio,#stf,#road{width:100%;font-size:12.5px;font-weight:700;padding:4px;border-color:#AEB8B3;border-radius:6px;color:var(--navy)}
 /* values in the dropdowns and number boxes: regular weight, slate grey; the labels above stay bold navy */
 #side select,#side .fld input{font-weight:500;color:#475569}
 .btns{display:flex;gap:6px;margin-top:8px}.btns .b{flex:1;padding:6px 8px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
@@ -299,19 +299,19 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 @media(min-width:1281px) and (min-height:600px) and (max-height:860px){
   .sbox{padding-bottom:5px}
   #side .sh{margin-bottom:5px;padding-top:4px;padding-bottom:4px}
-  #side .pgrid{gap:4px 6px}#side .rules{margin-top:4px}
+  #side .pgrid{gap:4px 6px}#side .rules{margin-top:4px}#side .rules .p{gap:6px}
   #side .p{padding:3px 6px;gap:1px}
   #side .p .chk{margin-top:1px!important}
   .fld{padding:1px 6px}
   #sDist .sel select{padding:4px 8px}
-  #side .rules select{padding:2px 6px}
+  #side .rules select{padding:2px 4px}
   .btns{margin-top:4px}.btns .b{padding:4px 8px}
 }
 @media(min-width:1281px) and (min-height:600px) and (max-height:710px){
   .sbox{padding-bottom:3px}
   #side .sh{margin-bottom:3px;padding-top:2px;padding-bottom:2px}
   #side .pgrid{gap:2px 6px}#side .rules{margin-top:2px}
-  #side .p{padding:1px 6px 2px;gap:0}
+  #side .p{padding:1px 6px 2px;gap:0}#side .rules .p{gap:6px}
   #side .p label{font-size:10px;line-height:1.25}
   #side .fld{padding:0 6px}#side .fld input{font-size:13px;line-height:1.2}
   #side .rules select{padding:0 6px;font-size:12.5px}
@@ -350,7 +350,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 <div class="p"><label for="usable">Usable share</label><input id="usable" data-d="80" data-pre="" data-unit="% of pit"></div>
 <div class="p"><label for="one">Quarry use</label><label class="chk" style="margin-top:3px"><input type="checkbox" id="one" checked>One pair each</label></div>
 </div>
-<div class="pgrid rules"><div class="p"><label for="prio">Priority</label><select id="prio"><option value="E">Highest energy first</option><option value="dh">Lowest D/H first</option></select></div><div class="p"><label for="stf">Status</label><select id="stf"><option value="any">All quarries</option><option value="aband">Abandoned only</option></select></div><div class="p"><label for="road">Road crossing</label><select id="road"><option value="none">Avoid all roads</option><option value="nomajor">Avoid major roads</option><option value="any">Allow all</option></select></div></div>
+<div class="pgrid rules"><div class="p"><label for="prio">Priority</label><select id="prio"><option value="E">Highest energy first</option><option value="dh">Lowest D/H first</option></select></div><div class="p"><label for="stf">Status</label><select id="stf"><option value="any">All quarries</option><option value="aband">Abandoned only</option></select></div><div class="p"><label for="road">Road constraint</label><select id="road"><option value="none">No roads crossed</option><option value="nomajor">Minor roads allowed</option><option value="any">No constraint</option></select></div></div>
 <div class="btns"><button class="b" id="bReset" title="Restore the default pairing values"><svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reset to default pairing</button></div>
 </section>
 
@@ -403,7 +403,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 <div class="card gc"><div class="hd">HOW TO USE</div><dl>
 <dt>1. Choose a district and unit</dt><dd>Pick a district from the dropdown, or click it on the map. Choose <b>All Kerala</b> to combine every district that has data: the state boundary is outlined and the totals cover all those districts. Districts marked "yet to be added" show a "no data" message; choose Kollam to return. Use the unit dropdown to show energy in kWh, MWh or GWh (power follows: kW, MW, GW).</dd>
 
-<dt>2. Set the pairing parameters</dt><dd>The <b>Pairing parameters</b> panel on the left pairs the quarries live, in your browser. Head, Usable volume (each reservoir), Distance, Volume match, <b>D/H min</b> and <b>D/H max</b> (leave max empty for no limit) and the <b>Usable share</b> of each pit are editable. Type a value and the quarries are paired again within a moment. By default each quarry is used in <b>one pair</b> only, giving priority to the pair with the <b>highest energy</b>; untick <b>One pair each</b> to see every possible pair, or change the priority. <b>Road crossing</b> sets whether the line between the two reservoirs may cross a road: avoid all roads (default), avoid major roads only, or allow all. Values you changed are highlighted. <b>Reset to default pairing</b> restores the defaults (head ≥ 2 m, volume ≥ 100 m³, distance ≤ 5 km, volume match ≥ 50 %, D/H 0 to no limit, usable share 80 %, avoid all roads).</dd>
+<dt>2. Set the pairing parameters</dt><dd>The <b>Pairing parameters</b> panel on the left pairs the quarries live, in your browser. Head, Usable volume (each reservoir), Distance, Volume match, <b>D/H min</b> and <b>D/H max</b> (leave max empty for no limit) and the <b>Usable share</b> of each pit are editable. Type a value and the quarries are paired again within a moment. By default each quarry is used in <b>one pair</b> only, giving priority to the pair with the <b>highest energy</b>; untick <b>One pair each</b> to see every possible pair, or change the priority. <b>Road constraint</b> sets whether the line between the two reservoirs may cross a road: no roads crossed (default), minor roads allowed, or no constraint. Values you changed are highlighted. <b>Reset to default pairing</b> restores the defaults (head ≥ 2 m, volume ≥ 100 m³, distance ≤ 5 km, volume match ≥ 50 %, D/H 0 to no limit, usable share 80 %, no roads crossed).</dd>
 
 <dt>3. LCOE assumptions</dt><dd>The <b>LCOE assumptions</b> panel shows Pumping hours, Discharge hours, Reservoir cost, Charging cost, Project life (n) and Annual cycles. They change the LCOE, not the pairing; Discharge hours also sets the Power totals. A badge shows how many differ from their defaults. <b>Reset</b> restores only the pairing values.</dd>
 
@@ -431,7 +431,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 <dt>Village</dt><dd>The village in which the reservoir lies, taken from the village boundary layer and stored in the pair and quarry data. Shown in the pair panel and the CSV export.</dd>
 <dt>Distance</dt><dd>Shortest horizontal edge-to-edge distance between the two reservoir outlines. Outlines that touch or overlap (under 1 m) are not paired.</dd>
 <dt>One pair per quarry</dt><dd>All pairs that meet the values are ranked by the priority (default: highest energy). Going down the list, a pair is kept only if neither quarry is already in a kept pair.</dd>
-<dt>Road crossing</dt><dd>Whether the straight line between the two reservoirs may cross a road. Major roads are national and state highways and major district roads. Local roads are village, town and residential roads. Quarry tracks, private access roads and footpaths are ignored. The CSV export lists how many major and local roads each pair crosses; the two sides of a divided road count as one. Road data: © OpenStreetMap contributors, Overture Maps Foundation. Small rural roads can be missing from it, and a real pipe route need not be straight, so check shortlisted pairs on site.</dd>
+<dt>Road constraint</dt><dd>Whether the straight line between the two reservoirs may cross a road. Major roads are national and state highways and major district roads. Minor roads are village, town and residential roads. Quarry tracks, private access roads and footpaths are ignored. The CSV export lists how many major and minor (local) roads each pair crosses; the two sides of a divided road count as one. Road data: © OpenStreetMap contributors, Overture Maps Foundation. Small rural roads can be missing from it, and a real pipe route need not be straight, so check shortlisted pairs on site.</dd>
 <dt>Volume match (%)</dt><dd>(Smaller usable volume ÷ larger usable volume) × 100.</dd>
 <dt>D/H</dt><dd>Distance ÷ head: metres of waterway needed for each metre of head. Lower is better: a lower D/H means a shorter penstock for the same head.</dd>
 <dt>Energy</dt><dd>The energy stored by lifting water from the lower to the upper reservoir. It is a theoretical value, before pump and turbine losses, so the electricity returned to the grid is lower.</dd>
@@ -653,7 +653,7 @@ const lg = L.control({position:'bottomright'});
 lg.onAdd = () => {
   const d = L.DomUtil.create('div','maplegend collapsed');
   d.innerHTML = '<div class="lgt">ⓘ Legend</div><div class="lgb">' +
-    '<span style="color:#0284C7">■ Upper reservoir</span><span style="color:#D97706">■ Lower reservoir</span><span style="color:#A78BFA">■ Both roles</span><span style="color:#64748B">● Other identified reservoir (not in a filtered pair)</span><span style="color:#8B4513">➤ Upper → lower link (shortest distance)</span><span style="color:#475569"><i class="sw" style="height:0;border:0;border-top:3px solid #F43F5E"></i>Major road (Roads layer)</span><span style="color:#475569"><i class="sw" style="height:0;border:0;border-top:3px solid #FDE047"></i>Local road (Roads layer)</span><span style="color:#475569"><i class="sw" style="border:2px solid #94A3B8;background:rgba(148,163,184,.3)"></i>District boundary</span><span style="color:#475569"><i class="sw" style="border:3px solid #EAB308"></i>Selected district / state boundary</span><span style="color:#64748B;font-weight:600">Zoom in to see reservoir outlines</span></div>';
+    '<span style="color:#0284C7">■ Upper reservoir</span><span style="color:#D97706">■ Lower reservoir</span><span style="color:#A78BFA">■ Both roles</span><span style="color:#64748B">● Other identified reservoir (not in a filtered pair)</span><span style="color:#8B4513">➤ Upper → lower link (shortest distance)</span><span style="color:#475569"><i class="sw" style="height:0;border:0;border-top:3px solid #F43F5E"></i>Major road (Roads layer)</span><span style="color:#475569"><i class="sw" style="height:0;border:0;border-top:3px solid #FDE047"></i>Minor road (Roads layer)</span><span style="color:#475569"><i class="sw" style="border:2px solid #94A3B8;background:rgba(148,163,184,.3)"></i>District boundary</span><span style="color:#475569"><i class="sw" style="border:3px solid #EAB308"></i>Selected district / state boundary</span><span style="color:#64748B;font-weight:600">Zoom in to see reservoir outlines</span></div>';
   d.querySelector('.lgt').onclick = () => d.classList.toggle('collapsed');
   L.DomEvent.disableClickPropagation(d);
   return d;
@@ -1537,7 +1537,7 @@ const INFO = {
   one:['Quarry use', 'One pair per quarry: all pairs that meet the values are ranked by the priority. Going down the list, a pair is kept only if neither quarry is already in a kept pair. Untick to allow a quarry in several pairs.'],
   prio:['Priority', 'When a quarry fits several pairs, which pair keeps it: the one with the highest energy, or the one with the lowest D/H.'],
   stf:['Status', 'Which quarries may be paired: all quarries, or only abandoned ones (including water-filled pits). Quarries with no recorded status are left out of "Abandoned only".'],
-  road:['Road crossing', 'Whether the straight line between the two reservoirs may cross a road. Major roads are national and state highways and major district roads. Local roads are village, town and residential roads. Quarry tracks, private access roads and footpaths are ignored.'],
+  road:['Road constraint', 'Whether the straight line between the two reservoirs may cross a road. Major roads are national and state highways and major district roads. Minor roads are village, town and residential roads. Quarry tracks, private access roads and footpaths are ignored.'],
   pumph:['Pumping hours', 'Hours of pumping to fill the upper reservoir. Sets the pump motor power.'],
   dish:['Discharge hours', 'Hours of generation to empty the upper reservoir. Sets the generating power and the Power totals (Power = Energy ÷ discharge hours).'],
   rcost:['Reservoir cost', 'Construction cost per m³ of usable volume, added to the capital cost before indirect costs and contingency. ₹0 = the existing quarries are used as they are.'],
