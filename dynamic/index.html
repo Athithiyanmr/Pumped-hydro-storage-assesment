@@ -226,7 +226,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 #tPop .td i.on{background:var(--accent)}
 #tPop .tskip{border:0;background:transparent;color:var(--muted);font-weight:700;font-size:11px;cursor:pointer;padding:5px 6px}
 #tPop .tskip:hover{color:var(--navy);text-decoration:underline}
-@media(max-width:700px){#tPop{left:12px!important;right:12px;top:auto!important;bottom:12px;width:auto}}
+@media(max-width:700px){#tPop{left:12px!important;right:12px;top:auto!important;bottom:12px;width:auto}body.touring{padding-bottom:60vh}}
 
 @media(prefers-reduced-motion:reduce){#tSpot{animation:none;transition:none}#tPop .tbar i{transition:none}}
 
@@ -407,49 +407,53 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 <div class="gg"><div>
 
 <div class="card gc"><div class="hd">HOW TO USE</div><dl>
-<dt>1. Choose a district and unit</dt><dd>Pick a district from the dropdown, or click it on the map. Choose <b>All Kerala</b> to combine every district that has data: the state boundary is outlined and the totals cover all those districts. Districts marked "yet to be added" show a "no data" message; choose Kollam to return. Use the unit dropdown to show energy in kWh, MWh or GWh (power follows: kW, MW, GW).</dd>
+<dt>1. Choose a district and unit</dt><dd>Pick a district from the dropdown or click it on the map. <b>All Kerala</b> combines every district that has data. The unit applies to energy (kWh, MWh, GWh) and power (kW, MW, GW).</dd>
 
-<dt>2. Set the pairing parameters</dt><dd>The <b>Pairing parameters</b> panel on the left pairs the quarries live, in your browser. Head, Usable volume (each reservoir), Distance, Volume match, <b>D/H min</b> and <b>D/H max</b> (leave max empty for no limit) and the <b>Usable share</b> of each pit are editable. Type a value and the quarries are paired again within a moment. By default each quarry is used in <b>one pair</b> only, giving priority to the pair with the <b>highest energy</b>; untick <b>One pair each</b> to see every possible pair, or change the priority. <b>Road constraint</b> sets whether the line between the two reservoirs may cross a road: avoid all roads (default), avoid major roads only, or ignore roads. Values you changed are highlighted. <b>Reset to default pairing</b> restores the defaults (head ≥ 2 m, volume ≥ 100 m³, distance ≤ 5 km, volume match ≥ 50 %, D/H 0 to no limit, usable share 80 %, avoid all roads).</dd>
+<dt>2. Set the pairing parameters</dt><dd>Change a value and the quarries are paired again at once. Changed values are highlighted. Leave <b>D/H max</b> empty for no limit. Untick <b>One pair each</b> to let a quarry join several pairs.</dd>
 
-<dt>3. LCOE assumptions</dt><dd>The <b>LCOE assumptions</b> panel shows Pumping hours, Discharge hours, Reservoir cost, Charging cost, Project life (n) and Annual cycles. They change the LCOE, not the pairing; Discharge hours also sets the Power totals. A badge shows how many differ from their defaults. <b>Reset</b> restores only the pairing values.</dd>
+<dt>3. Set the rules</dt><dd><b>Priority</b> decides which pair keeps a quarry that fits several: the one with the highest energy, or the one with the lowest D/H.<br><b>Status</b> pairs all quarries or abandoned ones only. Abandoned includes water-filled pits and leaves out quarries with no recorded status.<br><b>Road constraint</b> avoids all roads (default), avoids major roads only, or ignores roads.<br><b>Reset to default pairing</b> restores steps 2 and 3. It does not change the LCOE assumptions.</dd>
 
-<dt>4. Read the summary</dt><dd>The cards at the top show the number of reservoirs and pairings, total energy storage and total power, the minimum, average and maximum LCOE, and the LCOE of the pair you select.</dd>
+<dt>4. Set the LCOE assumptions</dt><dd>These change the cost, not the pairs. <b>Discharge hours</b> also changes the power.</dd>
 
-<dt>5. Inspect a pair</dt><dd>Click a row (or its 📍 map button) in the Ranked Pairs table, or click a quarry on the map, to zoom to that pair. The map draws an arrow from the upper to the lower reservoir (the same order as the table), labelled with the head and distance. A panel under the map shows both reservoirs (status, village, usable volume, area) and the selected pump / turbine technology. A dash in the Status or Village row means no value is recorded. Hover over any quarry on the map to see its details. Click the <b>← Back</b> button next to the map title, or an empty part of the map, to clear the selection.</dd>
+<dt>5. Read the summary cards</dt><dd>They show the totals and the LCOE range for all pairs found, and the LCOE of the pair you select. Press <b>i</b> on a card for its meaning.</dd>
 
-<dt>6. Search and sort</dt><dd>Search by quarry ID above the table. Click any column header (pair, head, distance, D/H, energy, power, LCOE) to sort; click again to reverse. The # column shows the position in the current sort.</dd>
+<dt>6. Inspect a pair</dt><dd>Click a table row or a paired quarry on the map. The arrow runs from the upper to the lower reservoir. The panel under the map shows both reservoirs, the pump and turbine, and the capital cost per kW. Press <b>← Back</b> to return to the full view.</dd>
 
-<dt>7. Map legend</dt><dd>In the layers button, <b>Elevation (colour relief)</b> tints the land by height; while it is on, a box at the bottom left shows the elevation under the cursor (about 30 m resolution, metres above sea level). <b>Roads</b> shows the roads used for the crossing check. Click <b>ⓘ Legend</b> at the bottom right of the map to show or hide the legend. Use the layers button at the top right of the map to switch the basemap (hybrid satellite with labels, satellite only, street, terrain) and to show or hide the district boundaries.</dd>
+<dt>7. Sort, search and share</dt><dd>Click a column header to sort, and again to reverse. Search by quarry ID. <b>Link</b> copies a link to your current values and selected pair. <b>CSV</b> downloads the listed pairs with more detail, including the roads each pair crosses.</dd>
 
-<dt>8. Charts</dt><dd>Click <b>Show Charts</b> in the top bar to open three charts. The first shows the energy available at each LCOE, with the number of pairs written above each bar; pairs with no pump / turbine match are in the grey <b>No LCOE</b> bar. The second shows the average D/H ratio of the pairs at each LCOE, again with the number of pairs above each bar. The third shows the energy in each D/H range, with the number of pairs above each bar. Click it again to hide them.</dd>
+<dt>8. Change the map layers</dt><dd>The button at the top right of the map switches the background (hybrid, satellite, street, terrain) and turns on:<br><b>District boundaries</b>: on by default.<br><b>Elevation</b>: colours the land by height and shows the height under the cursor.<br><b>Roads</b>: the major and minor roads used for the road constraint.<br><b>Legend</b>, at the bottom right, explains the colours.</dd>
 
-<dt>9. Export</dt><dd><b>⬇ CSV</b> in the Ranked Pairs toolbar downloads the ranked pairs (including the mid-depth levels, the upper and lower village, reservoir status, the selected machines and capital cost per kW).</dd>
+<dt>9. Open the charts</dt><dd><b>Show Charts</b> opens three charts: energy at each LCOE, average D/H at each LCOE, and energy in each D/H range. The number of pairs is above each bar. The grey <b>No LCOE</b> bar holds pairs with no matching pump and turbine.</dd>
 </dl></div>
 
-<div class="card gc"><div class="hd">CLOSED-LOOP PHES SCHEMATIC</div><div style="padding:8px 12px;color:var(--muted)">Off-peak electricity pumps water from the lower quarry to the upper quarry. At peak demand, water flows back down through a penstock and turbine to generate power.</div><img src="data/phes.gif" alt="" onerror="this.style.display='none'"></div>
+<div class="card gc"><div class="hd">CLOSED-LOOP PHES SCHEMATIC</div><div style="padding:8px 12px;color:var(--muted)">Off-peak electricity pumps water from the lower quarry to the upper quarry. At peak demand, the water flows back down through a turbine to generate power.</div><img src="data/phes.gif" alt="Diagram of an upper and a lower reservoir joined by a penstock and powerhouse, showing head and shortest distance" onerror="this.style.display='none'"></div>
 
 </div><div>
 
-<div class="card gc"><div class="hd">DEFINITIONS</div><dl>
-<dt>Head (m)</dt><dd>Elevation difference between the <b>mid-depth levels</b> of the upper and lower reservoir. Mid-depth level = (pit floor + rim reference level) ÷ 2.</dd>
-<dt>Usable volume (m³)</dt><dd>The usable share (default 80%) of the pit volume. For a pair, the smaller of the two governs.</dd>
-<dt>Status</dt><dd>The operating status of a reservoir (for example Abandoned, Abandoned water-filled or Active), taken from the quarry data and attached to each pair as the upper and lower reservoir status. It is shown in the pair panel when a pair is selected, and in the map hover for each quarry. A dash means no status is recorded.</dd>
-<dt>Village</dt><dd>The village in which the reservoir lies, taken from the village boundary layer and stored in the pair and quarry data. Shown in the pair panel and the CSV export.</dd>
-<dt>Distance</dt><dd>Shortest horizontal edge-to-edge distance between the two reservoir outlines. Outlines that touch or overlap (under 1 m) are not paired.</dd>
-<dt>One pair per quarry</dt><dd>All pairs that meet the values are ranked by the priority (default: highest energy). Going down the list, a pair is kept only if neither quarry is already in a kept pair.</dd>
-<dt>Road constraint</dt><dd>Whether the straight line between the two reservoirs may cross a road. Major roads are national and state highways and major district roads. Minor roads are village, town and residential roads. Quarry tracks, private access roads and footpaths are ignored. The CSV export lists how many major and minor (local) roads each pair crosses; the two sides of a divided road count as one. Road data: © OpenStreetMap contributors, Overture Maps Foundation. Small rural roads can be missing from it, and a real pipe route need not be straight, so check shortlisted pairs on site.</dd>
-<dt>Volume match (%)</dt><dd>(Smaller usable volume ÷ larger usable volume) × 100.</dd>
-<dt>D/H</dt><dd>Distance ÷ head: metres of waterway needed for each metre of head. Lower is better: a lower D/H means a shorter penstock for the same head.</dd>
-<dt>Energy</dt><dd>The energy stored by lifting water from the lower to the upper reservoir. It is a theoretical value, before pump and turbine losses, so the electricity returned to the grid is lower.</dd>
-<dt>Power</dt><dd>Energy ÷ discharge hours (default 6, editable under LCOE assumptions).</dd></dl></div>
+<div class="card gc"><div class="hd">BEFORE YOU USE A RESULT</div><dl>
+<dt>These are screening estimates</dt><dd>Use them to shortlist pairs, then check each one on site.</dd>
+<dt>Some costs are left out</dt><dd>LCOE and capital cost do not include the pipe between the quarries or the grid connection.</dd>
+<dt>The road check is approximate</dt><dd>It tests a straight line between the two reservoirs against OpenStreetMap roads. Small roads can be missing, and a real pipe may take another route.</dd>
+</dl></div>
 
-<div class="card gc"><div class="hd">LCOE: WHAT IT IS BASED ON</div><dl>
-<dt>Note on the data</dt><dd>Screening-level estimate using the indicative costs and efficiencies in the PSH Master Table. Waterway (penstock) length and grid connection are not costed.</dd>
-<dt>Levelised cost of energy (LCOE)</dt><dd>The average cost of each kWh delivered back to the grid over the project's life, in ₹ per kWh. It combines the cost of the equipment, yearly operation and maintenance, and the electricity used for pumping.</dd>
-<dt>Capital cost per kW</dt><dd>Total capital cost ÷ net output (the generating power after losses, in kW). The total is the pump and turbine cost plus balance of plant (0.70×), indirect costs (12%) and contingency (10%). Reservoir cost (Advanced, ₹ per m³ of usable volume) is added before indirect costs and contingency; it is ₹0 by default.</dd>
-<dt>Equipment selection</dt><dd>A combination must match the pair's head, generating power and pump motor power. The lowest-LCOE match is chosen. Pairs with no match show "-".</dd>
-<dt>Fixed assumptions</dt><dd>Discount rate 9.38%, fixed O&amp;M 4% of capital per year, variable O&amp;M ₹0.185/kWh, availability 95%, machine replacement included. Energy and Power totals are gross, before losses.</dd>
-<dt>Editable assumptions (Advanced)</dt><dd>Reservoir cost (default ₹0/m³), charging cost (default ₹3.00/kWh), project life n (default 40 years) and annual cycles (default 300 per year).</dd></dl></div>
+<div class="card gc"><div class="hd">DEFINITIONS</div><dl>
+<dt>Head (m)</dt><dd>Height difference between the mid-depth levels of the two reservoirs. Mid-depth level = (pit floor + rim level) ÷ 2.</dd>
+<dt>Usable volume (m³)</dt><dd>The usable share (default 80%) of the pit volume. The smaller reservoir sets the volume of the pair.</dd>
+<dt>Volume match (%)</dt><dd>Smaller usable volume ÷ larger usable volume × 100.</dd>
+<dt>Distance (m)</dt><dd>Shortest straight distance between the edges of the two reservoirs. Pits that touch or overlap are not paired.</dd>
+<dt>D/H</dt><dd>Distance ÷ head. Lower is better: less pipe for the same head. D/H does not directly change the LCOE, because the pipe is not costed.</dd>
+<dt>Energy</dt><dd>Energy stored in the upper reservoir, before pump and turbine losses. The electricity returned to the grid is lower.</dd>
+<dt>Power</dt><dd>Energy ÷ discharge hours, also before losses.</dd>
+<dt>Discharge hours</dt><dd>Hours of generation at full power. This is the same as storage hours.</dd>
+<dt>Pumping hours</dt><dd>Hours needed to refill the upper reservoir. Fewer hours need a larger pump motor.</dd>
+<dt>Major and minor roads</dt><dd>Major: national and state highways and major district roads. Minor: village, town and residential roads. Quarry tracks, private access roads and footpaths are ignored. Data: © OpenStreetMap contributors, Overture Maps Foundation.</dd></dl></div>
+
+<div class="card gc"><div class="hd">HOW LCOE IS CALCULATED</div><dl>
+<dt>LCOE (₹/kWh)</dt><dd>Average cost of each kWh returned to the grid over the project life. It covers equipment, operation and maintenance, replacement and the electricity used for pumping. The average on the card is weighted by energy.</dd>
+<dt>Pump and turbine</dt><dd>The tool picks the lowest-LCOE set that suits the head, generating power and pump motor power of the pair. A dash means no set matches.</dd>
+<dt>Capital cost per kW</dt><dd>Total capital cost ÷ net output in kW, after losses. It includes the pump and turbine, balance of plant (70% of the machine cost), any reservoir cost, indirect costs (12%) and contingency (10%).</dd>
+<dt>Values you can change</dt><dd>Defaults: pumping 6 h, discharge 6 h, reservoir cost ₹0/m³, charging cost ₹3/kWh, project life 40 years, 300 cycles per year.</dd>
+<dt>Fixed values</dt><dd>Discount rate 9.38%, fixed O&amp;M 4% of capital cost per year, variable O&amp;M ₹0.185/kWh, availability 95%. Machine costs and efficiencies are from the PSH Master Table.</dd></dl></div>
 
 </div></div>
 </div></div>
@@ -649,7 +653,7 @@ map.on('overlayadd overlayremove', ev => {
   const k = $('elevKey'); if (k) k.style.display = map.hasLayer(gElev) ? '' : 'none';
 });
 
-L.control.layers(
+const layersCtl = L.control.layers(
   {'Hybrid (satellite + labels)': baseHybrid, 'Satellite only': baseSat, 'Street map': baseStreet, 'Terrain': baseTopo},
   {'District boundaries': gB, 'Elevation (colour relief)': gElev, 'Roads': gR},
   {position:'topright', collapsed:true}).addTo(map);
@@ -1490,23 +1494,22 @@ $('modal').onclick = e => { if (e.target.id === 'modal') closeGuide(); };
 // ================= FIRST-VISIT TOUR =================
 const TOUR_KEY = 'phes_tour_done_v1';
 const TOUR = [
-  {t:'Welcome 👋', b:'<p>This tool screens <b>abandoned quarries in Kerala</b> for closed-loop pumped hydro storage: it pairs an upper and a lower quarry and estimates the energy, power and cost of each pair.</p><p>The tour takes about a minute and has a few short steps. Close it any time with ✕ or Esc.</p>'},
-  {sel:'#sDist', t:'Choose a district and unit', b:'<p>Pick a <b>district</b> (or <b>All Kerala</b>) and the <b>unit</b> for energy: kWh, MWh or GWh. Districts marked "yet to be added" have no data yet.</p>'},
-  {sel:'#sPair', t:'Pair the quarries live', b:'<p>These are the <b>pairing parameters</b>: head, usable volume, distance, volume match, a <b>D/H range</b>, the usable share of each pit and whether the link may <b>cross a road</b>. Change any value and the quarries are <b>paired again</b> in your browser.</p><p>By default each quarry joins <b>one pair</b>, the one with the highest energy. <b>Reset</b> restores the default pairing.</p>'},
-  {sel:'.kpis', t:'Key results', b:'<p>The number of <b>reservoirs</b> and <b>pairings</b>, the <b>total energy</b> and <b>power</b>, and the <b>minimum, average and maximum LCOE</b> (₹ per kWh) of the pairs found. When you select a pair, its own LCOE appears in the last card.</p>'},
-  {sel:'#sAdv', t:'LCOE assumptions', b:'<p>Pumping and discharge hours, reservoir cost, charging cost, project life and annual cycles. They change the <b>cost</b> of each pair, not the pairing. A badge shows how many you have changed.</p>'},
-  {sel:'#mapwrap', pair:true, t:'Explore the map', b:'<p>We selected the top pair for you:</p><ul><li>The <b>arrow</b> runs from the <b>upper</b> to the <b>lower</b> reservoir, labelled with the head and distance.</li><li>The panel under the map shows both reservoirs (status, village, usable volume, area) and the pump / turbine technology.</li><li>The <b>← Back</b> button next to the map title returns to the full view.</li><li><b>Hover</b> any quarry for its details. <b>Click</b> a quarry or click a row in the table to select another pair.</li></ul>', pad:0},
-  {sel:'.leaflet-control-layers', pair:true, t:'Map layers', b:'<p>Switch the basemap between <b>hybrid (satellite with labels), satellite only, street</b> and <b>terrain</b>, and show or hide the <b>district boundaries</b>.</p>', pad:4},
-  {sel:'#tableCol', t:'Ranked pairs', b:'<p>All pairs found with your parameters, ranked. Click a <b>column header</b> to sort, search by <b>quarry ID</b>, click a row (or 📍) to show a pair on the map, and use <b>⬇ CSV</b> to download the list.</p>'},
-  {sel:'#bCharts', t:'Charts', b:'<p>Press <b>Show Charts</b> in the top bar to see how energy and the number of pairs vary with LCOE and with D/H ratio, and the average D/H ratio at each LCOE.</p><p>That is everything. Press <b>Take a tour</b> to see this again, or <b>User guide</b> for definitions.</p>', pad:4}
+  {t:'Welcome 👋', b:'<p>This tool pairs <b>quarries in Kerala</b> for pumped hydro storage and estimates the energy, power and cost of each pair.</p>'},
+  {sel:'#sDist', t:'District and unit', b:'<p>Choose a <b>district</b>, or <b>All Kerala</b>, and the <b>energy unit</b>.</p>'},
+  {sel:'#sPair .pgrid:not(.rules)', t:'Pairing parameters', b:'<p>Change a value and the quarries are <b>paired again</b> at once.</p>'},
+  {sel:'#sPair .rules', t:'Priority, status and roads', b:'<p>Choose which pairs come first, whether to use <b>abandoned quarries only</b>, and whether a pair may <b>cross a road</b>.</p>'},
+  {sel:'#sAdv', t:'LCOE assumptions', b:'<p>These change the <b>cost</b>, not the pairs. <b>Discharge hours</b> is the same as storage hours, and it also sets the power.</p>'},
+  {sel:'.kpis', t:'Key results', b:'<p>Totals and LCOE range for all pairs found. Press <b>i</b> on a card for its meaning.</p>'},
+  {sel:'#mapwrap', pair:true, t:'A pair on the map', b:'<p>The arrow runs from the <b>upper</b> to the <b>lower</b> reservoir. Details and <b>capital cost per kW</b> are under the map.</p><p>Click another quarry or table row to change the pair.</p>', pad:0},
+  {sel:'.leaflet-control-layers', layers:true, t:'Map layers', b:'<p>Change the background, or turn on <b>Elevation</b> and <b>Roads</b>.</p>', pad:4},
+  {sel:'#tableCol', t:'Ranked pairs', b:'<p>Click a <b>column header</b> to sort. <b>Link</b> copies this view and <b>CSV</b> downloads the list.</p>'},
+  {sel:'#bCharts', t:'Charts', b:'<p>Compare the pairs by <b>energy, LCOE and D/H</b>.</p><p>LCOE leaves out the pipe and grid connection. See the <b>User guide</b> for details.</p>', pad:4}
 ];
-let tourAdv = false, tourSelPair = false;
-function tourSync(st){   // open Advanced / select the top pair only while the step needs it
-  const advOpen = !$('adv').hidden;
-  if (st && st.adv && !advOpen){ $('bAdv').click(); tourAdv = true; }
-  if (!(st && st.adv) && tourAdv){ if (!$('adv').hidden) $('bAdv').click(); tourAdv = false; }
+let tourSelPair = false;
+function tourSync(st){   // select the top pair / open the layer list only while the step needs it
   if (st && st.pair && !selPair && cur.length){ goPair(cur[0]); tourSelPair = true; }
-  if (!(st && st.pair) && tourSelPair){ clearSel(); tourSelPair = false; }
+  if (!(st && st.pair) && tourSelPair){ tourSelPair = false; if (selPair) backToView(); }
+  if (st && st.layers) layersCtl.expand(); else layersCtl.collapse();
 }
 let tIdx = 0;
 const tourSeen = () => { try { return localStorage.getItem(TOUR_KEY) === '1'; } catch(e){ return false; } };
@@ -1537,7 +1540,10 @@ function tourShow(i){
   $('tShade').classList.remove('on'); spot.className = '';
   const first = document.querySelector(st.sel); if (first) first.scrollIntoView({block:'center', inline:'nearest'});
   requestAnimationFrame(() => {
-    const r = tourRect(st.sel); if (!r) return tourShow(i + 1);
+    let r = tourRect(st.sel); if (!r) return tourShow(i + 1);
+    if (vw <= 700){   // phone: the card sits at the bottom, so move the target into the space above it
+      window.scrollBy({top:r.top - Math.max(12, (vh - pop.offsetHeight - 24 - r.height)/2), behavior:'instant'}); r = tourRect(st.sel);
+    }
     const pad = st.pad == null ? 6 : st.pad;
     spot.style.top = (r.top - pad) + 'px'; spot.style.left = (r.left - pad) + 'px'; spot.style.width = (r.width + 2*pad) + 'px'; spot.style.height = (r.height + 2*pad) + 'px';
     const ph = pop.offsetHeight, gap = 14;
@@ -1550,8 +1556,8 @@ function tourShow(i){
     pop.style.left = left + 'px'; pop.style.top = top + 'px';
   });
 }
-function tourStart(){ $('tour').classList.add('on'); tourShow(0); $('tNext').focus(); }
-function tourEnd(){ tourSync(null); $('tour').classList.remove('on'); tourMark(); }
+function tourStart(){ document.body.classList.add('touring'); $('tour').classList.add('on'); tourShow(0); $('tNext').focus(); }
+function tourEnd(){ tourSync(null); document.body.classList.remove('touring'); $('tour').classList.remove('on'); tourMark(); }
 $('tNext').onclick = () => TOUR.length-1 === tIdx ? tourEnd() : tourShow(tIdx+1);
 $('tBack').onclick = () => tourShow(tIdx-1);
 $('tSkip').onclick = tourEnd; $('tX').onclick = tourEnd;
@@ -1616,7 +1622,7 @@ const INFO = {
   stf:['Status', 'Which quarries may be paired: all quarries, or only abandoned ones (including water-filled pits). Quarries with no recorded status are left out of "Abandoned only".'],
   road:['Road constraint', 'Whether the straight line between the two reservoirs may cross a road. Major roads are national and state highways and major district roads. Minor roads are village, town and residential roads. Quarry tracks, private access roads and footpaths are ignored.'],
   pumph:['Pumping hours', 'Hours of pumping to fill the upper reservoir. Sets the pump motor power.'],
-  dish:['Discharge hours', 'Hours of generation to empty the upper reservoir. Sets the generating power and the Power totals (Power = Energy ÷ discharge hours).'],
+  dish:['Discharge hours', 'Hours of generation at full power, the same as storage hours. Sets the generating power and the Power totals (Power = Energy ÷ discharge hours).'],
   rcost:['Reservoir cost', 'Construction cost per m³ of usable volume, added to the capital cost before indirect costs and contingency. ₹0 = the existing quarries are used as they are.'],
   chg:['Charging cost', 'Off-peak electricity tariff paid for pumping, in ₹ per kWh (default ₹3.00).'],
   yrs:['Project life', 'Economic operating lifetime in years (default 40).'],
