@@ -123,6 +123,17 @@ Coordinates should be lon/lat (EPSG:4326). The app also detects and converts Web
    ```
 3. Commit and publish. Districts with `ready:false` show a "no data yet" message when selected.
 
+## Road crossings (`dynamic/` version)
+
+`dynamic/index.html` checks whether the straight line between two reservoirs crosses a road. The **Road crossing** dropdown offers *Avoid all roads* (default), *Avoid major roads* and *Allow all*. Tracks, private access roads and footpaths are ignored.
+
+The roads come from `dynamic/data/<district>/roads.geojson`, made once per district (© OpenStreetMap contributors, Overture Maps Foundation, ODbL). Without this file the check is switched off for that district.
+
+```bash
+pip install pyarrow shapely
+python3 build_roads.py --folder dynamic/data/kollam
+```
+
 ## Methodology
 
 All values are screening-level estimates.
