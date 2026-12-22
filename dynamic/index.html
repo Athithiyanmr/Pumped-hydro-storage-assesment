@@ -415,7 +415,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 
 <dt>7. Map legend</dt><dd>In the layers button, <b>Elevation (colour relief)</b> tints the land by height; while it is on, a box at the bottom left shows the elevation under the cursor (about 30 m resolution, metres above sea level). <b>Roads</b> shows the roads used for the crossing check. Click <b>ⓘ Legend</b> at the bottom right of the map to show or hide the legend. Use the layers button at the top right of the map to switch the basemap (hybrid satellite with labels, satellite only, street, terrain) and to show or hide the district boundaries.</dd>
 
-<dt>8. Charts</dt><dd>Click <b>Show Charts</b> in the top bar to open three charts. The first shows the energy available at each LCOE, with the number of pairs written above each bar; pairs with no pump / turbine match are in the grey <b>No LCOE</b> bar. The other two show energy and number of pairs against usable volume and head. Click it again to hide them.</dd>
+<dt>8. Charts</dt><dd>Click <b>Show Charts</b> in the top bar to open three charts. The first shows the energy available at each LCOE, with the number of pairs written above each bar; pairs with no pump / turbine match are in the grey <b>No LCOE</b> bar. The second shows the average LCOE (weighted by energy) in each D/H range, again with the number of pairs above each bar. The third shows energy and number of pairs against head. Click it again to hide them.</dd>
 
 <dt>9. Export</dt><dd><b>⬇ CSV</b> in the Ranked Pairs toolbar downloads the ranked pairs (including the mid-depth levels, the upper and lower village, reservoir status, the selected machines and capital cost per kW).</dd>
 </dl></div>
@@ -1321,46 +1321,55 @@ function mkChart(id, title, xTitle){
         y:{beginAtZero:true, title:{display:true, text:'Energy (' + unit() + ')'}},
         y1:{beginAtZero:true, position:'right', grid:{drawOnChartArea:false}, title:{display:true, text:'Pairs'}}}}});
 }
-// first chart: energy at each LCOE, with the number of pairs written above each bar
+// charts 1 and 2: bars with the number of pairs written above each one
+// chart 1 = energy at each LCOE, chart 2 = average LCOE in each D/H range (the average is also written inside the bar)
 const pairsTxt = n => fmt(n) + (n === 1 ? ' pair' : ' pairs');
 const barCounts = {id:'barCounts', afterDatasetsDraw(ch){
   const g = ch.ctx; g.save(); g.font = '600 11px ' + Chart.defaults.font.family; g.fillStyle = '#1E293B'; g.textAlign = 'center'; g.textBaseline = 'bottom';
   const bars = ch.getDatasetMeta(0).data, bins = ch.$bins || [];
   const wide = bars.length < 2 || bins.every(k => g.measureText(pairsTxt(k.n)).width + 3 <= bars[1].x - bars[0].x);   // narrow slots: "pairs" on its own line under the number
+  const base = ch.chartArea.bottom, vals = ch.data.datasets[0].data;
   bars.forEach((b,i) => { const k = bins[i]; if (!k || !k.n) return;
-    if (wide) g.fillText(pairsTxt(k.n), b.x, b.y - 3);
-    else pairsTxt(k.n).split(' ').forEach((w,j) => g.fillText(w, b.x, b.y - 3 - (1-j)*12)); });
+    const top = (vals[i] == null ? base : b.y) - 3;
+    if (wide) g.fillText(pairsTxt(k.n), b.x, top);
+    else pairsTxt(k.n).split(' ').forEach((w,j) => g.fillText(w, b.x, top - (1-j)*12));
+    if (k.inBar && base - b.y > 22 && g.measureText(k.inBar).width + 4 <= b.width){ g.fillStyle = '#fff'; g.fillText(k.inBar, b.x, b.y + 18); g.fillStyle = '#1E293B'; } });
   g.restore();
 }};
-function mkLcoeChart(id){
+function mkBarChart(id, xTitle, yTitle, lines){
   return new Chart($(id), {type:'bar', plugins:[barCounts], data:{labels:[], datasets:[{label:'Energy', data:[], backgroundColor:[], borderRadius:4, maxBarThickness:48}]},
     options:{responsive:true, maintainAspectRatio:false, animation:false, layout:{padding:{top:16}}, interaction:{mode:'index', intersect:false},
       plugins:{legend:{display:false}, title:{display:false},
         tooltip:{displayColors:false, callbacks:{
           title:it => it[0].chart.$bins[it[0].dataIndex].tip,
-          label:it => { const k = it.chart.$bins[it.dataIndex]; return ['Energy: ' + fmtEK(k.e) + ' (' + fmt(k.e/it.chart.$tot*100, 1) + '% of total)', 'Number of pairs: ' + fmt(k.n)].concat(k.tech.size === 1 ? [...k.tech][0].split('\n') : []); }}}},
-      scales:{x:{grid:{display:false}, title:{display:true, text:'LCOE (₹/kWh)'}, ticks:{maxRotation:0, autoSkip:false, font:{size:10}}},
-        y:{beginAtZero:true, grace:'12%', title:{display:true, text:'Energy'}}}}});
+          label:it => lines(it.chart.$bins[it.dataIndex], it.chart)}}},
+      scales:{x:{grid:{display:false}, title:{display:true, text:xTitle}, ticks:{maxRotation:0, autoSkip:false, font:{size:10}}},
+        y:{beginAtZero:true, grace:'12%', title:{display:true, text:yTitle}}}}});
 }
+const mkBin = (bins, label, tip) => { const k = {label, tip, e:0, n:0, wL:0, mn:Infinity, mx:-Infinity, tech:new Set()}; bins.push(k); return k; };
+const putBin = (k, p) => { k.e += p.E; k.n++; if (p.best){ k.wL += p.lcoe*p.E; k.mn = Math.min(k.mn, p.lcoe); k.mx = Math.max(k.mx, p.lcoe); k.tech.add([...new Set([p.best.combo.pump, p.best.combo.turbine])].join('\n')); } };
+// equal, round ranges; far-off high values go into one open last range so they do not squash the rest
+function rangeBins(bins, items, getX, minStep, tip){
+  if (!items.length) return;
+  const xs = items.map(getX).sort((a,b) => a-b), at = q => xs[Math.round((xs.length-1)*q)], mn = at(0), mx = at(1), cut = Math.min(mx, at(.75) + 3*Math.max(at(.75)-at(.25), .1));
+  const raw = Math.max((cut-mn)/6, minStep), mag = 10**Math.floor(Math.log10(raw) + 1e-9), step = [1,2,5,10].find(m => m*mag >= raw*(1-1e-9))*mag;
+  const at0 = v => Math.floor(v/step + 1e-9), i0 = at0(mn), nB = at0(cut) - i0 + 1, dd = Math.max(0, -Math.floor(Math.log10(step) + 1e-9)), edge = i => fmt((i0+i)*step, dd), own = [];
+  for (let i = 0; i < nB; i++) own.push(mkBin(bins, edge(i) + '–' + edge(i+1), tip(edge(i), edge(i+1))));
+  if (at0(mx) - i0 >= nB) own.push(mkBin(bins, '≥ ' + edge(nB), tip(edge(nB))));
+  items.forEach(p => putBin(own[Math.min(own.length-1, at0(getX(p)) - i0)], p));
+}
+// pairs with no pump / turbine match have no LCOE: their own grey entry, so the pair counts still add up to the cards
+function noLcoeBin(bins, no){ if (no.length){ const k = mkBin(bins, 'No LCOE', 'No pump / turbine match'); k.none = true; no.forEach(p => putBin(k, p)); } }
 // With no reservoir cost the LCOE depends only on the machine set and the assumptions, so many pairs share the same value: one bar per value.
-// Otherwise the values spread out and are grouped into equal ranges; far-off high values go into one open last range so they do not squash the rest.
+// Otherwise the values spread out and are grouped into ranges.
 function lcoeBins(items){
-  const ok = items.filter(p => p.lcoe != null).sort((a,b) => a.lcoe - b.lcoe), no = items.filter(p => p.lcoe == null), bins = [];
-  const mk = (label, tip) => { const k = {label, tip, e:0, n:0, tech:new Set()}; bins.push(k); return k; };
-  const put = (k, p) => { k.e += p.E; k.n++; if (p.best) k.tech.add([...new Set([p.best.combo.pump, p.best.combo.turbine])].join('\n')); };
+  const ok = items.filter(p => p.lcoe != null).sort((a,b) => a.lcoe - b.lcoe), bins = [];
   const vals = [...new Set(ok.map(p => p.lcoe.toFixed(2)))];
   if (vals.length <= 8 && (vals.length < ok.length || ok.length <= 3)){
-    const by = {}; vals.forEach(v => by[v] = mk(fmt(+v,2), 'LCOE ₹' + fmt(+v,2) + ' / kWh'));
-    ok.forEach(p => put(by[p.lcoe.toFixed(2)], p));
-  } else if (ok.length){
-    const at = q => ok[Math.round((ok.length-1)*q)].lcoe, mn = at(0), mx = at(1), cut = Math.min(mx, at(.75) + 3*Math.max(at(.75)-at(.25), .1));
-    const raw = Math.max((cut-mn)/6, .01), mag = 10**Math.floor(Math.log10(raw)), step = [1,2,5,10].find(m => m*mag >= raw*(1-1e-9))*mag;
-    const i0 = Math.floor(mn/step + 1e-9), nB = Math.floor(cut/step + 1e-9) - i0 + 1, dd = Math.max(0, -Math.floor(Math.log10(step) + 1e-9)), edge = i => fmt((i0+i)*step, dd);
-    for (let i = 0; i < nB; i++) mk(edge(i) + '–' + edge(i+1), 'LCOE ₹' + edge(i) + ' to under ₹' + edge(i+1) + ' / kWh');
-    if (Math.floor(mx/step + 1e-9) - i0 >= nB) mk('≥ ' + edge(nB), 'LCOE ₹' + edge(nB) + ' / kWh or more');
-    ok.forEach(p => put(bins[Math.min(bins.length-1, Math.floor(p.lcoe/step + 1e-9) - i0)], p));
-  }
-  if (no.length){ const k = mk('No LCOE', 'No pump / turbine match'); k.none = true; no.forEach(p => put(k, p)); }   // kept visible, so the bars add up to the cards
+    const by = {}; vals.forEach(v => by[v] = mkBin(bins, fmt(+v,2), 'LCOE ₹' + fmt(+v,2) + ' / kWh'));
+    ok.forEach(p => putBin(by[p.lcoe.toFixed(2)], p));
+  } else rangeBins(bins, ok, p => p.lcoe, .01, (a,b) => b == null ? 'LCOE ₹' + a + ' / kWh or more' : 'LCOE ₹' + a + ' to under ₹' + b + ' / kWh');
+  noLcoeBin(bins, items.filter(p => p.lcoe == null));
   return bins;
 }
 function renderLcoe(ch, items){
@@ -1371,8 +1380,18 @@ function renderLcoe(ch, items){
   ch.canvas.setAttribute('role', 'img');
   ch.canvas.setAttribute('aria-label', 'Energy by LCOE in ₹/kWh. ' + bins.map(k => k.label + ': ' + fmtEK(k.e) + ', ' + pairsTxt(k.n)).join('; '));
 }
-charts.c1 = mkLcoeChart('c1');
-charts.c2 = mkChart('c2','Usable Volume vs. Energy & Pairs','Usable Volume (m³)');
+// average LCOE in each D/H range, weighted by energy like the AVG figure on the LCOE card
+function renderDh(ch, items){
+  const bins = ch.$bins = [], ds = ch.data.datasets[0];
+  rangeBins(bins, items.filter(p => p.lcoe != null), p => p.dh, 1, (a,b) => b == null ? 'D/H ' + a + ' or more' : 'D/H ' + a + ' to under ' + b);
+  noLcoeBin(bins, items.filter(p => p.lcoe == null));
+  bins.forEach(k => { k.avg = k.n && !k.none ? k.wL/k.e : null; k.inBar = k.avg == null ? '' : fmt(k.avg, 1); });
+  ch.data.labels = bins.map(k => k.label); ds.data = bins.map(k => k.avg); ds.backgroundColor = '#0369A1'; ch.update();
+  ch.canvas.setAttribute('role', 'img');
+  ch.canvas.setAttribute('aria-label', 'Average LCOE in ₹/kWh by D/H ratio. ' + bins.filter(k => k.n).map(k => k.label + ': ' + (k.avg == null ? '' : '₹' + fmt(k.avg,2) + ', ') + pairsTxt(k.n)).join('; '));
+}
+charts.c1 = mkBarChart('c1', 'LCOE (₹/kWh)', 'Energy', (k, ch) => ['Energy: ' + fmtEK(k.e) + ' (' + fmt(k.e/ch.$tot*100, 1) + '% of total)', 'Number of pairs: ' + fmt(k.n)].concat(k.tech.size === 1 ? [...k.tech][0].split('\n') : []));
+charts.c2 = mkBarChart('c2', 'D/H Ratio (distance ÷ head)', 'Average LCOE (₹/kWh)', k => (k.avg == null ? [] : ['Average LCOE: ₹' + fmt(k.avg,2) + ' / kWh', 'Lowest to highest: ₹' + fmt(k.mn,2) + ' to ₹' + fmt(k.mx,2)]).concat('Number of pairs: ' + fmt(k.n), 'Energy: ' + fmtEK(k.e)));
 charts.c3 = mkChart('c3','Head vs. Energy & Pairs','Head (m)');
 function bin(ch, items, getX){
   const f = UF[unit()], xs = items.map(getX), mn = Math.min(...xs), mx = Math.max(...xs);
@@ -1384,8 +1403,8 @@ function bin(ch, items, getX){
   ch.options.scales.y.title.text = 'Energy ('+unit()+')'; ch.update();
 }
 function renderCharts(){
-  if (!cur.length){ charts.c1.$bins = []; charts.c1.canvas.setAttribute('aria-label', 'No pairs to show'); Object.values(charts).forEach(c => { c.data.labels = []; c.data.datasets.forEach(d => d.data = []); c.update(); }); return; }
-  renderLcoe(charts.c1, cur); bin(charts.c2, cur, p => p.pv); bin(charts.c3, cur, p => p.H);
+  if (!cur.length){ ['c1','c2'].forEach(k => { charts[k].$bins = []; charts[k].canvas.setAttribute('aria-label', 'No pairs to show'); }); Object.values(charts).forEach(c => { c.data.labels = []; c.data.datasets.forEach(d => d.data = []); c.update(); }); return; }
+  renderLcoe(charts.c1, cur); renderDh(charts.c2, cur); bin(charts.c3, cur, p => p.H);
 }
 
 // ================= EXPORT / CONTROLS =================
@@ -1471,7 +1490,7 @@ const TOUR = [
   {sel:'#mapwrap', pair:true, t:'Explore the map', b:'<p>We selected the top pair for you:</p><ul><li>The <b>arrow</b> runs from the <b>upper</b> to the <b>lower</b> reservoir, labelled with the head and distance.</li><li>The panel under the map shows both reservoirs (status, village, usable volume, area) and the pump / turbine technology.</li><li>The <b>← Back</b> button next to the map title returns to the full view.</li><li><b>Hover</b> any quarry for its details. <b>Click</b> a quarry or click a row in the table to select another pair.</li></ul>', pad:0},
   {sel:'.leaflet-control-layers', pair:true, t:'Map layers', b:'<p>Switch the basemap between <b>hybrid (satellite with labels), satellite only, street</b> and <b>terrain</b>, and show or hide the <b>district boundaries</b>.</p>', pad:4},
   {sel:'#tableCol', t:'Ranked pairs', b:'<p>All pairs found with your parameters, ranked. Click a <b>column header</b> to sort, search by <b>quarry ID</b>, click a row (or 📍) to show a pair on the map, and use <b>⬇ CSV</b> to download the list.</p>'},
-  {sel:'#bCharts', t:'Charts', b:'<p>Press <b>Show Charts</b> in the top bar to see how energy and the number of pairs vary with LCOE, usable volume and head.</p><p>That is everything. Press <b>Take a tour</b> to see this again, or <b>User guide</b> for definitions.</p>', pad:4}
+  {sel:'#bCharts', t:'Charts', b:'<p>Press <b>Show Charts</b> in the top bar to see how energy and the number of pairs vary with LCOE, how LCOE compares across D/H ratios, and how energy varies with head.</p><p>That is everything. Press <b>Take a tour</b> to see this again, or <b>User guide</b> for definitions.</p>', pad:4}
 ];
 let tourAdv = false, tourSelPair = false;
 function tourSync(st){   // open Advanced / select the top pair only while the step needs it
