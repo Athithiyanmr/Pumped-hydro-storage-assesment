@@ -1310,9 +1310,10 @@ function popup(){
 
 // ================= CHARTS =================
 const charts = {};
-// one look for all charts: same fonts, axis lines, bar shape and tooltip; colours match the summary cards
-Chart.defaults.font.family = getComputedStyle(document.body).fontFamily; Chart.defaults.font.size = 11; Chart.defaults.color = '#5B6672';
-const CH = {ink:'#1E293B', line:'#CBD5D1', grid:'#EBEFED', energy:'#B45309', dh:'#6B4E9B', none:'#64748B'};
+// one look for all charts: same fonts, axis lines, bar shape and tooltip; the colours are the dashboard's own (the CSS variables at the top)
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const CH = {ink:css('--text'), line:css('--line'), grid:css('--soft'), bar:css('--accent'), none:'#AEB8B3', tip:css('--navy')};   // none = the grey of the input borders
+Chart.defaults.font.family = getComputedStyle(document.body).fontFamily; Chart.defaults.font.size = 11; Chart.defaults.color = css('--muted');
 // every chart: bars with the number of pairs written above each one
 // chart 1 = energy at each LCOE, chart 2 = average D/H at each LCOE (the average is also written inside the bar), chart 3 = energy in each D/H range
 const pairsTxt = n => fmt(n) + (n === 1 ? ' pair' : ' pairs');
@@ -1326,7 +1327,7 @@ const barCounts = {id:'barCounts', afterDatasetsDraw(ch){
     const top = (vals[i] == null ? base : b.y) - 3;
     if (wide) put(pairsTxt(k.n), b.x, top);
     else pairsTxt(k.n).split(' ').forEach((w,j) => put(w, b.x, top - (1-j)*12));
-    if (k.inBar && base - b.y > 22 && g.measureText(k.inBar).width + 4 <= b.width){ g.fillStyle = '#fff'; g.fillText(k.inBar, b.x, b.y + 18); g.fillStyle = CH.ink; } });
+    if (k.inBar && base - b.y > 22 && g.measureText(k.inBar).width + 4 <= b.width){ g.fillStyle = k.none ? CH.ink : '#fff'; g.fillText(k.inBar, b.x, b.y + 18); g.fillStyle = CH.ink; } });
   g.restore();
 }};
 // x labels go on two lines (100– / 200) in every slot when two neighbours would touch
@@ -1339,7 +1340,7 @@ function mkBarChart(id, xTitle, yTitle, lines){
   return new Chart($(id), {type:'bar', plugins:[barCounts], data:{labels:[], datasets:[{label:'Energy', data:[], backgroundColor:[], borderRadius:4, maxBarThickness:44, categoryPercentage:.8, barPercentage:.9}]},
     options:{responsive:true, maintainAspectRatio:false, animation:false, layout:{padding:{top:24}}, interaction:{mode:'index', intersect:false},
       plugins:{legend:{display:false}, title:{display:false},
-        tooltip:{displayColors:false, backgroundColor:'#0F172A', padding:9, cornerRadius:6, bodySpacing:3, callbacks:{
+        tooltip:{displayColors:false, backgroundColor:CH.tip, padding:9, cornerRadius:6, bodySpacing:3, callbacks:{
           title:it => it[0].chart.$bins[it[0].dataIndex].tip,
           label:it => lines(it.chart.$bins[it.dataIndex], it.chart)}}},
       scales:{
@@ -1376,7 +1377,7 @@ function lcoeBins(items){
 function renderLcoe(ch, items){
   const f = UF[unit()], bins = ch.$bins = lcoeBins(items), ds = ch.data.datasets[0];
   ch.$tot = bins.reduce((s,k) => s + k.e, 0);
-  ch.data.labels = bins.map(k => k.label); ds.data = bins.map(k => k.e*f); ds.backgroundColor = bins.map(k => k.none ? CH.none : CH.energy);
+  ch.data.labels = bins.map(k => k.label); ds.data = bins.map(k => k.e*f); ds.backgroundColor = bins.map(k => k.none ? CH.none : CH.bar);
   ch.options.scales.y.title.text = 'Energy (' + unit() + ')'; ch.update();
   ch.canvas.setAttribute('role', 'img');
   ch.canvas.setAttribute('aria-label', 'Energy by LCOE in ₹/kWh. ' + bins.map(k => k.label + ': ' + fmtEK(k.e) + ', ' + pairsTxt(k.n)).join('; '));
@@ -1385,7 +1386,7 @@ function renderLcoe(ch, items){
 function renderDhLcoe(ch, items){
   const bins = ch.$bins = lcoeBins(items), ds = ch.data.datasets[0];
   bins.forEach(k => { k.avg = k.n ? k.dh/k.n : null; k.inBar = k.n ? fmt(k.avg, k.avg < 100 ? 1 : 0) : ''; });
-  ch.data.labels = bins.map(k => k.label); ds.data = bins.map(k => k.avg); ds.backgroundColor = bins.map(k => k.none ? CH.none : CH.dh); ch.update();
+  ch.data.labels = bins.map(k => k.label); ds.data = bins.map(k => k.avg); ds.backgroundColor = bins.map(k => k.none ? CH.none : CH.bar); ch.update();
   ch.canvas.setAttribute('role', 'img');
   ch.canvas.setAttribute('aria-label', 'Average D/H ratio by LCOE in ₹/kWh. ' + bins.filter(k => k.n).map(k => k.label + ': D/H ' + fmt(k.avg,1) + ', ' + pairsTxt(k.n)).join('; '));
 }
@@ -1394,7 +1395,7 @@ function renderDhEnergy(ch, items){
   const f = UF[unit()], bins = ch.$bins = [], ds = ch.data.datasets[0];
   rangeBins(bins, items, p => p.dh, 1, (a,b) => b == null ? 'D/H ' + a + ' or more' : 'D/H ' + a + ' to under ' + b);
   ch.$tot = bins.reduce((s,k) => s + k.e, 0);
-  ch.data.labels = bins.map(k => k.label); ds.data = bins.map(k => k.e*f); ds.backgroundColor = CH.energy;
+  ch.data.labels = bins.map(k => k.label); ds.data = bins.map(k => k.e*f); ds.backgroundColor = CH.bar;
   ch.options.scales.y.title.text = 'Energy (' + unit() + ')'; ch.update();
   ch.canvas.setAttribute('role', 'img');
   ch.canvas.setAttribute('aria-label', 'Energy by D/H ratio. ' + bins.filter(k => k.n).map(k => k.label + ': ' + fmtEK(k.e) + ', ' + pairsTxt(k.n)).join('; '));
