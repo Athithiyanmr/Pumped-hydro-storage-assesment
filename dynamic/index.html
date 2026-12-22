@@ -417,7 +417,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 
 <dt>8. Charts</dt><dd>Click <b>Show Charts</b> in the top bar to open charts of energy and number of pairs against D/H ratio, usable volume and head. Click it again to hide them.</dd>
 
-<dt>9. Export</dt><dd><b>⬇ CSV</b> in the Ranked Pairs toolbar downloads the ranked pairs (including the mid-depth levels, the upper and lower village, reservoir status, the selected machines and total capital cost).</dd>
+<dt>9. Export</dt><dd><b>⬇ CSV</b> in the Ranked Pairs toolbar downloads the ranked pairs (including the mid-depth levels, the upper and lower village, reservoir status, the selected machines and capital cost per kW).</dd>
 </dl></div>
 
 <div class="card gc"><div class="hd">CLOSED-LOOP PHES SCHEMATIC</div><div style="padding:8px 12px;color:var(--muted)">Off-peak electricity pumps water from the lower quarry to the upper quarry. At peak demand, water flows back down through a penstock and turbine to generate power.</div><img src="data/phes.gif" alt="" onerror="this.style.display='none'"></div>
@@ -440,7 +440,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 <div class="card gc"><div class="hd">LCOE: WHAT IT IS BASED ON</div><dl>
 <dt>Note on the data</dt><dd>Screening-level estimate using the indicative costs and efficiencies in the PSH Master Table. Waterway (penstock) length and grid connection are not costed.</dd>
 <dt>Levelised cost of energy (LCOE)</dt><dd>The average cost of each kWh delivered back to the grid over the project's life, in ₹ per kWh. It combines the cost of the equipment, yearly operation and maintenance, and the electricity used for pumping.</dd>
-<dt>Total capital cost</dt><dd>Pump and turbine cost plus balance of plant (0.70×), indirect costs (12%) and contingency (10%). Reservoir cost (Advanced, ₹ per m³ of usable volume) is added before indirect costs and contingency; it is ₹0 by default.</dd>
+<dt>Capital cost per kW</dt><dd>Total capital cost ÷ net output (the generating power after losses, in kW). The total is the pump and turbine cost plus balance of plant (0.70×), indirect costs (12%) and contingency (10%). Reservoir cost (Advanced, ₹ per m³ of usable volume) is added before indirect costs and contingency; it is ₹0 by default.</dd>
 <dt>Equipment selection</dt><dd>A combination must match the pair's head, generating power and pump motor power. The lowest-LCOE match is chosen. Pairs with no match show "-".</dd>
 <dt>Fixed assumptions</dt><dd>Discount rate 9.38%, fixed O&amp;M 4% of capital per year, variable O&amp;M ₹0.185/kWh, availability 95%, machine replacement included. Energy and Power totals are gross, before losses.</dd>
 <dt>Editable assumptions (Advanced)</dt><dd>Reservoir cost (default ₹0/m³), charging cost (default ₹3.00/kWh), project life n (default 40 years) and annual cycles (default 300 per year).</dd></dl></div>
@@ -533,7 +533,6 @@ function whyNoMatch(p){
   return 'The generating power (about ' + fmt(pg,1) + ' kW) or the pump motor power falls outside the ranges of the machines that suit a ' + fmt(p.H,1) + ' m head.';
 }
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-const fmtINR = v => v >= 1e7 ? '₹ ' + fmt(v/1e7, 2) + ' crore' : v >= 1e5 ? '₹ ' + fmt(v/1e5, 2) + ' lakh' : '₹ ' + fmt(v, 0);
 const qid = p => String(p.quarry_uid ?? p.QUARRY_UID ?? p.uid ?? p.UID ?? p.name ?? p.Name ?? p.id ?? '');
 
 // ================= CRS AUTO-FIX =================
@@ -1303,8 +1302,8 @@ function popup(){
       + cell('PUMP / TURBINE EFF.', `${fmt(c.etaP*100)}% / ${fmt(c.etaT*100)}%`)
       + cell('ROUND-TRIP', fmt(b.rt*100,1) + '%') + cell('NET OUTPUT', fmt(b.pGen,1) + ' kW')
       + cell('DELIVERED PER CYCLE', fmt(b.pGen*HOURS,1) + ' kWh')
-      + cell('ANNUAL ENERGY', fmt(b.annualKWh) + ' kWh') + cell('TOTAL CAPITAL COST', fmtINR(b.capex))
-    : cell('PUMP', '-') + cell('TURBINE', '-') + cell('TOTAL CAPITAL COST', '-');
+      + cell('ANNUAL ENERGY', fmt(b.annualKWh) + ' kWh') + cell('CAPITAL COST PER KW', '₹ ' + fmt(b.capex/b.pGen) + ' / kW')
+    : cell('PUMP', '-') + cell('TURBINE', '-') + cell('CAPITAL COST PER KW', '-');
   el.style.display = 'flex';
   el.innerHTML = `<div class="rcs"><div class="rc" style="border-left-color:${COL.up}"><div class="rt" style="color:#0369A1">▲ UPPER · ${p.up}</div>${resRows(p.up, p.upSt, true, p.upVil)}</div>
 <div class="rc" style="border-left-color:${COL.lo}"><div class="rt" style="color:#B45309">▼ LOWER · ${p.lo}</div>${resRows(p.lo, p.loSt, true, p.loVil)}</div></div>
@@ -1346,8 +1345,8 @@ function renderCharts(){
 // ================= EXPORT / CONTROLS =================
 $('bExp').onclick = () => {
   const q = v => { const s = v == null ? '' : String(v); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };   // quote only cells that need it
-  const head = ['district','rank','upper','lower','upper_village','lower_village','upper_status','lower_status','upper_usable_m3','lower_usable_m3','upper_level_m','lower_level_m','head_m','distance_m','dist_head_ratio','major_roads_crossed','local_roads_crossed','pair_volume_m3','volume_match_pct','energy_MWh','power_MW','lcoe','combination','pump','turbine','total_capex_inr','net_power_kW','annual_delivered_kWh','round_trip_eff','delivered_per_cycle_kWh','no_match_reason'];
-  const rows = filtered().slice(0,5000).map(p => [p.dist, p.rank, p.up, p.lo, p.upVil || villageOf(p.up), p.loVil || villageOf(p.lo), p.upSt ? statLabel(p.upSt) : '', p.loSt ? statLabel(p.loSt) : '', Math.round(p.uv), Math.round(p.lv), p.ul != null ? p.ul.toFixed(2) : '', p.ll != null ? p.ll.toFixed(2) : '', p.H.toFixed(2), Math.round(p.D), p.dh.toFixed(3), p.rMajor, p.rLocal, Math.round(p.pv), (p.match*100).toFixed(1), p.E.toFixed(5), (p.E/HOURS).toFixed(5), p.lcoe == null ? '' : p.lcoe.toFixed(3), p.best ? p.best.combo.id : '', p.best ? p.best.combo.pump : '', p.best ? p.best.combo.turbine : '', p.best ? Math.round(p.best.capex) : '', p.best ? p.best.pGen.toFixed(2) : '', p.best ? Math.round(p.best.annualKWh) : '', p.best ? p.best.rt.toFixed(3) : '', p.best ? (p.best.pGen*HOURS).toFixed(2) : '', p.why || '']);
+  const head = ['district','rank','upper','lower','upper_village','lower_village','upper_status','lower_status','upper_usable_m3','lower_usable_m3','upper_level_m','lower_level_m','head_m','distance_m','dist_head_ratio','major_roads_crossed','local_roads_crossed','pair_volume_m3','volume_match_pct','energy_MWh','power_MW','lcoe','combination','pump','turbine','capex_inr_per_kW','net_power_kW','annual_delivered_kWh','round_trip_eff','delivered_per_cycle_kWh','no_match_reason'];
+  const rows = filtered().slice(0,5000).map(p => [p.dist, p.rank, p.up, p.lo, p.upVil || villageOf(p.up), p.loVil || villageOf(p.lo), p.upSt ? statLabel(p.upSt) : '', p.loSt ? statLabel(p.loSt) : '', Math.round(p.uv), Math.round(p.lv), p.ul != null ? p.ul.toFixed(2) : '', p.ll != null ? p.ll.toFixed(2) : '', p.H.toFixed(2), Math.round(p.D), p.dh.toFixed(3), p.rMajor, p.rLocal, Math.round(p.pv), (p.match*100).toFixed(1), p.E.toFixed(5), (p.E/HOURS).toFixed(5), p.lcoe == null ? '' : p.lcoe.toFixed(3), p.best ? p.best.combo.id : '', p.best ? p.best.combo.pump : '', p.best ? p.best.combo.turbine : '', p.best ? Math.round(p.best.capex/p.best.pGen) : '', p.best ? p.best.pGen.toFixed(2) : '', p.best ? Math.round(p.best.annualKWh) : '', p.best ? p.best.rt.toFixed(3) : '', p.best ? (p.best.pGen*HOURS).toFixed(2) : '', p.why || '']);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([[head].concat(rows).map(r => r.map(q).join(',')).join('\n')], {type:'text/csv'}));
   a.download = 'phs_pairs_' + $('dist').value.toLowerCase().replace(/\s+/g,'_') + '.csv'; a.click();
