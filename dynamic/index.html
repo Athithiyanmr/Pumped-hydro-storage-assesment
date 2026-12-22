@@ -201,7 +201,6 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 .gg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .gc{margin-bottom:12px}.gc .hd{font-size:12px}
 .gc dl{margin:0;padding:6px 12px}.gc dt{font-weight:700;color:var(--accent);margin-top:7px}.gc dd{margin:1px 0 0}
-.gc img{max-width:100%;display:block;margin:10px auto}
 
 /* ---------- first-visit tour ---------- */
 #tour{display:none;position:fixed;inset:0;z-index:6000}
@@ -426,15 +425,13 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 <dt>9. Open the charts</dt><dd><b>Show Charts</b> opens three charts: energy at each LCOE, average D/H at each LCOE, and energy in each D/H range. The number of pairs is above each bar. The grey <b>No LCOE</b> bar holds pairs with no matching pump and turbine.</dd>
 </dl></div>
 
-<div class="card gc"><div class="hd">CLOSED-LOOP PHES SCHEMATIC</div><div style="padding:8px 12px;color:var(--muted)">Off-peak electricity pumps water from the lower quarry to the upper quarry. At peak demand, the water flows back down through a turbine to generate power.</div><img src="data/phes.gif" alt="Diagram of an upper and a lower reservoir joined by a penstock and powerhouse, showing head and shortest distance" onerror="this.style.display='none'"></div>
-
-</div><div>
-
 <div class="card gc"><div class="hd">BEFORE YOU USE A RESULT</div><dl>
 <dt>These are screening estimates</dt><dd>Use them to shortlist pairs, then check each one on site.</dd>
 <dt>Some costs are left out</dt><dd>LCOE and capital cost do not include the pipe between the quarries or the grid connection.</dd>
 <dt>The road check is approximate</dt><dd>It tests a straight line between the two reservoirs against OpenStreetMap roads. Small roads can be missing, and a real pipe may take another route.</dd>
 </dl></div>
+
+</div><div>
 
 <div class="card gc"><div class="hd">DEFINITIONS</div><dl>
 <dt>Head (m)</dt><dd>Height difference between the mid-depth levels of the two reservoirs. Mid-depth level = (pit floor + rim level) ÷ 2.</dd>
