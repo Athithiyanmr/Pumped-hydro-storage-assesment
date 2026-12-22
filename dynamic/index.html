@@ -186,7 +186,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 .pgbar{display:flex;gap:4px;align-items:center;padding:5px 8px;background:var(--soft);border-top:1px solid var(--line)}
 
 /* charts */
-.charts{display:none;grid-template-columns:repeat(3,1fr);gap:10px;height:250px}.charts.open{display:grid}.charts .card{padding:6px;min-width:0}
+.charts{display:none;grid-template-columns:repeat(3,1fr);gap:10px;height:250px}.charts.open{display:grid}.charts .card{padding:8px 12px 6px 8px;min-width:0}
 
 /* user guide */
 #modal{position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:5000;display:none;overflow:auto;padding:20px}
@@ -415,7 +415,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 
 <dt>7. Map legend</dt><dd>In the layers button, <b>Elevation (colour relief)</b> tints the land by height; while it is on, a box at the bottom left shows the elevation under the cursor (about 30 m resolution, metres above sea level). <b>Roads</b> shows the roads used for the crossing check. Click <b>ⓘ Legend</b> at the bottom right of the map to show or hide the legend. Use the layers button at the top right of the map to switch the basemap (hybrid satellite with labels, satellite only, street, terrain) and to show or hide the district boundaries.</dd>
 
-<dt>8. Charts</dt><dd>Click <b>Show Charts</b> in the top bar to open three charts. The first shows the energy available at each LCOE, with the number of pairs written above each bar; pairs with no pump / turbine match are in the grey <b>No LCOE</b> bar. The second shows the average LCOE (weighted by energy) in each D/H range, again with the number of pairs above each bar. The third shows energy and number of pairs against head. Click it again to hide them.</dd>
+<dt>8. Charts</dt><dd>Click <b>Show Charts</b> in the top bar to open three charts. The first shows the energy available at each LCOE, with the number of pairs written above each bar; pairs with no pump / turbine match are in the grey <b>No LCOE</b> bar. The second shows the average LCOE (weighted by energy) in each D/H range, again with the number of pairs above each bar. The third shows the energy in each head range, with the number of pairs above each bar. Click it again to hide them.</dd>
 
 <dt>9. Export</dt><dd><b>⬇ CSV</b> in the Ranked Pairs toolbar downloads the ranked pairs (including the mid-depth levels, the upper and lower village, reservoir status, the selected machines and capital cost per kW).</dd>
 </dl></div>
@@ -1310,41 +1310,42 @@ function popup(){
 
 // ================= CHARTS =================
 const charts = {};
-function mkChart(id, title, xTitle){
-  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily; Chart.defaults.color = '#475569';
-  return new Chart($(id), {data:{labels:[], datasets:[
-    {type:'bar', label:'Energy', data:[], backgroundColor:'#B45309', yAxisID:'y', order:2},
-    {type:'line', label:'No. of Pairs', data:[], borderColor:'#0F766E', backgroundColor:'#0F766E', borderWidth:2.5, pointRadius:3, yAxisID:'y1', order:1}]},
-    options:{responsive:true, maintainAspectRatio:false, animation:false,
-      plugins:{title:{display:false}, legend:{position:'top', labels:{boxWidth:12}}},
-      scales:{x:{title:{display:true, text:xTitle}, ticks:{maxRotation:0, autoSkipPadding:8, font:{size:10}}},
-        y:{beginAtZero:true, title:{display:true, text:'Energy (' + unit() + ')'}},
-        y1:{beginAtZero:true, position:'right', grid:{drawOnChartArea:false}, title:{display:true, text:'Pairs'}}}}});
-}
-// charts 1 and 2: bars with the number of pairs written above each one
-// chart 1 = energy at each LCOE, chart 2 = average LCOE in each D/H range (the average is also written inside the bar)
+// one look for all charts: same fonts, axis lines, bar shape and tooltip; colours match the summary cards
+Chart.defaults.font.family = getComputedStyle(document.body).fontFamily; Chart.defaults.font.size = 11; Chart.defaults.color = '#5B6672';
+const CH = {ink:'#1E293B', line:'#CBD5D1', grid:'#EBEFED', energy:'#B45309', lcoe:'#0369A1', none:'#94A3B8'};
+// every chart: bars with the number of pairs written above each one
+// chart 1 = energy at each LCOE, chart 2 = average LCOE in each D/H range (the average is also written inside the bar), chart 3 = energy in each head range
 const pairsTxt = n => fmt(n) + (n === 1 ? ' pair' : ' pairs');
 const barCounts = {id:'barCounts', afterDatasetsDraw(ch){
-  const g = ch.ctx; g.save(); g.font = '600 11px ' + Chart.defaults.font.family; g.fillStyle = '#1E293B'; g.textAlign = 'center'; g.textBaseline = 'bottom';
+  const g = ch.ctx; g.save(); g.font = '600 11px ' + Chart.defaults.font.family; g.fillStyle = CH.ink; g.strokeStyle = '#fff'; g.lineWidth = 4; g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'bottom';
+  const put = (t, x, y) => { g.strokeText(t, x, y); g.fillText(t, x, y); };   // white edge keeps the grid lines out of the text
   const bars = ch.getDatasetMeta(0).data, bins = ch.$bins || [];
   const wide = bars.length < 2 || bins.every(k => g.measureText(pairsTxt(k.n)).width + 3 <= bars[1].x - bars[0].x);   // narrow slots: "pairs" on its own line under the number
   const base = ch.chartArea.bottom, vals = ch.data.datasets[0].data;
   bars.forEach((b,i) => { const k = bins[i]; if (!k || !k.n) return;
     const top = (vals[i] == null ? base : b.y) - 3;
-    if (wide) g.fillText(pairsTxt(k.n), b.x, top);
-    else pairsTxt(k.n).split(' ').forEach((w,j) => g.fillText(w, b.x, top - (1-j)*12));
-    if (k.inBar && base - b.y > 22 && g.measureText(k.inBar).width + 4 <= b.width){ g.fillStyle = '#fff'; g.fillText(k.inBar, b.x, b.y + 18); g.fillStyle = '#1E293B'; } });
+    if (wide) put(pairsTxt(k.n), b.x, top);
+    else pairsTxt(k.n).split(' ').forEach((w,j) => put(w, b.x, top - (1-j)*12));
+    if (k.inBar && base - b.y > 22 && g.measureText(k.inBar).width + 4 <= b.width){ g.fillStyle = '#fff'; g.fillText(k.inBar, b.x, b.y + 18); g.fillStyle = CH.ink; } });
   g.restore();
 }};
+// x labels go on two lines (100– / 200) in every slot when two neighbours would touch
+function tickLabel(v, i){
+  const L = this.chart.data.labels, g = this.chart.ctx; g.save(); g.font = '10px ' + Chart.defaults.font.family;
+  const w = L.map(l => g.measureText(l).width), tight = w.some((x,j) => j && (x + w[j-1])/2 + 3 > (this.chart.width - 66)/L.length); g.restore();
+  return tight ? L[i].replace('–', '–\n').replace('No ', 'No\n').split('\n') : L[i];
+}
 function mkBarChart(id, xTitle, yTitle, lines){
-  return new Chart($(id), {type:'bar', plugins:[barCounts], data:{labels:[], datasets:[{label:'Energy', data:[], backgroundColor:[], borderRadius:4, maxBarThickness:48}]},
-    options:{responsive:true, maintainAspectRatio:false, animation:false, layout:{padding:{top:16}}, interaction:{mode:'index', intersect:false},
+  return new Chart($(id), {type:'bar', plugins:[barCounts], data:{labels:[], datasets:[{label:'Energy', data:[], backgroundColor:[], borderRadius:4, maxBarThickness:44, categoryPercentage:.8, barPercentage:.9}]},
+    options:{responsive:true, maintainAspectRatio:false, animation:false, layout:{padding:{top:24}}, interaction:{mode:'index', intersect:false},
       plugins:{legend:{display:false}, title:{display:false},
-        tooltip:{displayColors:false, callbacks:{
+        tooltip:{displayColors:false, backgroundColor:'#0F172A', padding:9, cornerRadius:6, bodySpacing:3, callbacks:{
           title:it => it[0].chart.$bins[it[0].dataIndex].tip,
           label:it => lines(it.chart.$bins[it.dataIndex], it.chart)}}},
-      scales:{x:{grid:{display:false}, title:{display:true, text:xTitle}, ticks:{maxRotation:0, autoSkip:false, font:{size:10}}},
-        y:{beginAtZero:true, grace:'12%', title:{display:true, text:yTitle}}}}});
+      scales:{
+        x:{grid:{display:false}, border:{color:CH.line}, title:{display:true, text:xTitle, color:CH.ink, font:{weight:'600'}, padding:{top:4}}, ticks:{maxRotation:0, autoSkip:false, font:{size:10}, callback:tickLabel}},
+        y:{beginAtZero:true, grace:'12%', grid:{color:CH.grid, drawTicks:false}, border:{display:false}, ticks:{maxTicksLimit:6, padding:6}, title:{display:true, text:yTitle, color:CH.ink, font:{weight:'600'}},
+          afterFit:ax => { ax.width = Math.max(ax.width, 58); }}}}});   // same left margin in every chart
 }
 const mkBin = (bins, label, tip) => { const k = {label, tip, e:0, n:0, wL:0, mn:Infinity, mx:-Infinity, tech:new Set()}; bins.push(k); return k; };
 const putBin = (k, p) => { k.e += p.E; k.n++; if (p.best){ k.wL += p.lcoe*p.E; k.mn = Math.min(k.mn, p.lcoe); k.mx = Math.max(k.mx, p.lcoe); k.tech.add([...new Set([p.best.combo.pump, p.best.combo.turbine])].join('\n')); } };
@@ -1375,7 +1376,7 @@ function lcoeBins(items){
 function renderLcoe(ch, items){
   const f = UF[unit()], bins = ch.$bins = lcoeBins(items), ds = ch.data.datasets[0];
   ch.$tot = bins.reduce((s,k) => s + k.e, 0);
-  ch.data.labels = bins.map(k => k.label); ds.data = bins.map(k => k.e*f); ds.backgroundColor = bins.map(k => k.none ? '#94A3B8' : '#B45309');
+  ch.data.labels = bins.map(k => k.label); ds.data = bins.map(k => k.e*f); ds.backgroundColor = bins.map(k => k.none ? CH.none : CH.energy);
   ch.options.scales.y.title.text = 'Energy (' + unit() + ')'; ch.update();
   ch.canvas.setAttribute('role', 'img');
   ch.canvas.setAttribute('aria-label', 'Energy by LCOE in ₹/kWh. ' + bins.map(k => k.label + ': ' + fmtEK(k.e) + ', ' + pairsTxt(k.n)).join('; '));
@@ -1386,25 +1387,27 @@ function renderDh(ch, items){
   rangeBins(bins, items.filter(p => p.lcoe != null), p => p.dh, 1, (a,b) => b == null ? 'D/H ' + a + ' or more' : 'D/H ' + a + ' to under ' + b);
   noLcoeBin(bins, items.filter(p => p.lcoe == null));
   bins.forEach(k => { k.avg = k.n && !k.none ? k.wL/k.e : null; k.inBar = k.avg == null ? '' : fmt(k.avg, 1); });
-  ch.data.labels = bins.map(k => k.label); ds.data = bins.map(k => k.avg); ds.backgroundColor = '#0369A1'; ch.update();
+  ch.data.labels = bins.map(k => k.label); ds.data = bins.map(k => k.avg); ds.backgroundColor = CH.lcoe; ch.update();
   ch.canvas.setAttribute('role', 'img');
   ch.canvas.setAttribute('aria-label', 'Average LCOE in ₹/kWh by D/H ratio. ' + bins.filter(k => k.n).map(k => k.label + ': ' + (k.avg == null ? '' : '₹' + fmt(k.avg,2) + ', ') + pairsTxt(k.n)).join('; '));
 }
-charts.c1 = mkBarChart('c1', 'LCOE (₹/kWh)', 'Energy', (k, ch) => ['Energy: ' + fmtEK(k.e) + ' (' + fmt(k.e/ch.$tot*100, 1) + '% of total)', 'Number of pairs: ' + fmt(k.n)].concat(k.tech.size === 1 ? [...k.tech][0].split('\n') : []));
-charts.c2 = mkBarChart('c2', 'D/H Ratio (distance ÷ head)', 'Average LCOE (₹/kWh)', k => (k.avg == null ? [] : ['Average LCOE: ₹' + fmt(k.avg,2) + ' / kWh', 'Lowest to highest: ₹' + fmt(k.mn,2) + ' to ₹' + fmt(k.mx,2)]).concat('Number of pairs: ' + fmt(k.n), 'Energy: ' + fmtEK(k.e)));
-charts.c3 = mkChart('c3','Head vs. Energy & Pairs','Head (m)');
-function bin(ch, items, getX){
-  const f = UF[unit()], xs = items.map(getX), mn = Math.min(...xs), mx = Math.max(...xs);
-  const n = (mx-mn<1e-9) ? 1 : 7, step = Math.max(mx-mn,1e-6)/n, e = Array(n).fill(0), c = Array(n).fill(0);
-  items.forEach(p => { const i = Math.min(n-1, Math.floor((getX(p)-mn)/step)); e[i] += p.E*f; c[i]++; });
-  const dd = step<0.1 ? 2 : step<10 ? 1 : 0;
-  ch.data.labels = e.map((_,i) => n===1 ? fmt(mn,dd) : fmt(mn+i*step,dd)+'–'+fmt(mn+(i+1)*step,dd));
-  ch.data.datasets[0].data = e; ch.data.datasets[0].label = 'Energy ('+unit()+')'; ch.data.datasets[1].data = c;
-  ch.options.scales.y.title.text = 'Energy ('+unit()+')'; ch.update();
+// energy in each head range (every pair has a head, so there is no "No LCOE" entry here)
+function renderHead(ch, items){
+  const f = UF[unit()], bins = ch.$bins = [], ds = ch.data.datasets[0];
+  rangeBins(bins, items, p => p.H, 1, (a,b) => b == null ? 'Head ' + a + ' m or more' : 'Head ' + a + ' to under ' + b + ' m');
+  ch.$tot = bins.reduce((s,k) => s + k.e, 0);
+  ch.data.labels = bins.map(k => k.label); ds.data = bins.map(k => k.e*f); ds.backgroundColor = CH.energy;
+  ch.options.scales.y.title.text = 'Energy (' + unit() + ')'; ch.update();
+  ch.canvas.setAttribute('role', 'img');
+  ch.canvas.setAttribute('aria-label', 'Energy by head in metres. ' + bins.filter(k => k.n).map(k => k.label + ': ' + fmtEK(k.e) + ', ' + pairsTxt(k.n)).join('; '));
 }
+const energyTip = (k, ch) => ['Energy: ' + fmtEK(k.e) + ' (' + fmt(k.e/ch.$tot*100, 1) + '% of total)', 'Number of pairs: ' + fmt(k.n)];
+charts.c1 = mkBarChart('c1', 'LCOE (₹/kWh)', 'Energy', (k, ch) => energyTip(k, ch).concat(k.tech.size === 1 ? [...k.tech][0].split('\n') : []));
+charts.c2 = mkBarChart('c2', 'D/H ratio (distance ÷ head)', 'Avg. LCOE (₹/kWh)', k => (k.avg == null ? [] : ['Average LCOE: ₹' + fmt(k.avg,2) + ' / kWh', 'Lowest to highest: ₹' + fmt(k.mn,2) + ' to ₹' + fmt(k.mx,2)]).concat('Number of pairs: ' + fmt(k.n), 'Energy: ' + fmtEK(k.e)));
+charts.c3 = mkBarChart('c3', 'Head (m)', 'Energy', energyTip);
 function renderCharts(){
-  if (!cur.length){ ['c1','c2'].forEach(k => { charts[k].$bins = []; charts[k].canvas.setAttribute('aria-label', 'No pairs to show'); }); Object.values(charts).forEach(c => { c.data.labels = []; c.data.datasets.forEach(d => d.data = []); c.update(); }); return; }
-  renderLcoe(charts.c1, cur); renderDh(charts.c2, cur); bin(charts.c3, cur, p => p.H);
+  if (!cur.length){ Object.values(charts).forEach(c => { c.$bins = []; c.canvas.setAttribute('aria-label', 'No pairs to show'); c.data.labels = []; c.data.datasets.forEach(d => d.data = []); c.update(); }); return; }
+  renderLcoe(charts.c1, cur); renderDh(charts.c2, cur); renderHead(charts.c3, cur);
 }
 
 // ================= EXPORT / CONTROLS =================
