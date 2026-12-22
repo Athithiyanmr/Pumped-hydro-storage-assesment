@@ -1326,14 +1326,16 @@ const pairsTxt = n => fmt(n) + (n === 1 ? ' pair' : ' pairs');
 const barCounts = {id:'barCounts', afterDatasetsDraw(ch){
   const g = ch.ctx; g.save(); g.font = '600 11px ' + Chart.defaults.font.family; g.fillStyle = '#1E293B'; g.textAlign = 'center'; g.textBaseline = 'bottom';
   const bars = ch.getDatasetMeta(0).data, bins = ch.$bins || [];
-  const wide = bars.length < 2 || bins.every(k => g.measureText(pairsTxt(k.n)).width + 3 <= bars[1].x - bars[0].x);   // narrow slots: the number alone
-  bars.forEach((b,i) => { const k = bins[i]; if (k && k.n) g.fillText(wide ? pairsTxt(k.n) : fmt(k.n), b.x, b.y - 3); });
+  const wide = bars.length < 2 || bins.every(k => g.measureText(pairsTxt(k.n)).width + 3 <= bars[1].x - bars[0].x);   // narrow slots: "pairs" on its own line under the number
+  bars.forEach((b,i) => { const k = bins[i]; if (!k || !k.n) return;
+    if (wide) g.fillText(pairsTxt(k.n), b.x, b.y - 3);
+    else pairsTxt(k.n).split(' ').forEach((w,j) => g.fillText(w, b.x, b.y - 3 - (1-j)*12)); });
   g.restore();
 }};
 function mkLcoeChart(id){
   return new Chart($(id), {type:'bar', plugins:[barCounts], data:{labels:[], datasets:[{label:'Energy', data:[], backgroundColor:[], borderRadius:4, maxBarThickness:48}]},
-    options:{responsive:true, maintainAspectRatio:false, animation:false, interaction:{mode:'index', intersect:false},
-      plugins:{legend:{display:false}, title:{display:true, text:'Energy vs. LCOE, with number of pairs', color:'#1E293B', font:{size:12, weight:'600'}, padding:{top:2, bottom:6}},
+    options:{responsive:true, maintainAspectRatio:false, animation:false, layout:{padding:{top:16}}, interaction:{mode:'index', intersect:false},
+      plugins:{legend:{display:false}, title:{display:false},
         tooltip:{displayColors:false, callbacks:{
           title:it => it[0].chart.$bins[it[0].dataIndex].tip,
           label:it => { const k = it.chart.$bins[it.dataIndex]; return ['Energy: ' + fmtEK(k.e) + ' (' + fmt(k.e/it.chart.$tot*100, 1) + '% of total)', 'Number of pairs: ' + fmt(k.n)].concat(k.tech.size === 1 ? [...k.tech][0].split('\n') : []); }}}},
