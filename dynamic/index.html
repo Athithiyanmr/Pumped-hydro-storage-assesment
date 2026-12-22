@@ -108,7 +108,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,th:focus-visible{o
 .vb:hover,tr.sel .vb{background:var(--accent);color:#fff}
 
 /* ---------- middle row ---------- */
-.mid{display:grid;grid-template-columns:minmax(0,1fr) minmax(510px,40%);gap:10px;height:660px}
+.mid{display:grid;grid-template-columns:minmax(0,1fr) minmax(460px,40%);gap:10px;height:660px}
 .col{display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .hd{background:var(--soft);padding:7px 12px;font-weight:800;font-size:11px;letter-spacing:.4px;color:var(--navy);border-bottom:1px solid var(--line)}
 .hd.mh{display:flex;align-items:center;gap:12px}
@@ -411,7 +411,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 
 <dt>5. Inspect a pair</dt><dd>Click a row (or its 📍 map button) in the Ranked Pairs table, or click a quarry on the map, to zoom to that pair. The map draws an arrow from the upper to the lower reservoir (the same order as the table), labelled with the head and distance. A panel under the map shows both reservoirs (status, village, usable volume, area) and the selected pump / turbine technology. A dash in the Status or Village row means no value is recorded. Hover over any quarry on the map to see its details. Click the <b>← Back</b> button next to the map title, or an empty part of the map, to clear the selection.</dd>
 
-<dt>6. Search and sort</dt><dd>Search by quarry ID above the table. Click any column header (pair, head, distance, D/H, roads crossed, energy, power, LCOE) to sort; click again to reverse. The # column shows the position in the current sort.</dd>
+<dt>6. Search and sort</dt><dd>Search by quarry ID above the table. Click any column header (pair, head, distance, D/H, energy, power, LCOE) to sort; click again to reverse. The # column shows the position in the current sort.</dd>
 
 <dt>7. Map legend</dt><dd>In the layers button, <b>Elevation (colour relief)</b> tints the land by height; while it is on, a box at the bottom left shows the elevation under the cursor (about 30 m resolution, metres above sea level). <b>Roads</b> shows the roads used for the crossing check. Click <b>ⓘ Legend</b> at the bottom right of the map to show or hide the legend. Use the layers button at the top right of the map to switch the basemap (hybrid satellite with labels, satellite only, street, terrain) and to show or hide the district boundaries.</dd>
 
@@ -431,7 +431,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 <dt>Village</dt><dd>The village in which the reservoir lies, taken from the village boundary layer and stored in the pair and quarry data. Shown in the pair panel and the CSV export.</dd>
 <dt>Distance</dt><dd>Shortest horizontal edge-to-edge distance between the two reservoir outlines. Outlines that touch or overlap (under 1 m) are not paired.</dd>
 <dt>One pair per quarry</dt><dd>All pairs that meet the values are ranked by the priority (default: highest energy). Going down the list, a pair is kept only if neither quarry is already in a kept pair.</dd>
-<dt>Road crossing</dt><dd>Whether the straight line between the two reservoirs may cross a road. Major roads are national and state highways and major district roads. Local roads are village, town and residential roads. Quarry tracks, private access roads and footpaths are ignored. The Roads column counts the roads crossed; the two sides of a divided road count as one. Road data: © OpenStreetMap contributors, Overture Maps Foundation. Small rural roads can be missing from it, and a real pipe route need not be straight, so check shortlisted pairs on site.</dd>
+<dt>Road crossing</dt><dd>Whether the straight line between the two reservoirs may cross a road. Major roads are national and state highways and major district roads. Local roads are village, town and residential roads. Quarry tracks, private access roads and footpaths are ignored. The CSV export lists how many major and local roads each pair crosses; the two sides of a divided road count as one. Road data: © OpenStreetMap contributors, Overture Maps Foundation. Small rural roads can be missing from it, and a real pipe route need not be straight, so check shortlisted pairs on site.</dd>
 <dt>Volume match (%)</dt><dd>(Smaller usable volume ÷ larger usable volume) × 100.</dd>
 <dt>D/H</dt><dd>Distance ÷ head: metres of waterway needed for each metre of head. Lower is better: a lower D/H means a shorter penstock for the same head.</dd>
 <dt>Energy</dt><dd>The energy stored by lifting water from the lower to the upper reservoir. It is a theoretical value, before pump and turbine losses, so the electricity returned to the grid is lower.</dd>
@@ -472,7 +472,7 @@ const UF = {kWh:1000, MWh:1, GWh:0.001}, UD = {kWh:1, MWh:2, GWh:4}, PU = {kWh:'
 const COL = {up:'#0284C7', lo:'#D97706', both:'#A78BFA', link:'#8B4513'};
 
 // sorting: click a column header (first click uses the default direction, second click reverses)
-const DEF_DIR = {up:1, H:-1, D:1, dh:1, rx:1, E:-1, P:-1, lcoe:1};
+const DEF_DIR = {up:1, H:-1, D:1, dh:1, E:-1, P:-1, lcoe:1};
 let sortField = 'E', sortDir = -1;
 const cmp = (a,b) => {
   const x = a[sortField], y = b[sortField];
@@ -873,7 +873,6 @@ function roadCrossings(G, a, b){
 }
 // rule: 'none' = cross no road, 'nomajor' = local roads are fine, 'any' = no limit. Without road data nothing is left out.
 const roadOK = (r, rule) => !r || rule === 'any' || (r.major === 0 && (rule === 'nomajor' || r.local === 0));
-const roadTxt = p => p.rx == null ? 'No road data' : p.rx === 0 ? 'No road crossed' : [p.rMajor && p.rMajor + ' major', p.rLocal && p.rLocal + ' local'].filter(Boolean).join(', ') + ' road' + (p.rx > 1 ? 's' : '') + ' crossed';
 const PRIO = {E:(x, y) => y.E - x.E, H:(x, y) => y.H - x.H || y.E - x.E, dh:(x, y) => x.dh - y.dh || y.E - x.E, match:(x, y) => y.match - x.match || y.E - x.E};
 const PRIO_TXT = {E:'highest energy first', H:'highest head first', dh:'lowest D/H first', match:'best volume match first'};
 function pairGroup(G, P){
@@ -926,7 +925,7 @@ function runPairing(P){
 // one pair record, shared by the live pairing and the pre-computed pairs file
 function mkPair(o){
   const p = o; p.key = p.up + '|' + p.lo; p.pv = Math.min(p.uv, p.lv); p.dh = p.D/p.H;
-  p.rMajor = p.road ? p.road.major : null; p.rLocal = p.road ? p.road.local : null; p.rx = p.road ? p.rMajor + p.rLocal : null;   // roads crossed (null = no road data)
+  p.rMajor = p.road ? p.road.major : null; p.rLocal = p.road ? p.road.local : null;   // roads crossed, for the CSV (null = no road data)
   if (p.match == null){ const mx = Math.max(p.uv, p.lv); p.match = mx > 0 ? p.pv/mx : 0; }
   p.E = RHO_G*p.H*p.pv; p.P = p.E/HOURS; p.valid = validCombos(p.H); return p;
 }
@@ -1235,8 +1234,8 @@ function renderTable(){
   // header: name (with a sort arrow, space kept so columns do not shift) on the first line, unit on the second
   const th = (fld, label, u) => `<th class="sortable${sortField===fld?' on':''}" data-f="${fld}" tabindex="0" aria-sort="${sortField===fld ? (sortDir<0?'descending':'ascending') : 'none'}" title="Click to sort">${label}<i class="ar">${sortField===fld ? (sortDir<0?'▼':'▲') : ''}</i><small class="hu">${u || ''}</small></th>`;
   const plain = (label, u) => `<th>${label}<small class="hu">${u || ''}</small></th>`;
-  $('tbl').innerHTML = '<table><thead><tr>' + plain('#') + th('up','Upper → Lower','') + th('H','Head','m') + th('D','Dist.','m') + th('dh','D/H','ratio') + th('rx','Roads','no.') + th('E','Energy',unit()) + th('P','Power',PU[unit()]) + th('lcoe','LCOE','₹/kWh') + plain('') + '</tr></thead><tbody>' +
-    rows.map(p => `<tr data-k="${p.key}" class="${selPair && selPair.key===p.key ? 'sel':''}"><td>${p.rank}</td><td title="Upper ${p.up}${p.upVil ? ' (' + p.upVil + ')' : ''}: usable ${fmt(p.uv)} m³&#10;Lower ${p.lo}${p.loVil ? ' (' + p.loVil + ')' : ''}: usable ${fmt(p.lv)} m³${p.upSt || p.loSt ? '&#10;Status — upper' + (stTxt(p.upSt) || ' · unknown') + ', lower' + (stTxt(p.loSt) || ' · unknown') : ''}">${p.up} → ${p.lo}</td><td>${fmt(p.H,1)}</td><td>${fmt(p.D)}</td><td>${fmt(p.dh,1)}</td><td title="${roadTxt(p)}">${fmt(p.rx)}</td><td style="color:var(--energy)">${fmt(p.E*f,d)}</td><td style="color:var(--power)">${fmt(p.E*f/HOURS,d)}</td><td style="color:var(--lcoe)">${p.lcoe == null ? '-' : fmt(p.lcoe,2)}</td><td><button class="vb" title="Show this pair on the map" aria-label="Show pair ${p.up} to ${p.lo} on the map"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button></td></tr>`).join('') +
+  $('tbl').innerHTML = '<table><thead><tr>' + plain('#') + th('up','Upper → Lower','') + th('H','Head','m') + th('D','Dist.','m') + th('dh','D/H','ratio') + th('E','Energy',unit()) + th('P','Power',PU[unit()]) + th('lcoe','LCOE','₹/kWh') + plain('') + '</tr></thead><tbody>' +
+    rows.map(p => `<tr data-k="${p.key}" class="${selPair && selPair.key===p.key ? 'sel':''}"><td>${p.rank}</td><td title="Upper ${p.up}${p.upVil ? ' (' + p.upVil + ')' : ''}: usable ${fmt(p.uv)} m³&#10;Lower ${p.lo}${p.loVil ? ' (' + p.loVil + ')' : ''}: usable ${fmt(p.lv)} m³${p.upSt || p.loSt ? '&#10;Status — upper' + (stTxt(p.upSt) || ' · unknown') + ', lower' + (stTxt(p.loSt) || ' · unknown') : ''}">${p.up} → ${p.lo}</td><td>${fmt(p.H,1)}</td><td>${fmt(p.D)}</td><td>${fmt(p.dh,1)}</td><td style="color:var(--energy)">${fmt(p.E*f,d)}</td><td style="color:var(--power)">${fmt(p.E*f/HOURS,d)}</td><td style="color:var(--lcoe)">${p.lcoe == null ? '-' : fmt(p.lcoe,2)}</td><td><button class="vb" title="Show this pair on the map" aria-label="Show pair ${p.up} to ${p.lo} on the map"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button></td></tr>`).join('') +
     '</tbody></table>' + (list.length ? '' : '<div style="padding:16px;color:var(--muted);font-weight:700">' + (DISTRICTS[curD] && DISTRICTS[curD].ready ? 'No pairs match the active criteria.' : 'No data yet for ' + curD + '. Select Kollam to view results.') + '</div>');
   $('pInfo').textContent = list.length ? `Showing ${s+1}–${s+rows.length} of ${fmt(list.length)}` : '';
   $('pF').disabled = $('pP').disabled = page<=0; $('pN').disabled = $('pL').disabled = page>=pages-1;
