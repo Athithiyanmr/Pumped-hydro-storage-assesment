@@ -125,7 +125,7 @@ Coordinates should be lon/lat (EPSG:4326). The app also detects and converts Web
 
 ## Road crossings (`dynamic/` version)
 
-`dynamic/index.html` checks whether the straight line between two reservoirs crosses a road. The **Road constraint** dropdown offers *No roads crossed* (default), *Minor roads allowed* and *No constraint*. Tracks, private access roads and footpaths are ignored.
+`dynamic/index.html` checks whether the straight line between two reservoirs crosses a road. The **Road constraint** dropdown offers *Avoid all roads* (default), *Avoid major roads only* and *Ignore roads*. Tracks, private access roads and footpaths are ignored.
 
 The roads come from `dynamic/data/<district>/roads.geojson`, made once per district (© OpenStreetMap contributors, Overture Maps Foundation, ODbL). Without this file the check is switched off for that district.
 

@@ -32,7 +32,7 @@ header h1 .sm{display:none}
 .logo img{height:42px;width:auto;display:block}
 
 /* ---------- layout: pairing sidebar (left) + results workspace (right) ---------- */
-main{padding:10px 12px;display:grid;grid-template-columns:310px minmax(0,1fr);gap:10px;align-items:start}
+main{padding:10px 12px;display:grid;grid-template-columns:330px minmax(0,1fr);gap:10px;align-items:start}
 main>*,.work>*,.kpis>*,.mid>*{min-width:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 1px 3px rgba(15,23,42,.05)}
 
@@ -356,7 +356,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 <div class="p"><label for="usable">Usable share</label><input id="usable" data-d="80" data-pre="" data-unit="% of pit"></div>
 <div class="p"><label for="one">Quarry use</label><label class="chk" style="margin-top:3px"><input type="checkbox" id="one" checked>One pair each</label></div>
 </div>
-<div class="pgrid rules"><div class="p"><label for="prio">Priority</label><select id="prio"><option value="E">Highest energy first</option><option value="dh">Lowest D/H first</option></select></div><div class="p"><label for="stf">Status</label><select id="stf"><option value="any">All quarries</option><option value="aband">Abandoned only</option></select></div><div class="p"><label for="road">Road constraint</label><select id="road"><option value="none">No roads crossed</option><option value="nomajor">Minor roads allowed</option><option value="any">No constraint</option></select></div></div>
+<div class="pgrid rules"><div class="p"><label for="prio">Priority</label><select id="prio"><option value="E">Highest energy first</option><option value="dh">Lowest D/H first</option></select></div><div class="p"><label for="stf">Status</label><select id="stf"><option value="any">All quarries</option><option value="aband">Abandoned only</option></select></div><div class="p"><label for="road">Road constraint</label><select id="road"><option value="none">Avoid all roads</option><option value="nomajor">Avoid major roads only</option><option value="any">Ignore roads</option></select></div></div>
 <div class="btns"><button class="b" id="bReset" title="Restore the default pairing values"><svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reset to default pairing</button></div>
 </section>
 
@@ -409,7 +409,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 <div class="card gc"><div class="hd">HOW TO USE</div><dl>
 <dt>1. Choose a district and unit</dt><dd>Pick a district from the dropdown, or click it on the map. Choose <b>All Kerala</b> to combine every district that has data: the state boundary is outlined and the totals cover all those districts. Districts marked "yet to be added" show a "no data" message; choose Kollam to return. Use the unit dropdown to show energy in kWh, MWh or GWh (power follows: kW, MW, GW).</dd>
 
-<dt>2. Set the pairing parameters</dt><dd>The <b>Pairing parameters</b> panel on the left pairs the quarries live, in your browser. Head, Usable volume (each reservoir), Distance, Volume match, <b>D/H min</b> and <b>D/H max</b> (leave max empty for no limit) and the <b>Usable share</b> of each pit are editable. Type a value and the quarries are paired again within a moment. By default each quarry is used in <b>one pair</b> only, giving priority to the pair with the <b>highest energy</b>; untick <b>One pair each</b> to see every possible pair, or change the priority. <b>Road constraint</b> sets whether the line between the two reservoirs may cross a road: no roads crossed (default), minor roads allowed, or no constraint. Values you changed are highlighted. <b>Reset to default pairing</b> restores the defaults (head ≥ 2 m, volume ≥ 100 m³, distance ≤ 5 km, volume match ≥ 50 %, D/H 0 to no limit, usable share 80 %, no roads crossed).</dd>
+<dt>2. Set the pairing parameters</dt><dd>The <b>Pairing parameters</b> panel on the left pairs the quarries live, in your browser. Head, Usable volume (each reservoir), Distance, Volume match, <b>D/H min</b> and <b>D/H max</b> (leave max empty for no limit) and the <b>Usable share</b> of each pit are editable. Type a value and the quarries are paired again within a moment. By default each quarry is used in <b>one pair</b> only, giving priority to the pair with the <b>highest energy</b>; untick <b>One pair each</b> to see every possible pair, or change the priority. <b>Road constraint</b> sets whether the line between the two reservoirs may cross a road: avoid all roads (default), avoid major roads only, or ignore roads. Values you changed are highlighted. <b>Reset to default pairing</b> restores the defaults (head ≥ 2 m, volume ≥ 100 m³, distance ≤ 5 km, volume match ≥ 50 %, D/H 0 to no limit, usable share 80 %, avoid all roads).</dd>
 
 <dt>3. LCOE assumptions</dt><dd>The <b>LCOE assumptions</b> panel shows Pumping hours, Discharge hours, Reservoir cost, Charging cost, Project life (n) and Annual cycles. They change the LCOE, not the pairing; Discharge hours also sets the Power totals. A badge shows how many differ from their defaults. <b>Reset</b> restores only the pairing values.</dd>
 
