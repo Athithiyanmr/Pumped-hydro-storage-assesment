@@ -1,41 +1,41 @@
 pair,upper,lower,head_m,usable_m3,combination,pump,turbine,gen_kW,motor_kW,annual_kWh,round_trip,capex,lcoe
-40,KLMQ-072,KLMQ-067,4.78,342.0,,,,,,,,,
-33,KLMQ-049,KLMQ-054,40.77,549.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,5.921,16.912,10124.436,0.35,540818.719,16.454
-39,KLMQ-090,KLMQ-088,5.66,557.0,,,,,,,,,
-35,KLMQ-013,KLMQ-022,27.74,485.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,3.559,10.166,6085.636,0.35,325077.458,16.454
-37,KLMQ-026,KLMQ-020,11.56,667.0,3,Centrifugal pump (single-stage),Crossflow turbine,2.25,5.826,3846.749,0.386,287300.798,18.72
-31,KLMQ-096,KLMQ-098,29.19,881.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,6.803,19.431,11632.359,0.35,621367.684,16.454
-32,KLMQ-115,KLMQ-055,38.82,648.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,6.654,19.007,11378.587,0.35,607811.897,16.454
-22,KLMQ-052,KLMQ-064,58.95,1010.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,15.75,44.988,26931.651,0.35,1438612.543,16.454
-25,KLMQ-105,KLMQ-018,41.15,1171.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,12.746,36.41,21796.388,0.35,1164301.331,16.454
-29,KLMQ-074,KLMQ-083,23.95,1203.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,7.621,21.77,13032.536,0.35,696161.184,16.454
-24,KLMQ-087,KLMQ-084,44.06,1259.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,14.673,41.914,25091.58,0.35,1340321.186,16.454
-38,KLMQ-027,KLMQ-028,6.02,946.0,3,Centrifugal pump (single-stage),Crossflow turbine,1.662,4.303,2841.174,0.386,212197.759,18.72
-26,KLMQ-032,KLMQ-014,30.01,1402.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,11.13,31.791,19031.446,0.35,1016606.0,16.454
-28,KLMQ-040,KLMQ-108,18.27,1593.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,7.699,21.991,13164.735,0.35,703222.864,16.454
-30,KLMQ-101,KLMQ-100,14.25,1827.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,6.887,19.672,11776.363,0.35,629060.001,16.454
-21,KLMQ-056,KLMQ-061,24.48,2444.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,15.826,45.207,27062.655,0.35,1445610.435,16.454
-13,KLMQ-047,KLMQ-043,49.06,2846.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,36.934,105.501,63156.816,0.35,3373658.346,16.454
-36,KLMQ-042,KLMQ-011,3.89,2790.0,35,Reversible Archimedes screw,Reversible Archimedes screw,2.955,8.201,5053.598,0.36,1907171.734,61.861
-20,KLMQ-092,KLMQ-091,20.78,3270.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,17.974,51.344,30736.264,0.35,1641844.246,16.454
-11,KLMQ-051,KLMQ-059,72.93,3277.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,63.219,180.582,108103.671,0.35,5774592.126,16.454
-34,KLMQ-068,KLMQ-063,7.78,2149.0,3,Centrifugal pump (single-stage),Crossflow turbine,4.878,12.633,8341.154,0.386,622972.932,18.72
-27,KLMQ-116,KLMQ-113,9.49,3983.0,3,Centrifugal pump (single-stage),Crossflow turbine,11.028,28.561,18857.61,0.386,1408411.893,18.72
-9,KLMQ-104,KLMQ-110,80.02,4119.0,7,Multistage centrifugal pump,Pelton turbine,110.266,256.373,188554.832,0.43,18207343.756,21.079
-17,KLMQ-037,KLMQ-003,25.06,3927.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,26.032,74.359,44514.321,0.35,2377829.044,16.454
-18,KLMQ-021,KLMQ-035,22.86,4222.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,25.53,72.927,43656.835,0.35,2332024.531,16.454
-3,KLMQ-114,KLMQ-112,114.07,5512.0,7,Multistage centrifugal pump,Pelton turbine,210.345,489.06,359689.679,0.43,34732568.687,21.079
-23,KLMQ-039,KLMQ-024,11.48,4966.0,3,Centrifugal pump (single-stage),Crossflow turbine,16.633,43.077,28441.909,0.386,2124231.126,18.72
-16,KLMQ-076,KLMQ-077,24.96,4294.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,28.351,80.984,48480.201,0.35,2589675.097,16.454
-15,KLMQ-048,KLMQ-041,28.94,4576.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,35.03,100.064,59902.139,0.35,3199802.711,16.454
-12,KLMQ-019,KLMQ-031,43.15,3662.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,41.799,119.397,71475.455,0.35,3818016.487,16.454
-7,KLMQ-099,KLMQ-097,58.47,6169.0,1,Centrifugal pump (single-stage),Pelton turbine,120.67,272.546,206345.589,0.443,16507464.74,18.492
-14,KLMQ-007,KLMQ-008,19.24,7234.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,36.817,105.166,62956.614,0.35,3362964.103,16.454
-8,KLMQ-045,KLMQ-111,40.69,8311.0,1,Centrifugal pump (single-stage),Pelton turbine,113.134,255.525,193458.715,0.443,15476526.169,18.492
-10,KLMQ-009,KLMQ-015,34.9,7944.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,73.338,209.487,125407.194,0.35,6698897.333,16.454
-19,KLMQ-073,KLMQ-070,8.67,8354.0,3,Centrifugal pump (single-stage),Crossflow turbine,21.131,54.728,36134.638,0.386,2698775.341,18.72
-1,KLMQ-095,KLMQ-085,67.71,14079.0,7,Multistage centrifugal pump,Pelton turbine,318.916,741.492,545345.77,0.43,52660002.517,21.079
-6,KLMQ-119,KLMQ-120,48.4,8340.0,1,Centrifugal pump (single-stage),Pelton turbine,135.04,305.003,230918.506,0.443,18473276.325,18.492
-2,KLMQ-036,KLMQ-046,41.34,17810.0,7,Multistage centrifugal pump,Pelton turbine,246.312,572.685,421193.556,0.43,40671542.582,21.079
-5,KLMQ-075,KLMQ-079,40.63,10018.0,1,Centrifugal pump (single-stage),Pelton turbine,136.169,307.553,232849.428,0.443,18627748.422,18.492
-4,KLMQ-053,KLMQ-062,22.2,25170.0,1,Centrifugal pump (single-stage),Pelton turbine,186.934,422.21,319656.483,0.443,25572236.026,18.492
+1,KLMQ-080,KLMQ-079,31.03,119142.0,,,,,,,,,
+2,KLMQ-095,KLMQ-086,66.98,48249.0,,,,,,,,,
+3,KLMQ-036,KLMQ-046,41.34,40908.0,,,,,,,,,
+4,KLMQ-099,KLMQ-097,65.56,18299.0,7,Multistage centrifugal pump,Pelton turbine,401.345,933.143,686299.414,0.43,66270852.119,21.079
+5,KLMQ-053,KLMQ-062,22.2,47072.0,19,Axial / mixed-flow pump,Pelton turbine,349.596,690.902,597809.692,0.506,59301341.258,20.137
+6,KLMQ-045,KLMQ-111,42.34,24180.0,7,Multistage centrifugal pump,Pelton turbine,342.498,796.322,585672.02,0.43,56554009.832,21.079
+7,KLMQ-017,KLMQ-024,27.67,28310.0,19,Axial / mixed-flow pump,Pelton turbine,262.06,517.905,448122.092,0.506,44452676.93,20.137
+8,KLMQ-114,KLMQ-112,114.91,5516.0,7,Multistage centrifugal pump,Pelton turbine,212.048,493.019,362601.343,0.43,35013726.492,21.079
+9,KLMQ-076,KLMQ-070,30.97,17098.0,1,Centrifugal pump (single-stage),Pelton turbine,177.149,400.11,302924.113,0.443,24233661.223,18.492
+10,KLMQ-089,KLMQ-087,17.38,23562.0,3,Centrifugal pump (single-stage),Crossflow turbine,119.475,309.424,204301.738,0.386,15258614.067,18.72
+11,KLMQ-119,KLMQ-067,45.02,8301.0,1,Centrifugal pump (single-stage),Pelton turbine,125.022,282.376,213787.954,0.443,17102847.321,18.492
+12,KLMQ-104,KLMQ-110,81.42,4119.0,7,Multistage centrifugal pump,Pelton turbine,112.195,260.858,191853.716,0.43,18525892.634,21.079
+13,KLMQ-009,KLMQ-015,34.88,8776.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,80.972,231.295,138462.089,0.35,7396252.861,16.454
+14,KLMQ-006,KLMQ-008,27.89,10363.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,76.453,218.387,130734.979,0.35,6983492.512,16.454
+15,KLMQ-042,KLMQ-014,17.65,15012.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,70.088,200.205,119850.832,0.35,6402092.208,16.454
+16,KLMQ-051,KLMQ-059,72.93,3277.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,63.219,180.582,108103.671,0.35,5774592.126,16.454
+17,KLMQ-028,KLMQ-041,47.3,4674.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,58.481,167.048,100001.758,0.35,5341810.879,16.454
+18,KLMQ-105,KLMQ-011,42.82,4158.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,47.097,134.531,80535.792,0.35,4301994.07,16.454
+19,KLMQ-081,KLMQ-074,28.47,5996.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,45.156,128.986,77215.925,0.35,4124656.16,16.454
+20,KLMQ-019,KLMQ-031,41.08,3824.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,41.554,118.697,71056.875,0.35,3795657.158,16.454
+21,KLMQ-047,KLMQ-043,49.06,3166.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,41.087,117.363,70258.074,0.35,3752987.465,16.454
+22,KLMQ-094,KLMQ-084,61.58,2475.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,40.316,115.162,68940.222,0.35,3682591.507,16.454
+23,KLMQ-026,KLMQ-048,26.12,4576.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,31.617,90.313,54065.096,0.35,2888004.382,16.454
+24,KLMQ-052,KLMQ-064,62.03,1565.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,25.679,73.351,43911.059,0.35,2345604.48,16.454
+25,KLMQ-021,KLMQ-035,20.34,4214.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,22.673,64.765,38770.667,0.35,2071019.267,16.454
+26,KLMQ-038,KLMQ-003,19.62,3771.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,19.571,55.905,33466.733,0.35,1787698.167,16.454
+27,KLMQ-056,KLMQ-061,25.54,2444.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,16.511,47.164,28234.486,0.35,1508206.312,16.454
+28,KLMQ-039,KLMQ-018,10.44,4966.0,3,Centrifugal pump (single-stage),Crossflow turbine,15.126,39.174,25865.29,0.386,1931792.069,18.72
+29,KLMQ-040,KLMQ-108,25.23,1593.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,10.632,30.369,18179.872,0.35,971117.288,16.454
+30,KLMQ-069,KLMQ-073,7.56,5210.0,3,Centrifugal pump (single-stage),Crossflow turbine,11.491,29.761,19650.321,0.386,1467616.831,18.72
+31,KLMQ-101,KLMQ-100,18.07,1827.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,8.733,24.945,14933.255,0.35,797692.226,16.454
+32,KLMQ-115,KLMQ-055,42.59,648.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,7.3,20.853,12483.617,0.35,666839.482,16.454
+33,KLMQ-049,KLMQ-054,41.79,549.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,6.069,17.336,10377.733,0.35,554349.136,16.454
+34,KLMQ-032,KLMQ-034,11.1,1938.0,3,Centrifugal pump (single-stage),Crossflow turbine,6.276,16.254,10732.154,0.386,801548.704,18.72
+35,KLMQ-068,KLMQ-063,6.77,2155.0,3,Centrifugal pump (single-stage),Crossflow turbine,4.256,11.024,7278.57,0.386,543612.091,18.72
+36,KLMQ-013,KLMQ-020,29.02,485.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,3.723,10.635,6366.444,0.35,340077.427,16.454
+37,KLMQ-091,KLMQ-098,2.66,3222.0,35,Reversible Archimedes screw,Reversible Archimedes screw,2.334,6.476,3990.746,0.36,1506063.105,61.861
+38,KLMQ-022,KLMQ-029,12.78,634.0,3,Centrifugal pump (single-stage),Crossflow turbine,2.364,6.122,4042.316,0.386,301907.065,18.72
+39,KLMQ-023,KLMQ-016,17.45,233.0,31,Pump As Turbine - single-stage centrifugal pump,Pump As Turbine - single-stage centrifugal pump,1.076,3.072,1839.116,0.35,98240.375,16.454
+40,KLMQ-090,KLMQ-088,5.63,557.0,,,,,,,,,
