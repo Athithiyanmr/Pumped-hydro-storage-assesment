@@ -146,7 +146,7 @@ Enable gzip for `.geojson` files to keep loading fast.
 - Depth below standing water, and digging after the elevation survey, are missing.
 - For shortlisted pairs, use a drone survey and measured water depths.
 
-**Kollam correction (December 2026).** The first Kollam volumes were too low for most quarries over 4,000 m². The total rose from 1.04 to 3.51 million m³. The likely cause is that the middle of larger pits was left out. The lowest elevations were corrected from the same run. The old and new values are in `docs/kollam-corrections/`. The dashboard uses the corrected values.
+**Kollam correction (December 2026).** The first Kollam volumes were too low for most quarries over 4,000 m². The total rose from 1.04 to 3.51 million m³. The likely cause is that the middle of larger pits was left out. The lowest elevations and the original ground levels (`ref_mean`) were corrected with the same method, so all three values now match the output of `scripts/earth_engine/quarry_volume.js`. The old and new values are in `docs/kollam-corrections/`. The dashboard uses the corrected values.
 
 ## Adding a district
 
