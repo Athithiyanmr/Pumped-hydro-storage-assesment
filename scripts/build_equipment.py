@@ -2,7 +2,7 @@
 """Build data/equipment.json from the PSH "Master Table" workbook (INR costs).
 
 Usage:
-  python3 build_equipment.py MASTER.xlsx --out data/equipment.json \
+  python3 scripts/build_equipment.py MASTER.xlsx --out data/equipment.json \
       --pairs data/kollam/pairs.geojson --report data/kollam/pairs_equipment.csv
 
 Inputs (column D) and the 35 combinations are read from the sheet, so edit the

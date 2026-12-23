@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 import build_equipment as b
 
-D = json.loads((Path(__file__).parent / "data/equipment.json").read_text(encoding="utf-8"))
+D = json.loads((Path(__file__).parents[1] / "data/equipment.json").read_text(encoding="utf-8"))
 
 def test_matches_sheet_example():
     """Sheet example: head 25 m, 17810 m3 -> 9 matches, best #1 at 18.4918 INR/kWh."""

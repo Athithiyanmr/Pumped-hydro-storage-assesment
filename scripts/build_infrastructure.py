@@ -10,9 +10,9 @@ Setup:
     pip install geopandas shapely requests
 
 Usage:
-    python build_infrastructure.py                    # whole Kerala (all 14 districts)
-    python build_infrastructure.py --district Kollam  # one district only (smaller file)
-    python build_infrastructure.py --buffer-km 10     # include infrastructure 10 km beyond the boundary
+    python3 scripts/build_infrastructure.py                    # whole Kerala (all 14 districts)
+    python3 scripts/build_infrastructure.py --district Kollam  # one district only (smaller file)
+    python3 scripts/build_infrastructure.py --buffer-km 10     # include infrastructure 10 km beyond the boundary
 
 Output (inside data/infrastructure/):
     power_lines.geojson   lines, with properties: power, voltage_kv, name, operator
@@ -30,7 +30,7 @@ import geopandas as gpd
 import requests
 from shapely.geometry import LineString, Point, Polygon
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 BOUNDARY = ROOT / "data" / "boundary.geojson"
 OUT_DIR = ROOT / "data" / "infrastructure"
 

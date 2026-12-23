@@ -37,21 +37,28 @@ Libraries are loaded from a public CDN: [Leaflet](https://leafletjs.com) (maps) 
 
 ```
 .
-├── index.html                  # the whole application
-├── README.md
-├── build_equipment.py          # Excel Master Table -> data/equipment.json (+ per-pair report)
-├── test_build_equipment.py
-├── gee/quarry_volume.js        # Google Earth Engine: quarry outlines -> volumes and levels
-├── build_roads.py              # OpenStreetMap roads for the dynamic version
-├── dynamic/                    # live-pairing version, with its own copy of the data
-└── data/
-    ├── equipment.json          # assumptions and combinations (generated)
-    ├── boundary.geojson        # all 14 Kerala districts (attribute: DISTRICT)
-    ├── phes.gif                # closed-loop PHES schematic
-    ├── avc-logo.svg | .png     # logo (SVG preferred for sharpness)
-    └── kollam/
-        ├── pairs.geojson       # candidate pairs with shortest-distance links
-        └── quarries.geojson    # quarry polygons
+├── index.html                      # main version: pre-computed pairs
+├── dynamic/index.html              # dynamic version: pairs are made live in the browser
+├── data/                           # shared by both versions
+│   ├── equipment.json              # assumptions and combinations (generated)
+│   ├── boundary.geojson            # all 14 Kerala districts (attribute: DISTRICT)
+│   ├── village.geojson             # villages, used by scripts/add_villages.py
+│   ├── infrastructure/             # power lines and substations (not used by the pages yet)
+│   ├── phes.gif, avc-logo.svg|png  # schematic and logo
+│   └── kollam/                     # one folder per district
+│       ├── quarries.geojson        # quarry outlines, volumes and levels
+│       ├── pairs.geojson           # pairs for the main version (generated from quarries.geojson)
+│       ├── pairs_equipment.csv     # best pump / turbine per pair (generated)
+│       └── roads.geojson           # roads for the dynamic version (generated)
+├── scripts/                        # run from the project folder, e.g. python3 scripts/build_pairs.py
+│   ├── earth_engine/quarry_volume.js   # quarry outlines -> volumes and levels
+│   ├── build_pairs.py              # quarries.geojson -> pairs.geojson
+│   ├── build_roads.py              # OpenStreetMap roads
+│   ├── build_equipment.py          # Excel Master Table -> data/equipment.json
+│   ├── build_infrastructure.py     # OpenStreetMap power lines and substations
+│   ├── add_villages.py             # adds village names to quarries and pairs
+│   └── test_build_equipment.py
+└── docs/kollam-corrections/        # old and new Kollam values (December 2026)
 ```
 
 ### Data fields
@@ -75,11 +82,11 @@ Libraries are loaded from a public CDN: [Leaflet](https://leafletjs.com) (maps) 
 | `quarry_uid` | Quarry ID (must match `upper_uid` / `lower_uid`) |
 | `is_duplicate` | Features marked `yes` are ignored |
 | `operating_`, `village` | Status and village (optional) |
-| `volume_m3` | Excavated volume (m³), before the 80% usable share. Needed by `dynamic/` |
-| `elev_min` | Lowest elevation inside the outline (m). Needed by `dynamic/` |
-| `ref_mean` | Mean original ground level over the pit (m). Needed by `dynamic/` |
+| `volume_m3` | Excavated volume (m³), before the 80% usable share. Needed to make the pairs |
+| `elev_min` | Lowest elevation inside the outline (m). Needed to make the pairs |
+| `ref_mean` | Mean original ground level over the pit (m). Needed to make the pairs |
 
-`dynamic/` makes the pairs in the browser from the last three fields and does not need `pairs.geojson`. The root version uses the pre-computed `pairs.geojson`.
+Both versions read the same files in `data/`. The dynamic version makes the pairs in the browser from the last three fields. The main version reads `pairs.geojson`, so run `scripts/build_pairs.py` whenever `quarries.geojson` changes.
 
 ## Run locally
 
@@ -90,7 +97,7 @@ cd path/to/this/folder
 python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000>.
+Then open <http://localhost:8000> for the main version or <http://localhost:8000/dynamic/> for the dynamic one. Start the server in the project folder, not inside `dynamic/`, because both versions share `data/`.
 
 ## Publish
 
@@ -104,27 +111,9 @@ rsync -av ./ user@your-server:/var/www/html/
 
 Enable gzip for `.geojson` files to keep loading fast.
 
-## Preparing data from Google Earth Engine
-
-Export the layers as GeoJSON. When using a `selectors` list, include `'.geo'`, otherwise the geometry is dropped and the map will be empty.
-
-```js
-Export.table.toDrive({
-  collection: pairs, description: 'pairs', fileNamePrefix: 'pairs', fileFormat: 'GeoJSON',
-  selectors: ['.geo','pair','upper_uid','lower_uid','head_m','distance_m',
-              'upper_usable_m3','lower_usable_m3','volume_match_pct','up_status','lo_status']
-});
-Export.table.toDrive({
-  collection: quarries, description: 'quarries', fileNamePrefix: 'quarries', fileFormat: 'GeoJSON',
-  selectors: ['.geo','quarry_uid','is_duplicate']
-});
-```
-
-Coordinates should be lon/lat (EPSG:4326). The app also detects and converts Web Mercator or UTM 43N files automatically.
-
 ## Quarry volumes
 
-`gee/quarry_volume.js` calculates the volume of any set of quarry outlines in Google Earth Engine. Use the same method settings for every district.
+`scripts/earth_engine/quarry_volume.js` calculates the volume of any set of quarry outlines in Google Earth Engine. Use the same method settings for every district.
 
 **Method**
 
@@ -152,37 +141,38 @@ Coordinates should be lon/lat (EPSG:4326). The app also detects and converts Web
 - Depth below standing water, and digging after the elevation survey, are missing.
 - For shortlisted pairs, use a drone survey and measured water depths.
 
-**Kollam correction (December 2026).** The first Kollam volumes were too low for most quarries over 4,000 m². The total rose from 1.04 to 3.51 million m³. The likely cause is that the middle of larger pits was left out. The lowest elevations were corrected from the same run. The old and new values are in `dynamic/data/kollam/quarry_volume_old_new.csv` and `quarry_elev_min_old_new.csv`. The root version still uses pairs made from the old volumes.
+**Kollam correction (December 2026).** The first Kollam volumes were too low for most quarries over 4,000 m². The total rose from 1.04 to 3.51 million m³. The likely cause is that the middle of larger pits was left out. The lowest elevations were corrected from the same run. The old and new values are in `docs/kollam-corrections/`. Both versions use the corrected values.
 
 ## Adding a district
 
-**Dynamic version**
-
 1. Upload the quarry outlines to Earth Engine as a zipped shapefile (**Assets → New → Shape files**). Each quarry needs a unique ID.
-2. Open `gee/quarry_volume.js` in the Earth Engine Code Editor, change the settings at the top and press **Run**. In the **Tasks** tab, run both tasks.
+2. Open `scripts/earth_engine/quarry_volume.js` in the Earth Engine Code Editor, change the settings at the top and press **Run**. In the **Tasks** tab, run both tasks.
 3. Check the flagged quarries in `<district>_volumes.csv`.
-4. Save `<district>_quarries.geojson` as `dynamic/data/<district>/quarries.geojson`.
-5. Add the roads: `python3 build_roads.py --folder dynamic/data/<district>`.
-6. In `dynamic/index.html`, change the district's entry in `DISTRICTS`:
+4. Save `<district>_quarries.geojson` as `data/<district>/quarries.geojson`.
+5. Make the pairs and the roads:
+
+   ```bash
+   pip install shapely pyarrow
+   python3 scripts/build_pairs.py --folder data/<district>
+   python3 scripts/build_roads.py --folder data/<district>
+   ```
+6. Change the district's entry in `DISTRICTS`, in both pages:
 
    ```js
-   'Thrissur': {ready:true, folder:'data/thrissur', center:[10.52,76.21], zoom:10},
+   'Thrissur': {ready:true, folder:'data/thrissur', center:[10.52,76.21], zoom:10},      // index.html
+   'Thrissur': {ready:true, folder:'../data/thrissur', center:[10.52,76.21], zoom:10},   // dynamic/index.html
    ```
 7. Commit and publish. Districts with `ready:false` show a "no data yet" message when selected.
-
-**Root version**
-
-Put `pairs.geojson` and `quarries.geojson` in `data/<district>/` and change the same entry in the root `index.html`. The script that makes `pairs.geojson` is not in this repository.
 
 ## Road crossings (`dynamic/` version)
 
 `dynamic/index.html` checks whether the straight line between two reservoirs crosses a road. The **Road constraint** dropdown offers *Avoid all roads* (default), *Avoid major roads only* and *Ignore roads*. Tracks, private access roads and footpaths are ignored.
 
-The roads come from `dynamic/data/<district>/roads.geojson`, made once per district (© OpenStreetMap contributors, Overture Maps Foundation, ODbL). Without this file the check is switched off for that district.
+The roads come from `data/<district>/roads.geojson`, made once per district (© OpenStreetMap contributors, Overture Maps Foundation, ODbL). Without this file the check is switched off for that district.
 
 ```bash
 pip install pyarrow shapely
-python3 build_roads.py --folder dynamic/data/kollam
+python3 scripts/build_roads.py --folder data/kollam
 ```
 
 ## Methodology
@@ -192,7 +182,7 @@ All values are screening-level estimates.
 | Quantity | Definition |
 |---|---|
 | Usable volume | 80% of the excavated pit volume; for a pair, the smaller usable volume governs |
-| Head (`dynamic/`) | Mid-depth level of the upper reservoir − mid-depth level of the lower one. Mid-depth level = (`elev_min` + `ref_mean`) ÷ 2 |
+| Head | Mid-depth level of the upper reservoir − mid-depth level of the lower one. Mid-depth level = (`elev_min` + `ref_mean`) ÷ 2 |
 | Energy storage | `E = ρ · g · H · V` (gross), with `H` in m and `V` in m³ |
 | Power | `P = E ÷ 6 h` (6-hour discharge) |
 | Volume match | `(smaller usable volume ÷ larger usable volume) × 100` |
@@ -217,7 +207,7 @@ The dashboard's Energy and Power totals remain gross (`ρgHV`, before losses).
 ## Updating the equipment table
 
 ```bash
-python3 build_equipment.py MASTER.xlsx --out data/equipment.json \
+python3 scripts/build_equipment.py MASTER.xlsx --out data/equipment.json \
     --pairs data/kollam/pairs.geojson --report data/kollam/pairs_equipment.csv
 python3 -m pytest -q   # checks the sheet's example case; update it if inputs change
 ```

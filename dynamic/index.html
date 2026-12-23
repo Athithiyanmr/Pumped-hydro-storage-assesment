@@ -326,7 +326,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 </style></head><body>
 
 <header>
-<a class="logo" href="#" onclick="return false"><img src="data/avc-logo.svg" alt="Auroville Consulting" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='data/avc-logo.png'}else{this.parentNode.style.display='none'}"></a>
+<a class="logo" href="#" onclick="return false"><img src="../data/avc-logo.svg" alt="Auroville Consulting" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='../data/avc-logo.png'}else{this.parentNode.style.display='none'}"></a>
 <div><h1>QUARRY-BASED <span class="lg">PUMPED HYDRO STORAGE</span><span class="sm">PHES</span> ASSESSMENT — KERALA</h1></div>
 <div class="sp"></div>
 <button id="bTour" class="hbtn" title="Replay the step-by-step introduction"><svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>Take a tour</button>
@@ -458,13 +458,13 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 
 <script>
 // ================= CONFIG =================
-const BOUNDARY_URL = 'data/boundary.geojson'; // all 14 districts (attribute: DISTRICT)
-const STATE_URL = 'data/kerala.geojson';      // optional dissolved state outline; if missing it is merged in the browser
+const BOUNDARY_URL = '../data/boundary.geojson'; // all 14 districts (attribute: DISTRICT)
+const STATE_URL = '../data/kerala.geojson';      // optional dissolved state outline; if missing it is merged in the browser
 const ALL = 'All Kerala';
 const DEFAULT_DISTRICT = 'Kollam';
 const DISTRICTS = {
 'All Kerala': {ready:true, all:true},
-'Kollam': {ready:true, folder:'data/kollam', center:[8.93,76.84], zoom:10},
+'Kollam': {ready:true, folder:'../data/kollam', center:[8.93,76.84], zoom:10},
 'Thiruvananthapuram': {ready:false}, 'Pathanamthitta': {ready:false}, 'Alappuzha': {ready:false},
 'Kottayam': {ready:false}, 'Idukki': {ready:false}, 'Ernakulam': {ready:false},
 'Thrissur': {ready:false}, 'Palakkad': {ready:false}, 'Malappuram':{ready:false},
@@ -981,7 +981,7 @@ async function load(name){
   const [parts, , ej] = await Promise.all([
     Promise.all(names.map(n => Promise.all([get(DISTRICTS[n].folder + '/pairs.geojson').catch(() => ({type:'FeatureCollection', features:[]})), get(DISTRICTS[n].folder + '/quarries.geojson'),
       get(DISTRICTS[n].folder + '/roads.geojson').catch(e => { console.warn('No road data for ' + n + ': ' + e.message); return null; })]))),
-    loadBoundary(), get('data/equipment.json')]);
+    loadBoundary(), get('../data/equipment.json')]);
   EQUIP = ej.combos || []; EQUIP_META = ej.meta || {}; ASSUME = ej.assumptions;
   if (token !== loadToken) return;
 

@@ -11,8 +11,8 @@ Setup:
     pip install pyarrow shapely
 
 Usage:
-    python build_roads.py                                  # Kollam, latest release
-    python build_roads.py --folder dynamic/data/thrissur   # another district
+    python3 scripts/build_roads.py                                  # Kollam, latest release
+    python3 scripts/build_roads.py --folder data/thrissur   # another district
 
 Input:   <folder>/quarries.geojson   (lon/lat)
 Output:  <folder>/roads.geojson      one MultiLineString per road class, with properties:
@@ -35,7 +35,7 @@ import pyarrow.dataset as ds
 import pyarrow.fs as pafs
 import shapely
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 BUCKET = "overturemaps-us-west-2"
 MAJOR = {"motorway", "trunk", "primary", "secondary"}
 LOCAL = {"tertiary", "unclassified", "residential", "living_street", "unknown"}
@@ -74,7 +74,7 @@ def read_segments(release, box):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--folder", default="dynamic/data/kollam", help="district folder that holds quarries.geojson")
+    ap.add_argument("--folder", default="data/kollam", help="district folder that holds quarries.geojson")
     ap.add_argument("--release", help="Overture release, e.g. 2026-12-16.0 (default: the latest)")
     args = ap.parse_args()
 
