@@ -217,7 +217,7 @@ Charging price, project life and cycles can also be edited in the app.
 ## Notes and limitations
 
 - Results are for **preliminary screening**, not detailed design. Geology, hydrology, land ownership, environmental and grid constraints are not assessed.
-- The satellite background is Google's, for internal use only. For a public site, change `BASEMAP` in `index.html` from `'google'` to `'esri'`.
+- The satellite background is Esri World Imagery (Wayback release of 31 July 2025). The elevation colours are SRTM-based and are for display only; the volumes use FABDEM.
 - The GeoJSON data files in `data/` are downloadable by anyone with the link when the site is public.
 
 ## Tech stack

@@ -420,7 +420,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 
 <dt>7. Sort, search and share</dt><dd>Click a column header to sort, and again to reverse. Search by quarry ID. <b>Link</b> copies a link to your current values and selected pair. <b>CSV</b> downloads the listed pairs with more detail, including the roads each pair crosses.</dd>
 
-<dt>8. Change the map layers</dt><dd>The button at the top right of the map switches the background (hybrid, satellite, street, terrain) and turns on:<br><b>District boundaries</b>: on by default.<br><b>Elevation</b>: colours the land by height and shows the height under the cursor.<br><b>Roads</b>: the major and minor roads used for the road constraint.<br><b>Legend</b>, at the bottom right, explains the colours.</dd>
+<dt>8. Change the map layers</dt><dd>The button at the top right of the map switches the background (hybrid, satellite, street, terrain) and turns on:<br><b>District boundaries</b>: on by default.<br><b>Elevation</b>: on by default. Colours the land by height and shows the height under the cursor.<br><b>Roads</b>: the major and minor roads used for the road constraint.<br><b>Legend</b>, at the bottom right, explains the colours.</dd>
 
 <dt>9. Open the charts</dt><dd><b>Show Charts</b> opens three charts: energy at each LCOE, average D/H at each LCOE, and energy in each D/H range. The number of pairs is above each bar. The grey <b>No LCOE</b> bar holds pairs with no matching pump and turbine.</dd>
 </dl></div>
@@ -567,17 +567,14 @@ function fixCRS(fc, label){
 
 // ================= MAP =================
 const map = L.map('map', {zoomControl:true});
-// BASEMAP: 'google' = Google satellite tiles (internal use only); 'esri' = Esri World Imagery, for a public site. Change this one word to switch.
-const BASEMAP = 'google';
-const G = l => L.tileLayer('https://mt{s}.google.com/vt/lyrs=' + l + '&x={x}&y={y}&z={z}', {subdomains:'0123', maxZoom:20, attribution:'Map data © Google'});
+// free base maps, no API key: Esri World Imagery (satellite) + Esri reference layers for roads and labels
 const ESRI = 'https://server.arcgisonline.com/ArcGIS/rest/services/';
 const E = (svc, attr) => L.tileLayer(ESRI + svc + '/MapServer/tile/{z}/{y}/{x}', {maxNativeZoom:19, maxZoom:20, attribution:attr});
 const ESRI_ATTR = 'Imagery © Esri, Maxar, Earthstar Geographics (Wayback 31 Jul 2025)';
 // satellite: Esri World Imagery Wayback release of 2025-07-31 (release 49999), chosen because later releases have cloud cover over Kollam
 const IMG = () => L.tileLayer('https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/49999/{z}/{y}/{x}', {maxNativeZoom:19, maxZoom:20, attribution:ESRI_ATTR});
-const baseHybrid = (BASEMAP === 'google' ? G('y')   // satellite + roads + labels (default)
-  : L.layerGroup([IMG(), E('Reference/World_Transportation', ''), E('Reference/World_Boundaries_and_Places', '')])).addTo(map);
-const baseSat = BASEMAP === 'google' ? G('s') : IMG();
+const baseHybrid = L.layerGroup([IMG(), E('Reference/World_Transportation', ''), E('Reference/World_Boundaries_and_Places', '')]).addTo(map);   // satellite + roads + labels (default)
+const baseSat = IMG();
 const baseStreet = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'© OpenStreetMap contributors'});
 const baseTopo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {maxZoom:17, attribution:'© OpenTopoMap (CC-BY-SA), © OpenStreetMap contributors'});
 map.setView(DISTRICTS[DEFAULT_DISTRICT].center, DISTRICTS[DEFAULT_DISTRICT].zoom);
@@ -658,6 +655,7 @@ const layersCtl = L.control.layers(
   {'Hybrid (satellite + labels)': baseHybrid, 'Satellite only': baseSat, 'Street map': baseStreet, 'Terrain': baseTopo},
   {'District boundaries': gB, 'Elevation (colour relief)': gElev, 'Roads': gR},
   {position:'topright', collapsed:true}).addTo(map);
+gElev.addTo(map);   // on by default; added after the layer list so that the elevation key opens with it
 
 // legend: collapsed by default, click to expand
 const lg = L.control({position:'bottomright'});
@@ -1502,7 +1500,7 @@ const TOUR = [
   {sel:'#sAdv', t:'LCOE assumptions', b:'<p>These change the <b>cost</b>, not the pairs. <b>Discharge hours</b> is the same as storage hours, and it also sets the power.</p>'},
   {sel:'.kpis', t:'Key results', b:'<p>Totals and LCOE range for all pairs found. Press <b>i</b> on a card for its meaning.</p>'},
   {sel:'#mapwrap', pair:true, t:'A pair on the map', b:'<p>The arrow runs from the <b>upper</b> to the <b>lower</b> reservoir. Details and <b>capital cost per kW</b> are under the map.</p><p>Click another quarry or table row to change the pair.</p>', pad:0},
-  {sel:'.leaflet-control-layers', layers:true, t:'Map layers', b:'<p>Change the background, or turn on <b>Elevation</b> and <b>Roads</b>.</p>', pad:4},
+  {sel:'.leaflet-control-layers', layers:true, t:'Map layers', b:'<p>Change the background, turn <b>Elevation</b> off, or turn <b>Roads</b> on.</p>', pad:4},
   {sel:'#tableCol', t:'Ranked pairs', b:'<p>Click a <b>column header</b> to sort. <b>Link</b> copies this view and <b>CSV</b> downloads the list.</p>'},
   {sel:'#bCharts', t:'Charts', b:'<p>Compare the pairs by <b>energy, LCOE and D/H</b>.</p><p>LCOE leaves out the pipe and grid connection. See the <b>User guide</b> for details.</p>', pad:4}
 ];
