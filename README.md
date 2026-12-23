@@ -41,6 +41,9 @@ Libraries are loaded from a public CDN: [Leaflet](https://leafletjs.com) (maps) 
 ├── README.md
 ├── build_equipment.py          # Excel Master Table -> data/equipment.json (+ per-pair report)
 ├── test_build_equipment.py
+├── gee/quarry_volume.js        # Google Earth Engine: quarry outlines -> volumes and levels
+├── build_roads.py              # OpenStreetMap roads for the dynamic version
+├── dynamic/                    # live-pairing version, with its own copy of the data
 └── data/
     ├── equipment.json          # assumptions and combinations (generated)
     ├── boundary.geojson        # all 14 Kerala districts (attribute: DISTRICT)
@@ -71,6 +74,12 @@ Libraries are loaded from a public CDN: [Leaflet](https://leafletjs.com) (maps) 
 |---|---|
 | `quarry_uid` | Quarry ID (must match `upper_uid` / `lower_uid`) |
 | `is_duplicate` | Features marked `yes` are ignored |
+| `operating_`, `village` | Status and village (optional) |
+| `volume_m3` | Excavated volume (m³), before the 80% usable share. Needed by `dynamic/` |
+| `elev_min` | Lowest elevation inside the outline (m). Needed by `dynamic/` |
+| `ref_mean` | Mean original ground level over the pit (m). Needed by `dynamic/` |
+
+`dynamic/` makes the pairs in the browser from the last three fields and does not need `pairs.geojson`. The root version uses the pre-computed `pairs.geojson`.
 
 ## Run locally
 
@@ -113,15 +122,57 @@ Export.table.toDrive({
 
 Coordinates should be lon/lat (EPSG:4326). The app also detects and converts Web Mercator or UTM 43N files automatically.
 
+## Quarry volumes
+
+`gee/quarry_volume.js` calculates the volume of any set of quarry outlines in Google Earth Engine. Use the same method settings for every district.
+
+**Method**
+
+1. The elevation is FABDEM (30 m, trees and buildings removed).
+2. The ground in a 200 m ring around each pit, without water or other quarries, gives the original ground level.
+3. That level is filled into the pit from its edge, one 30 m pixel at a time, for 20 steps. Anything not reached gets the mean level of the ring, so no part of the pit is left out.
+4. Depth = original ground level − elevation (never below 0). Volume = sum of depth × pixel area.
+
+**Flags in the CSV**
+
+| Flag | Meaning |
+|---|---|
+| `NOT_FILLED` | The pit is too wide for the 20 steps: raise `fillIterations` |
+| `ZERO_VOLUME` | The elevation data shows no pit |
+| `TOO_SMALL` | Under 10 elevation pixels, so the volume is rough |
+| `WATER` | Depth below the water surface is not counted |
+| `ELEV_ESTIMATED` | No pixel centre is inside the outline, so the lowest elevation is approximate |
+| `NO_RING` | No usable ground around the pit: do not use the result |
+
+`volume_low` and `volume_high` assume that the ground level is wrong by 2 m.
+
+**Limits**
+
+- The volume is the rock removed, not the water a pit can hold. A pit that is open on one side holds less.
+- Depth below standing water, and digging after the elevation survey, are missing.
+- For shortlisted pairs, use a drone survey and measured water depths.
+
+**Kollam correction (December 2026).** The first Kollam volumes were too low for most quarries over 4,000 m². The total rose from 1.04 to 3.51 million m³. The likely cause is that the middle of larger pits was left out. The lowest elevations were corrected from the same run. The old and new values are in `dynamic/data/kollam/quarry_volume_old_new.csv` and `quarry_elev_min_old_new.csv`. The root version still uses pairs made from the old volumes.
+
 ## Adding a district
 
-1. Put the district's files in `data/<district>/` (for example `data/thrissur/pairs.geojson` and `quarries.geojson`).
-2. In `index.html`, find the `DISTRICTS` registry and change the entry:
+**Dynamic version**
+
+1. Upload the quarry outlines to Earth Engine as a zipped shapefile (**Assets → New → Shape files**). Each quarry needs a unique ID.
+2. Open `gee/quarry_volume.js` in the Earth Engine Code Editor, change the settings at the top and press **Run**. In the **Tasks** tab, run both tasks.
+3. Check the flagged quarries in `<district>_volumes.csv`.
+4. Save `<district>_quarries.geojson` as `dynamic/data/<district>/quarries.geojson`.
+5. Add the roads: `python3 build_roads.py --folder dynamic/data/<district>`.
+6. In `dynamic/index.html`, change the district's entry in `DISTRICTS`:
 
    ```js
    'Thrissur': {ready:true, folder:'data/thrissur', center:[10.52,76.21], zoom:10},
    ```
-3. Commit and publish. Districts with `ready:false` show a "no data yet" message when selected.
+7. Commit and publish. Districts with `ready:false` show a "no data yet" message when selected.
+
+**Root version**
+
+Put `pairs.geojson` and `quarries.geojson` in `data/<district>/` and change the same entry in the root `index.html`. The script that makes `pairs.geojson` is not in this repository.
 
 ## Road crossings (`dynamic/` version)
 
@@ -140,7 +191,8 @@ All values are screening-level estimates.
 
 | Quantity | Definition |
 |---|---|
-| Usable volume | 80% of estimated pit volume; for a pair, the smaller usable volume governs |
+| Usable volume | 80% of the excavated pit volume; for a pair, the smaller usable volume governs |
+| Head (`dynamic/`) | Mid-depth level of the upper reservoir − mid-depth level of the lower one. Mid-depth level = (`elev_min` + `ref_mean`) ÷ 2 |
 | Energy storage | `E = ρ · g · H · V` (gross), with `H` in m and `V` in m³ |
 | Power | `P = E ÷ 6 h` (6-hour discharge) |
 | Volume match | `(smaller usable volume ÷ larger usable volume) × 100` |
