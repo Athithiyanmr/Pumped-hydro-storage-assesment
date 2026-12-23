@@ -2,10 +2,15 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Quarry-Based PHES Assessment – Kerala | Auroville Consulting</title>
+<script>
+// start the data downloads now, while the map and chart libraries are still loading; load() picks them up
+const EARLY = {};
+['data/boundary.geojson', 'data/equipment.json', 'data/kollam/quarries.geojson', 'data/kollam/pairs.geojson', 'data/kollam/road_crossings.json'].forEach(u => {
+  EARLY[u] = fetch(u, {cache:'no-cache'}); EARLY[u].catch(() => {}); });
+</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Turf.js/6.5.0/turf.min.js"></script>
 <style>
 :root{--bg:#F3F5F4;--card:#fff;--soft:#E6EEEA;--line:#DCE3E0;--navy:#0F172A;--text:#1E293B;--muted:#5B6672;
 --energy:#B45309;--power:#15803D;--pairs:#0F766E;--lcoe:#0369A1;--accent:#2F6B4F;--accent-d:#245840;--sel:#FEF3C7;--r:10px}
@@ -168,6 +173,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,th:focus-visible{o
 .arw{background:none;border:0}
 
 #nodata{display:none;position:absolute;z-index:950;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(255,255,255,.97);border:1px solid var(--line);border-top:4px solid #EAB308;border-radius:10px;padding:14px 22px;text-align:center;box-shadow:0 3px 12px rgba(0,0,0,.3)}
+#mapWait{display:none;position:absolute;z-index:900;bottom:34px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.95);border-radius:14px;padding:4px 12px;font-size:12px;font-weight:600;color:var(--navy);box-shadow:0 1px 4px rgba(0,0,0,.25)}
 #nodata b{display:block;font-size:16px;color:var(--navy)}#nodata span{display:block;color:var(--muted);margin:4px 0 10px;font-weight:600}
 
 /* ranked table */
@@ -385,6 +391,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 
 <div class="mid">
 <div class="card col" id="mapwrap"><div class="hd mh">RESERVOIR &amp; PAIR MAP<button type="button" id="mapBack" class="b primary" style="display:none"></button></div><div id="map"></div><div id="info"></div><div id="diag"></div>
+<div id="mapWait" role="status">Loading roads…</div>
 <div id="nodata"><b id="ndT"></b><span>Data for this district has not been added yet.</span><button class="b" id="bBack">← Back to Kollam</button></div></div>
 
 <div class="card col" id="tableCol"><div class="tb"><b id="tTitle" style="flex:1;font-size:11px;letter-spacing:.4px">RANKED PAIRS (0)</b>
@@ -459,7 +466,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 <script>
 // ================= CONFIG =================
 const BOUNDARY_URL = 'data/boundary.geojson'; // all 14 districts (attribute: DISTRICT)
-const STATE_URL = 'data/kerala.geojson';      // optional dissolved state outline; if missing it is merged in the browser
+const STATE_URL = 'data/kerala.geojson';      // dissolved state outline, only loaded for All Kerala
 const ALL = 'All Kerala';
 const DEFAULT_DISTRICT = 'Kollam';
 const DISTRICTS = {
@@ -490,6 +497,9 @@ const cmp = (a,b) => {
 const resort = () => { cur.sort(cmp); cur.forEach((p,i) => p.rank = i+1); };
 
 // ================= HELPERS =================
+// cache:'no-cache' makes the browser re-check the data files, so updated files (e.g. with village names) are never stale
+const getJSON = u => { const e = EARLY[u]; delete EARLY[u];
+  return (e || fetch(u, {cache:'no-cache'})).then(r => { if (!r.ok) throw new Error(u + ' → HTTP ' + r.status); return r.json(); }); };
 const $ = id => document.getElementById(id);
 const fmt = (n,d=0) => (n==null||!isFinite(n)) ? '-' : Number(n).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const num = id => { const v = parseFloat(String($(id).value).replace(/,/g,'')); return isFinite(v) ? v : +$(id).dataset.d; };
@@ -583,6 +593,17 @@ map.createPane('roads').style.zIndex = 350; map.getPane('roads').style.pointerEv
 const gR = L.layerGroup(), roadCanvas = L.canvas({pane:'roads'}), ROAD_COL = {major:'#F43F5E', local:'#FDE047'};
 const drawRoads = fc => ['local', 'major'].forEach(k => L.geoJSON(fc, {filter:f => f.properties.k === k, pane:'roads', renderer:roadCanvas, interactive:false,
   attribution:'Roads © OpenStreetMap contributors, Overture Maps Foundation', style:{color:ROAD_COL[k], weight:k === 'major' ? 2.4 : 1.1, opacity:.9}}).addTo(gR));
+// the road file is large, so it is only downloaded when the Roads layer is switched on
+const roadFiles = {}; let roadNames = [], roadsShown = '';
+const getRoads = n => roadFiles[n] = roadFiles[n] || getJSON(DISTRICTS[n].folder + '/roads.geojson').catch(e => { delete roadFiles[n]; console.warn('No road data for ' + n + ': ' + e.message); return null; });
+async function showRoads(){
+  const key = roadNames.join('|'); if (!map.hasLayer(gR) || !key || roadsShown === key) return;
+  roadsShown = key; $('mapWait').style.display = 'block';
+  const fcs = await Promise.all(roadNames.map(getRoads));
+  if (roadsShown === key) fcs.forEach(fc => fc && drawRoads(fc));
+  if (fcs.some(fc => !fc) && roadsShown === key) roadsShown = '';   // try again the next time the layer is switched on
+  $('mapWait').style.display = 'none';
+}
 const gB = L.layerGroup().addTo(map), gS = L.layerGroup().addTo(map), gQ = L.layerGroup().addTo(map), gL = L.layerGroup().addTo(map), gA = L.layerGroup().addTo(map), gM = L.layerGroup();   // gM: reservoir dots, shown at wide zoom
 // ================= ELEVATION: colour relief overlay, and the elevation under the cursor =================
 // Terrain Tiles (Mapzen terrarium PNGs on AWS Open Data, ~30 m SRTM-based in India): elevation = R×256 + G + B/256 − 32768
@@ -644,6 +665,7 @@ map.on('mousemove', ev => {
   if (!elevOn) return; cancelAnimationFrame(elevRaf);
   elevRaf = requestAnimationFrame(() => elevAt(ev.latlng).then(v => { const el = $('elevV'); if (el) el.textContent = isFinite(v) ? fmt(v) + ' m' : '–'; }).catch(() => {}));
 });
+map.on('overlayadd', ev => { if (ev.layer === gR) showRoads(); });
 map.on('overlayadd overlayremove', ev => {
   if (ev.layer !== gElev) return;
   elevOn = map.hasLayer(gElev);
@@ -655,7 +677,6 @@ const layersCtl = L.control.layers(
   {'Hybrid (satellite + labels)': baseHybrid, 'Satellite only': baseSat, 'Street map': baseStreet, 'Terrain': baseTopo},
   {'District boundaries': gB, 'Elevation (colour relief)': gElev, 'Roads': gR},
   {position:'topright', collapsed:true}).addTo(map);
-gElev.addTo(map);   // on by default; added after the layer list so that the elevation key opens with it
 
 // legend: collapsed by default, click to expand
 const lg = L.control({position:'bottomright'});
@@ -724,18 +745,10 @@ function showNoData(name){
 }
 function onDistrictClick(name){ selectDistrict(name); }
 
-// state outline: use data/kerala.geojson if present, otherwise merge the districts in the browser
-async function buildState(bj){
-  if (stateFC) return;
-  try { const r = await fetch(STATE_URL); if (r.ok){ stateFC = await r.json(); fixCRS(stateFC,'state'); return; } } catch(e){}
-  if (!window.turf) return;
-  let u = null;
-  bj.features.forEach(f => { if (!f.geometry) return; try { u = u ? turf.union(u, f) : f; } catch(e){} });
-  if (u) stateFC = {type:'FeatureCollection', features:[u]};
-}
+// state outline; without the file, All Kerala shows the districts only
+const loadState = () => stateFC ? Promise.resolve() : getJSON(STATE_URL).then(j => { fixCRS(j, 'state'); stateFC = j; }).catch(e => console.warn('No state outline: ' + e.message));
 function loadBoundary(){
-  if (!boundaryReady) boundaryReady = fetch(BOUNDARY_URL)
-    .then(r => { if (!r.ok) throw new Error(BOUNDARY_URL + ' → HTTP ' + r.status); return r.json(); })
+  if (!boundaryReady) boundaryReady = getJSON(BOUNDARY_URL)
     .then(bj => {
       boundaryNote = fixCRS(bj, 'boundary');
       gB.clearLayers(); distLayers = {};
@@ -744,7 +757,6 @@ function loadBoundary(){
         distLayers[dn(name)] = layer;
         layer.on('click', () => onDistrictClick(name));
       }}).addTo(gB);
-      return buildState(bj);
     });
   return boundaryReady;
 }
@@ -796,7 +808,7 @@ function buildGroup(name, list){
     });
     return {i, uid:o.uid, xy, bb:[x0, y0, x1, y1], vol:o.vol, lvl:o.lvl, uv:0};
   });
-  return {name, qs, memo:new Map(), toLL:(x, y) => [lon0 + x/kx, lat0 + y/ky], toXY:c => [(c[0]-lon0)*kx, (c[1]-lat0)*ky], roads:null};
+  return {name, qs, memo:new Map(), toLL:(x, y) => [lon0 + x/kx, lat0 + y/ky], toXY:c => [(c[0]-lon0)*kx, (c[1]-lat0)*ky], roads:null, crossed:null};
 }
 function inRing(x, y, r){
   let ins = false; const n = r.length/2;
@@ -828,7 +840,15 @@ function minDist(A, B){
     outer: for (const r of A.xy) for (let k = 0; k < r.length; k += 2) for (const q of B.xy) if (inRing(r[k], r[k+1], q)){ d = 0; break outer; }
   return {d, a:[ax, ay], b:[bx, by]};
 }
-// ---- road crossings: roads.geojson (OpenStreetMap roads, see build_roads.py) in the same local metres as the outlines ----
+// ---- road crossings, ready-made: road_crossings.json holds the count for every two quarries (see build_road_crossings.py),
+// so the large roads.geojson is only needed for the Roads layer. The check number shows that it belongs to these outlines.
+function outlineSig(list){
+  let h = 2166136261; const add = v => { h = Math.imul(h ^ v, 16777619); };
+  list.forEach(o => { for (const ch of o.uid) add(ch.codePointAt(0)); outerRings(o.f.geometry).forEach(r => r.forEach(c => { add(Math.floor(c[0]*1e7 + 0.5)); add(Math.floor(c[1]*1e7 + 0.5)); })); });
+  return h >>> 0;
+}
+const crossedLookup = x => (i, j) => { const k = i*(2*x.n - i - 1)/2 + j - i - 1; return {major:x.major[k], local:x.local[k]}; };   // i < j
+// ---- road crossings, counted here when that file is missing or out of date: roads.geojson (OpenStreetMap roads, see build_roads.py) in the same local metres as the outlines ----
 // Road pieces are put in a grid of square cells, so a link is only tested against the roads near it.
 const ROAD_CELL = 250, ROAD_MERGE = 20;   // metres; crossings closer than ROAD_MERGE (e.g. the two sides of a dual carriageway) count as one road
 function addRoads(G, fc){
@@ -900,7 +920,7 @@ function pairGroup(G, P){
       if (md.d < 1 || md.d > maxD) continue;
       const dh = md.d/H;
       if (dh < P.dhmin - 1e-12 || dh > P.dhmax + 1e-12) continue;
-      if (G.roads && !md.rx) md.rx = roadCrossings(G, md.a, md.b);
+      if (!md.rx) md.rx = G.crossed ? G.crossed(Math.min(A.i, B.i), Math.max(A.i, B.i)) : G.roads ? roadCrossings(G, md.a, md.b) : null;
       if (!roadOK(md.rx, P.road)) continue;
       // order the two closest points upper -> lower
       const lowI = Math.min(A.i, B.i), ptA = md.a, ptB = md.b;
@@ -953,7 +973,7 @@ function setMode(){
   $('modeTag').textContent = dyn ? 'LIVE' : 'PRE-COMPUTED'; $('modeTag').className = 'tag' + (dyn ? '' : ' static');
   $('pairHelp').textContent = dyn ? '' : 'The default pairs are filtered: values can be tightened, not loosened.'; $('pairHelp').style.display = dyn ? 'none' : '';
   ['usable','one','prio'].forEach(id => { $(id).disabled = !dyn; const p = $(id).closest('.p'); if (p) p.classList.toggle('off', !dyn); });
-  const noRoads = !dyn || !groups.some(G => G.roads); $('road').disabled = noRoads; $('road').closest('.p').classList.toggle('off', noRoads);
+  const noRoads = !dyn || !groups.some(G => G.crossed || G.roads); $('road').disabled = noRoads; $('road').closest('.p').classList.toggle('off', noRoads);
 }
 function pairStatus(){
   const el = $('pstat'), nch = changedPairing();
@@ -976,13 +996,12 @@ function pairStatus(){
 async function load(name){
   const token = ++loadToken; $('nodata').style.display = 'none';
   $('status').style.display = 'block'; $('status').style.color = ''; $('status').textContent = '● Loading ' + name + '…';
-  // cache:'no-cache' makes the browser re-check the data files, so updated files (e.g. with village names) are never stale
-  const d = DISTRICTS[name], get = u => fetch(u, {cache:'no-cache'}).then(r => { if (!r.ok) throw new Error(u + ' → HTTP ' + r.status); return r.json(); });
+  const d = DISTRICTS[name], get = getJSON;
   const names = d.all ? Object.keys(DISTRICTS).filter(n => DISTRICTS[n].ready && !DISTRICTS[n].all) : [name];
   const [parts, , ej] = await Promise.all([
     Promise.all(names.map(n => Promise.all([get(DISTRICTS[n].folder + '/pairs.geojson').catch(() => ({type:'FeatureCollection', features:[]})), get(DISTRICTS[n].folder + '/quarries.geojson'),
-      get(DISTRICTS[n].folder + '/roads.geojson').catch(e => { console.warn('No road data for ' + n + ': ' + e.message); return null; })]))),
-    loadBoundary(), get('data/equipment.json')]);
+      get(DISTRICTS[n].folder + '/road_crossings.json').catch(() => null)]))),
+    loadBoundary(), get('data/equipment.json'), d.all ? loadState() : null]);
   EQUIP = ej.combos || []; EQUIP_META = ej.meta || {}; ASSUME = ej.assumptions;
   if (token !== loadToken) return;
 
@@ -1018,8 +1037,15 @@ async function load(name){
     (byD[f._d] = byD[f._d] || []).push({uid:id, f, vol:v, lvl});
   });
   Object.keys(byD).forEach(n => { groups.push(buildGroup(n, byD[n])); nDynQ += byD[n].length; });
-  gR.clearLayers();
-  parts.forEach(([, , rj], i) => { const G = groups.find(g => g.name === names[i]); if (!rj) return; if (G) addRoads(G, rj); drawRoads(rj); });
+  for (const [i, [, , xj]] of parts.entries()){
+    const n = names[i], G = groups.find(g => g.name === n); if (!G) continue;
+    if (xj && xj.n === G.qs.length && xj.sig === outlineSig(byD[n])){ G.crossed = crossedLookup(xj); continue; }
+    console.warn('road_crossings.json of ' + n + ' is missing or out of date: run build_road_crossings.py. Using roads.geojson.');
+    const rj = await getRoads(n);
+    if (token !== loadToken) return;
+    if (rj) addRoads(G, rj);
+  }
+  gR.clearLayers(); roadsShown = ''; roadNames = names; showRoads();
   missing = NEED.filter(k => !qf.some(f => propNum(f.properties || {}, k) != null));
   dyn = nDynQ >= 2;
   setMode();
@@ -1124,10 +1150,15 @@ function stFrom(q, prefixes){
 }
 const statLabel = k => STAT[k] || (k ? String(k).charAt(0).toUpperCase() + String(k).slice(1) : '');
 const stTxt = k => k ? ' · ' + statLabel(k) : '';
+// area on the globe in m², holes left out (same formula as Turf.js)
+const ringArea = r => { const n = r.length, rad = Math.PI/180; let t = 0; if (n < 3) return 0;
+  for (let i = 0; i < n; i++) t += (r[(i+2) % n][0] - r[i][0])*rad*Math.sin(r[(i+1) % n][1]*rad);
+  return Math.abs(t*6378137**2/2); };
+const geoArea = g => (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).reduce((s, p) => s + p.reduce((a, r, i) => a + (i ? -1 : 1)*ringArea(r), 0), 0);
 function qInfo(uid){
   const f = quarries[uid]; if (!f) return {};
   if (!qcache[uid]){
-    let area = null; try { area = window.turf ? turf.area(f) : null; } catch(e){}
+    let area = null; try { area = geoArea(f.geometry); } catch(e){}
     const pr = f.properties || {}, el = [pr.elev_m, pr.elevation_m, pr.elevation, pr.elev].map(parseFloat).find(isFinite);
     qcache[uid] = {area, elev: el};
   }
@@ -1668,6 +1699,7 @@ addEventListener('scroll', () => { if (ipBtn) ipShow(ipBtn); }, {capture:true, p
 const startD = readHash(); advLabel();
 $('dist').value = startD; curD = startD;
 (DISTRICTS[startD].ready ? load(startD) : Promise.resolve(showNoData(startD))).catch(showErr).then(() => {
+  gElev.addTo(map);   // on by default; added after the pairs are on the map, so that its tiles do not slow them down
   hashReady = true;
   const p = pendingPair && cur.find(x => x.key === pendingPair);
   if (p) goPair(p); else writeHash();

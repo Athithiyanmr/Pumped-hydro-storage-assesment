@@ -27,7 +27,7 @@ This is a **static website**: no database and no backend. The server only hands 
 
 ```
 Browser ──requests──▶ index.html
-        ──requests──▶ data/boundary.geojson, data/<district>/pairs.geojson, data/<district>/quarries.geojson
+        ──requests──▶ data/boundary.geojson, data/<district>/quarries.geojson, data/<district>/road_crossings.json
         ◀─ everything else (filters, LCOE maths, charts, map) happens locally
 ```
 
@@ -42,6 +42,7 @@ Libraries are loaded from a public CDN: [Leaflet](https://leafletjs.com) (maps) 
 ├── data/
 │   ├── equipment.json              # assumptions and combinations (generated)
 │   ├── boundary.geojson            # all 14 Kerala districts (attribute: DISTRICT)
+│   ├── kerala.geojson             # state outline, loaded for All Kerala
 │   ├── village.geojson             # villages, used by scripts/add_villages.py
 │   ├── infrastructure/             # power lines and substations (not used by the page yet)
 │   ├── phes.gif, avc-logo.svg|png  # schematic and logo
@@ -49,11 +50,13 @@ Libraries are loaded from a public CDN: [Leaflet](https://leafletjs.com) (maps) 
 │       ├── quarries.geojson        # quarry outlines, volumes and levels
 │       ├── pairs.geojson           # back-up pairs, used only if quarries have no volumes (generated)
 │       ├── pairs_equipment.csv     # best pump / turbine per pair (generated)
-│       └── roads.geojson           # roads for the road constraint (generated)
+│       ├── road_crossings.json     # roads between every two quarries, for the road constraint (generated)
+│       └── roads.geojson           # roads for the Roads map layer (generated)
 ├── scripts/                        # run from the project folder, e.g. python3 scripts/build_pairs.py
 │   ├── earth_engine/quarry_volume.js   # quarry outlines -> volumes and levels
 │   ├── build_pairs.py              # quarries.geojson -> pairs.geojson
-│   ├── build_roads.py              # OpenStreetMap roads
+│   ├── build_roads.py              # OpenStreetMap roads, and the road crossings
+│   ├── build_road_crossings.py     # quarries + roads -> road_crossings.json
 │   ├── build_equipment.py          # Excel Master Table -> data/equipment.json
 │   ├── build_infrastructure.py     # OpenStreetMap power lines and substations
 │   ├── add_villages.py             # adds village names to quarries and pairs
@@ -151,7 +154,7 @@ Enable gzip for `.geojson` files to keep loading fast.
 2. Open `scripts/earth_engine/quarry_volume.js` in the Earth Engine Code Editor, change the settings at the top and press **Run**. In the **Tasks** tab, run both tasks.
 3. Check the flagged quarries in `<district>_volumes.csv`.
 4. Save `<district>_quarries.geojson` as `data/<district>/quarries.geojson`.
-5. Make the roads file:
+5. Make the road files:
 
    ```bash
    pip install shapely pyarrow
@@ -168,7 +171,9 @@ Enable gzip for `.geojson` files to keep loading fast.
 
 The page checks whether the straight line between two reservoirs crosses a road. The **Road constraint** dropdown offers *Avoid all roads* (default), *Avoid major roads only* and *Ignore roads*. Tracks, private access roads and footpaths are ignored.
 
-The roads come from `data/<district>/roads.geojson`, made once per district (© OpenStreetMap contributors, Overture Maps Foundation, ODbL). Without this file the check is switched off for that district.
+The roads come from `data/<district>/roads.geojson`, made once per district (© OpenStreetMap contributors, Overture Maps Foundation, ODbL). The file is large, so the page only downloads it when the **Roads** map layer is switched on.
+
+For the check itself, the page reads `road_crossings.json`, a small file with the number of roads between every two quarries. `build_roads.py` makes it too. Run `python3 scripts/build_road_crossings.py --folder data/<district>` again when quarries are added or removed or an outline changes. If you forget, the page notices and counts the crossings from `roads.geojson`: the pairs stay correct, but the page opens more slowly. If both files are missing, the check is switched off for that district.
 
 ```bash
 pip install pyarrow shapely

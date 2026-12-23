@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Extract the road network around a district's quarries from OpenStreetMap data and save it as a
-small GeoJSON file. The web app uses it to test whether the line between two reservoirs crosses a road.
+GeoJSON file, then count the roads between every two quarries (build_road_crossings.py). The web app reads the counts
+to test whether the line between two reservoirs crosses a road, and the roads themselves for the Roads map layer.
 
 The roads are read from the Overture Maps "transportation" release, a free monthly copy of the
 OpenStreetMap road network on Amazon S3 (no account needed). Only the part of the file that covers
@@ -19,6 +20,7 @@ Output:  <folder>/roads.geojson      one MultiLineString per road class, with pr
     k     "major"  motorway, trunk, primary, secondary (national / state highways, major district roads)
           "local"  tertiary, unclassified, residential, living street (village and town roads)
     c     the OpenStreetMap road class
+         <folder>/road_crossings.json   roads crossed between every two quarries, see build_road_crossings.py
 Tracks, service / private access roads and footpaths are left out on purpose.
 
 Data © OpenStreetMap contributors, Overture Maps Foundation (ODbL).
@@ -34,6 +36,8 @@ import pyarrow.compute as pc
 import pyarrow.dataset as ds
 import pyarrow.fs as pafs
 import shapely
+
+import build_road_crossings
 
 ROOT = Path(__file__).resolve().parents[1]
 BUCKET = "overturemaps-us-west-2"
@@ -107,6 +111,7 @@ def main():
     fc = {"type": "FeatureCollection", "source": f"OpenStreetMap contributors, Overture Maps Foundation {release} (ODbL)", "features": feats}
     out.write_text(json.dumps(fc, separators=(",", ":"), ensure_ascii=False), encoding="utf-8")
     print(f"  wrote {out}  ({', '.join(by_class)}; {out.stat().st_size / 1024:.0f} KB)")
+    build_road_crossings.build(folder)
 
 
 if __name__ == "__main__":
