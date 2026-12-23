@@ -10,14 +10,14 @@ Prepared by **Auroville Consulting**.
 
 ## What it does
 
-- Maps identified quarries (reservoirs) and candidate upper → lower pairings for a district.
-- Filters pairs instantly by head, usable volume, distance, volume match, head/distance ratio and LCOE assumptions.
-- Ranks pairs by energy, LCOE, head, H/D, volume or distance, with search by quarry ID.
+- Maps identified quarries (reservoirs) and pairs them live, upper → lower, in the browser.
+- Pairs by head, usable volume, distance, volume match, distance/head ratio, quarry status and road crossings. The LCOE assumptions can be edited.
+- Ranks pairs by energy, LCOE, head, D/H or distance, with search by quarry ID.
 - Shows district-level KPIs: identified reservoirs, number of pairings, total energy storage and total power.
 - Shows an LCOE summary (minimum, average, maximum in ₹/kWh) for the filtered pairs.
 - Opens a detail card for any selected pair (reservoir volumes, head, distance, energy, power, LCOE).
-- Provides optional Insights charts: energy and number of pairs against H/D ratio, usable volume and head.
-- Exports the filtered, ranked pairs to CSV.
+- Provides optional charts: energy and average D/H at each LCOE, and energy in each D/H range.
+- Exports the ranked pairs to CSV, and copies a link that keeps the current settings.
 - Displays energy in kWh, MWh or GWh, with power following the same unit (kW, MW, GW).
 - Works on desktop, tablet and mobile.
 
@@ -37,19 +37,19 @@ Libraries are loaded from a public CDN: [Leaflet](https://leafletjs.com) (maps) 
 
 ```
 .
-├── index.html                      # main version: pre-computed pairs
-├── dynamic/index.html              # dynamic version: pairs are made live in the browser
-├── data/                           # shared by both versions
+├── index.html                      # the dashboard: pairs are made live in the browser
+├── dynamic/index.html              # sends old /dynamic/ links to the main page
+├── data/
 │   ├── equipment.json              # assumptions and combinations (generated)
 │   ├── boundary.geojson            # all 14 Kerala districts (attribute: DISTRICT)
 │   ├── village.geojson             # villages, used by scripts/add_villages.py
-│   ├── infrastructure/             # power lines and substations (not used by the pages yet)
+│   ├── infrastructure/             # power lines and substations (not used by the page yet)
 │   ├── phes.gif, avc-logo.svg|png  # schematic and logo
 │   └── kollam/                     # one folder per district
 │       ├── quarries.geojson        # quarry outlines, volumes and levels
-│       ├── pairs.geojson           # pairs for the main version (generated from quarries.geojson)
+│       ├── pairs.geojson           # back-up pairs, used only if quarries have no volumes (generated)
 │       ├── pairs_equipment.csv     # best pump / turbine per pair (generated)
-│       └── roads.geojson           # roads for the dynamic version (generated)
+│       └── roads.geojson           # roads for the road constraint (generated)
 ├── scripts/                        # run from the project folder, e.g. python3 scripts/build_pairs.py
 │   ├── earth_engine/quarry_volume.js   # quarry outlines -> volumes and levels
 │   ├── build_pairs.py              # quarries.geojson -> pairs.geojson
@@ -86,7 +86,9 @@ Libraries are loaded from a public CDN: [Leaflet](https://leafletjs.com) (maps) 
 | `elev_min` | Lowest elevation inside the outline (m). Needed to make the pairs |
 | `ref_mean` | Mean original ground level over the pit (m). Needed to make the pairs |
 
-Both versions read the same files in `data/`. The dynamic version makes the pairs in the browser from the last three fields. The main version reads `pairs.geojson`, so run `scripts/build_pairs.py` whenever `quarries.geojson` changes.
+The page makes the pairs from the last three fields. `pairs.geojson` is used only when a district's quarries do not have them.
+
+The earlier main page, with pre-computed pairs, was replaced by the dynamic version on 23 December 2026. It is still in the git history (commit `42bf84d`).
 
 ## Run locally
 
@@ -97,7 +99,7 @@ cd path/to/this/folder
 python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000> for the main version or <http://localhost:8000/dynamic/> for the dynamic one. Start the server in the project folder, not inside `dynamic/`, because both versions share `data/`.
+Then open <http://localhost:8000>. Start the server in the project folder, not inside `dynamic/`.
 
 ## Publish
 
@@ -141,7 +143,7 @@ Enable gzip for `.geojson` files to keep loading fast.
 - Depth below standing water, and digging after the elevation survey, are missing.
 - For shortlisted pairs, use a drone survey and measured water depths.
 
-**Kollam correction (December 2026).** The first Kollam volumes were too low for most quarries over 4,000 m². The total rose from 1.04 to 3.51 million m³. The likely cause is that the middle of larger pits was left out. The lowest elevations were corrected from the same run. The old and new values are in `docs/kollam-corrections/`. Both versions use the corrected values.
+**Kollam correction (December 2026).** The first Kollam volumes were too low for most quarries over 4,000 m². The total rose from 1.04 to 3.51 million m³. The likely cause is that the middle of larger pits was left out. The lowest elevations were corrected from the same run. The old and new values are in `docs/kollam-corrections/`. The dashboard uses the corrected values.
 
 ## Adding a district
 
@@ -149,24 +151,22 @@ Enable gzip for `.geojson` files to keep loading fast.
 2. Open `scripts/earth_engine/quarry_volume.js` in the Earth Engine Code Editor, change the settings at the top and press **Run**. In the **Tasks** tab, run both tasks.
 3. Check the flagged quarries in `<district>_volumes.csv`.
 4. Save `<district>_quarries.geojson` as `data/<district>/quarries.geojson`.
-5. Make the pairs and the roads:
+5. Make the roads file:
 
    ```bash
    pip install shapely pyarrow
-   python3 scripts/build_pairs.py --folder data/<district>
    python3 scripts/build_roads.py --folder data/<district>
    ```
-6. Change the district's entry in `DISTRICTS`, in both pages:
+6. Change the district's entry in `DISTRICTS`, in `index.html`:
 
    ```js
-   'Thrissur': {ready:true, folder:'data/thrissur', center:[10.52,76.21], zoom:10},      // index.html
-   'Thrissur': {ready:true, folder:'../data/thrissur', center:[10.52,76.21], zoom:10},   // dynamic/index.html
+   'Thrissur': {ready:true, folder:'data/thrissur', center:[10.52,76.21], zoom:10},
    ```
 7. Commit and publish. Districts with `ready:false` show a "no data yet" message when selected.
 
-## Road crossings (`dynamic/` version)
+## Road crossings
 
-`dynamic/index.html` checks whether the straight line between two reservoirs crosses a road. The **Road constraint** dropdown offers *Avoid all roads* (default), *Avoid major roads only* and *Ignore roads*. Tracks, private access roads and footpaths are ignored.
+The page checks whether the straight line between two reservoirs crosses a road. The **Road constraint** dropdown offers *Avoid all roads* (default), *Avoid major roads only* and *Ignore roads*. Tracks, private access roads and footpaths are ignored.
 
 The roads come from `data/<district>/roads.geojson`, made once per district (© OpenStreetMap contributors, Overture Maps Foundation, ODbL). Without this file the check is switched off for that district.
 
@@ -186,7 +186,7 @@ All values are screening-level estimates.
 | Energy storage | `E = ρ · g · H · V` (gross), with `H` in m and `V` in m³ |
 | Power | `P = E ÷ 6 h` (6-hour discharge) |
 | Volume match | `(smaller usable volume ÷ larger usable volume) × 100` |
-| H/D ratio | `Head ÷ Distance × 100` |
+| D/H ratio | `Distance ÷ Head` (lower is better) |
 
 All assumptions and the 35 pump/turbine combinations come from the `Master Table` sheet of the PSH workbook (INR). Section 3 of that sheet lists the calculation steps.
 
@@ -217,7 +217,7 @@ Charging price, project life and cycles can also be edited in the app.
 ## Notes and limitations
 
 - Results are for **preliminary screening**, not detailed design. Geology, hydrology, land ownership, environmental and grid constraints are not assessed.
-- The Google hybrid basemap used in some builds is intended for internal use. For a public deployment, use a licensed basemap (for example Esri imagery with attribution, or a Google Maps API key).
+- The satellite background is Google's, for internal use only. For a public site, change `BASEMAP` in `index.html` from `'google'` to `'esri'`.
 - The GeoJSON data files in `data/` are downloadable by anyone with the link when the site is public.
 
 ## Tech stack
