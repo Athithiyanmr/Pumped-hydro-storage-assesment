@@ -11,6 +11,7 @@ Prepared by **Auroville Consulting**.
 ## What it does
 
 - Maps identified quarries (reservoirs) and pairs them live, upper → lower, in the browser.
+- Works out the water each quarry can hold, with no wall or a wall of up to 5 m, and pairs again for the height you choose.
 - Pairs by head, usable volume, distance, volume match, distance/head ratio, quarry status and road crossings. The LCOE assumptions can be edited.
 - Ranks pairs by energy, LCOE, head, D/H or distance, with search by quarry ID.
 - Shows district-level KPIs: identified reservoirs, number of pairings, total energy storage and total power.
@@ -48,12 +49,14 @@ Libraries are loaded from a public CDN: [Leaflet](https://leafletjs.com) (maps) 
 │   ├── phes.gif, avc-logo.svg|png  # schematic and logo
 │   └── kollam/                     # one folder per district
 │       ├── quarries.geojson        # quarry outlines, volumes and levels
-│       ├── pairs.geojson           # back-up pairs, used only if quarries have no volumes (generated)
+│       ├── pairs.geojson           # back-up pairs without a wall, used only if quarries have no water volumes (generated)
 │       ├── pairs_equipment.csv     # best pump / turbine per pair (generated)
 │       ├── road_crossings.json     # roads between every two quarries, for the road constraint (generated)
 │       └── roads.geojson           # roads for the Roads map layer (generated)
 ├── scripts/                        # run from the project folder, e.g. python3 scripts/build_pairs.py
-│   ├── earth_engine/quarry_volume.js   # quarry outlines -> volumes and levels
+│   ├── earth_engine/quarry_volume.js   # quarry outlines -> excavated volumes and levels
+│   ├── earth_engine/elevation_download.js  # elevation file for build_water_volumes.py
+│   ├── build_water_volumes.py      # quarries.geojson + elevation -> water with a 0 to 5 m wall
 │   ├── build_pairs.py              # quarries.geojson -> pairs.geojson
 │   ├── build_roads.py              # OpenStreetMap roads, and the road crossings
 │   ├── build_road_crossings.py     # quarries + roads -> road_crossings.json
@@ -85,11 +88,14 @@ Libraries are loaded from a public CDN: [Leaflet](https://leafletjs.com) (maps) 
 | `quarry_uid` | Quarry ID (must match `upper_uid` / `lower_uid`) |
 | `is_duplicate` | Features marked `yes` are ignored |
 | `operating_`, `village` | Status and village (optional) |
-| `volume_m3` | Excavated volume (m³), before the 80% usable share. Needed to make the pairs |
+| `volume_m3` | Excavated volume (m³), the rock dug out. Shown for information, not used for the pairs |
+| `water_m3_0m` | Water the quarry can hold without a wall (m³), before the 80% usable share. Needed to make the pairs |
+| `water_m3_1m` … `water_m3_5m` | The same with a wall of 1 to 5 m. Needed to make the pairs |
+| `wall_len_1m` … `wall_len_5m` | Length of that wall (m) |
 | `elev_min` | Lowest elevation inside the outline (m). Needed to make the pairs |
 | `ref_mean` | Mean original ground level over the pit (m). Needed to make the pairs |
 
-The page makes the pairs from the last three fields. `pairs.geojson` is used only when a district's quarries do not have them.
+The page makes the pairs from the water volumes, `elev_min` and `ref_mean`. `pairs.geojson` is used only when a district's quarries do not have them.
 
 The earlier main page, with pre-computed pairs, was replaced by the dynamic version on 23 December 2026. It is still in the git history (commit `42bf84d`).
 
@@ -153,24 +159,49 @@ Enable gzip for `.geojson` files to keep loading fast.
 - Both sets are in `docs/kollam-corrections/quarry_volume_old_new.csv`: `volume_m3_new` is in use, `volume_m3_old` is the first set.
 - The lowest elevations (`elev_min`) and the original ground levels (`ref_mean`) also come from the script. Their old and new values are in the same folder.
 
+## Water volumes and walls
+
+`scripts/build_water_volumes.py` works out how much water each quarry can hold, from the same FABDEM elevation.
+
+- **No wall:** water rises until it runs out over the lowest point of the rim.
+- **With a wall of 1 to 5 m:** the pit gets one reservoir, placed where it gains the most water. No part of the wall is higher than the chosen height. If part of the pit is too low, the wall crosses the pit to shut that part off.
+
+| Kollam, 121 quarries | No wall | 1 m | 2 m | 3 m | 4 m | 5 m |
+|---|---|---|---|---|---|---|
+| Water (million m³) | 0.27 | 0.62 | 1.09 | 1.63 | 2.22 | 2.88 |
+
+**Limits**
+
+- These are rough: the elevation has one height per 30 m, so a narrow rim can be missed.
+- Where a pit already has water, only the space above the water surface is counted.
+- Water is counted up to the top of the wall, with no safety margin.
+- The cost of the wall is not in the LCOE.
+- The head does not change with the wall: it stays the difference between the mid-depth levels.
+
 ## Adding a district
 
 1. Upload the quarry outlines to Earth Engine as a zipped shapefile (**Assets → New → Shape files**). Each quarry needs a unique ID.
 2. Open `scripts/earth_engine/quarry_volume.js` in the Earth Engine Code Editor, change the settings at the top and press **Run**. In the **Tasks** tab, run both tasks.
 3. Check the flagged quarries in `<district>_volumes.csv`.
 4. Save `<district>_quarries.geojson` as `data/<district>/quarries.geojson`.
-5. Make the road files:
+5. Run `scripts/earth_engine/elevation_download.js` for the district, download the file, and add the water volumes:
+
+   ```bash
+   pip install numpy scipy shapely rasterio
+   python3 scripts/build_water_volumes.py --folder data/<district> --elevation <file>.tif
+   ```
+6. Make the road files:
 
    ```bash
    pip install shapely pyarrow
    python3 scripts/build_roads.py --folder data/<district>
    ```
-6. Change the district's entry in `DISTRICTS`, in `index.html`:
+7. Change the district's entry in `DISTRICTS`, in `index.html`:
 
    ```js
    'Thrissur': {ready:true, folder:'data/thrissur', center:[10.52,76.21], zoom:10},
    ```
-7. Commit and publish. Districts with `ready:false` show a "no data yet" message when selected.
+8. Commit and publish. Districts with `ready:false` show a "no data yet" message when selected.
 
 ## Road crossings
 
@@ -191,7 +222,7 @@ All values are screening-level estimates.
 
 | Quantity | Definition |
 |---|---|
-| Usable volume | 80% of the excavated pit volume; for a pair, the smaller usable volume governs |
+| Usable volume | 80% of the water the quarry can hold with the chosen wall height; for a pair, the smaller usable volume governs |
 | Head | Mid-depth level of the upper reservoir − mid-depth level of the lower one. Mid-depth level = (`elev_min` + `ref_mean`) ÷ 2 |
 | Energy storage | `E = ρ · g · H · V` (gross), with `H` in m and `V` in m³ |
 | Power | `P = E ÷ 6 h` (6-hour discharge) |

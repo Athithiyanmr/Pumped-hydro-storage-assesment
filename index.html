@@ -51,7 +51,7 @@ main>*,.work>*,.kpis>*,.mid>*{min-width:0}
 .tag.static{background:#FEF3C7;color:#7A4B00}
 .sd{display:block;color:var(--muted);font-size:11.5px;margin:-2px 0 8px}
 #sDist .sel{display:flex;gap:6px}
-#sDist .sel select,#prio,#stf,#road{font-size:13.5px;font-weight:700;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);min-width:0}
+#sDist .sel select,#prio,#stf,#road,#wall{font-size:13.5px;font-weight:700;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);min-width:0}
 #dist{flex:1}#unit{width:86px}
 #status{display:block;margin-top:6px;font-size:11.5px;font-weight:700;color:var(--energy);min-height:14px}
 .pgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px}
@@ -69,7 +69,7 @@ main>*,.work>*,.kpis>*,.mid>*{min-width:0}
 .rules .p{grid-column:1/-1;flex-direction:row;align-items:center;gap:6px}.rules .p label{width:108px;flex:none;letter-spacing:.1px}.rules .p select{flex:1;min-width:0}
 .chk{display:flex;align-items:center;gap:7px;font-weight:700;font-size:12px;color:var(--navy);cursor:pointer}
 .chk input{accent-color:var(--accent);width:15px;height:15px;margin:0}
-#prio,#stf,#road{width:100%;font-size:12.5px;font-weight:700;padding:4px;border-color:#AEB8B3;border-radius:6px;color:var(--navy)}
+#prio,#stf,#road,#wall{width:100%;font-size:12.5px;font-weight:700;padding:4px;border-color:#AEB8B3;border-radius:6px;color:var(--navy)}
 /* values in the dropdowns and number boxes: regular weight, slate grey; the labels above stay bold navy */
 #side select,#side .fld input{font-weight:500;color:#475569}
 .btns{display:flex;gap:6px;margin-top:8px}.btns .b{flex:1;padding:6px 8px;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
@@ -276,7 +276,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
   .charts .card{height:240px}
   #modal{padding:8px}#modal .in{padding:10px}
   #nodata{width:86%;padding:12px}
-  #sDist .sel select,#prio,#stf,#road{font-size:16px}
+  #sDist .sel select,#prio,#stf,#road,#wall{font-size:16px}
   .hd.mh{flex-wrap:wrap;gap:6px}
 }
 
@@ -318,7 +318,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
   #side .rules select{padding:2px 4px}
   .btns{margin-top:4px}.btns .b{padding:4px 8px}
 }
-@media(min-width:1281px) and (min-height:600px) and (max-height:710px){
+@media(min-width:1281px) and (min-height:600px) and (max-height:750px){
   .sbox{padding-bottom:3px}
   #side .sh{margin-bottom:3px;padding-top:2px;padding-bottom:2px}
   #side .pgrid{gap:2px 6px}#side .rules{margin-top:2px}
@@ -358,10 +358,10 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 <div class="p"><label for="match">Volume match</label><input id="match" data-d="50" data-pre="≥" data-unit="%"></div>
 <div class="p"><label for="dhmin">D/H min</label><input id="dhmin" data-d="0" data-pre="≥" data-unit=""></div>
 <div class="p"><label for="dhmax">D/H max</label><input id="dhmax" data-d="" data-pre="≤" data-unit="" placeholder="no limit"></div>
-<div class="p"><label for="usable">Usable share</label><input id="usable" data-d="80" data-pre="" data-unit="% of pit"></div>
+<div class="p"><label for="usable">Usable share</label><input id="usable" data-d="80" data-pre="" data-unit="% of water"></div>
 <div class="p"><label for="one">Quarry use</label><label class="chk" style="margin-top:3px"><input type="checkbox" id="one" checked>One pair each</label></div>
 </div>
-<div class="pgrid rules"><div class="p"><label for="prio">Priority</label><select id="prio"><option value="E">Highest energy first</option><option value="dh">Lowest D/H first</option></select></div><div class="p"><label for="stf">Status</label><select id="stf"><option value="any">All quarries</option><option value="aband">Abandoned only</option></select></div><div class="p"><label for="road">Road constraint</label><select id="road"><option value="none">Avoid all roads</option><option value="nomajor">Avoid major roads only</option><option value="any">Ignore roads</option></select></div></div>
+<div class="pgrid rules"><div class="p"><label for="wall">Wall height</label><select id="wall"><option value="0">No wall</option><option value="1">Up to 1 m</option><option value="2">Up to 2 m</option><option value="3">Up to 3 m</option><option value="4">Up to 4 m</option><option value="5">Up to 5 m</option></select></div><div class="p"><label for="prio">Priority</label><select id="prio"><option value="E">Highest energy first</option><option value="dh">Lowest D/H first</option></select></div><div class="p"><label for="stf">Status</label><select id="stf"><option value="any">All quarries</option><option value="aband">Abandoned only</option></select></div><div class="p"><label for="road">Road constraint</label><select id="road"><option value="none">Avoid all roads</option><option value="nomajor">Avoid major roads only</option><option value="any">Ignore roads</option></select></div></div>
 <div class="btns"><button class="b" id="bReset" title="Restore the default pairing values"><svg class="ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reset to default pairing</button></div>
 </section>
 
@@ -384,7 +384,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 <div class="card kpi" style="border-top-color:var(--pairs)"><span>PAIRINGS</span><b id="kPairs" style="color:var(--pairs)">-</b></div>
 <div class="card kpi" style="border-top-color:var(--energy)"><span>ENERGY STORAGE</span><b id="kEnergy" style="color:var(--energy)">-</b></div>
 <div class="card kpi" style="border-top-color:var(--power)"><span><em id="kPowerT" style="font-style:normal">POWER (6H)</em></span><b id="kPower" style="color:var(--power)">-</b></div>
-<div class="card kpi wide" id="kLcoe" style="border-top-color:var(--lcoe)"><span>LCOE · ₹ / kWh <span class="indic" style="margin:0 0 0 4px;padding:0 6px;font-size:9.5px">indicative</span></span>
+<div class="card kpi wide" id="kLcoe" style="border-top-color:var(--lcoe)"><span>LCOE · ₹ / kWh <span class="indic" style="margin:0 0 0 4px;padding:0 6px;font-size:9.5px" id="kInd">indicative</span></span>
 <div class="tri"><div><i>MIN</i><b id="lMin" style="color:var(--power)">-</b></div><div title="Average weighted by each pair's energy"><i>AVG*</i><b id="lAvg" style="color:var(--lcoe)">-</b></div><div><i>MAX</i><b id="lMax" style="color:#B91C1C">-</b></div></div></div>
 <div class="card kpi" style="border-top-color:var(--accent)"><span>SELECTED PAIR</span><b id="lSel" style="color:var(--power)">–</b><small id="lSelS">Select a pair on the map or table</small></div>
 </div>
@@ -417,7 +417,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 
 <dt>2. Set the pairing parameters</dt><dd>Change a value and the quarries are paired again at once. Changed values are highlighted. Leave <b>D/H max</b> empty for no limit. Untick <b>One pair each</b> to let a quarry join several pairs.</dd>
 
-<dt>3. Set the rules</dt><dd><b>Priority</b> decides which pair keeps a quarry that fits several: the one with the highest energy, or the one with the lowest D/H.<br><b>Status</b> pairs all quarries or abandoned ones only. Abandoned includes water-filled pits and leaves out quarries with no recorded status.<br><b>Road constraint</b> avoids all roads (default), avoids major roads only, or ignores roads.<br><b>Reset to default pairing</b> restores steps 2 and 3. It does not change the LCOE assumptions.</dd>
+<dt>3. Set the rules</dt><dd><b>Wall height</b> sets how high a wall may be, from no wall (default) to 5 m. A higher wall holds more water, and the quarries are paired again.<br><b>Priority</b> decides which pair keeps a quarry that fits several: the one with the highest energy, or the one with the lowest D/H.<br><b>Status</b> pairs all quarries or abandoned ones only. Abandoned includes water-filled pits and leaves out quarries with no recorded status.<br><b>Road constraint</b> avoids all roads (default), avoids major roads only, or ignores roads.<br><b>Reset to default pairing</b> restores steps 2 and 3. It does not change the LCOE assumptions.</dd>
 
 <dt>4. Set the LCOE assumptions</dt><dd>These change the cost, not the pairs. <b>Discharge hours</b> also changes the power.</dd>
 
@@ -434,8 +434,8 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 
 <div class="card gc"><div class="hd">BEFORE YOU USE A RESULT</div><dl>
 <dt>These are screening estimates</dt><dd>Use them to shortlist pairs, then check each one on site.</dd>
-<dt>Pit volumes are estimates</dt><dd>They show how much rock was removed, not how much water a pit can hold. They are worked out from 30 m elevation data and count the squares along the pit edge as well as those inside. A pit that is open on one side holds less water than this. A water-filled pit can be deeper than the data shows.</dd>
-<dt>Some costs are left out</dt><dd>LCOE and capital cost do not include the pipe between the quarries or the grid connection.</dd>
+<dt>Water volumes are rough</dt><dd>They are worked out from 30 m elevation data, so check them on site. For a pit that already has water, only the space above the water surface is counted, so it can hold more. With a wall, water is counted right up to the wall top.</dd>
+<dt>Some costs are left out</dt><dd>LCOE and capital cost do not include the walls, the pipe between the quarries or the grid connection.</dd>
 <dt>The road check is approximate</dt><dd>It tests a straight line between the two reservoirs against OpenStreetMap roads. Small roads can be missing, and a real pipe may take another route.</dd>
 </dl></div>
 
@@ -443,7 +443,9 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 
 <div class="card gc"><div class="hd">DEFINITIONS</div><dl>
 <dt>Head (m)</dt><dd>Height difference between the mid-depth levels of the two reservoirs. Mid-depth level = (pit floor + rim level) ÷ 2.</dd>
-<dt>Usable volume (m³)</dt><dd>The usable share (default 80%) of the excavated pit volume. The smaller reservoir sets the volume of the pair.</dd>
+<dt>Usable volume (m³)</dt><dd>The usable share (default 80%) of the water a pit can hold with the chosen wall height. The smaller reservoir sets the volume of the pair.</dd>
+<dt>Water it can hold (m³)</dt><dd>Water in the pit when it is full, just before it runs out over the lowest point of the rim. With a wall, up to the top of the wall.</dd>
+<dt>Excavated volume (m³)</dt><dd>Rock removed from the pit. Shown for information only: it is not used for the energy or the pairs.</dd>
 <dt>Volume match (%)</dt><dd>Smaller usable volume ÷ larger usable volume × 100.</dd>
 <dt>Distance (m)</dt><dd>Shortest straight distance between the edges of the two reservoirs. Pits that touch or overlap are not paired.</dd>
 <dt>D/H</dt><dd>Distance ÷ head. Lower is better: less pipe for the same head. D/H does not directly change the LCOE, because the pipe is not costed.</dd>
@@ -781,13 +783,13 @@ function linkGeom(p){
 }
 
 // ================= DYNAMIC PAIRING (browser port of the GEE "default pairing" script) =================
-// Per quarry: usable volume = volume_m3 × usable share; level = mid-depth = (elev_min + max(ref_mean, elev_min)) / 2.
+// Per quarry: usable volume = water the pit can hold (water_m3_0m without a wall, water_m3_1m to 5m with one) × usable share; level = mid-depth = (elev_min + max(ref_mean, elev_min)) / 2.
 // Every upper / lower combination that meets the pairing values is a candidate. With "one pair each", candidates
 // are taken in priority order (default: highest energy) and a quarry that is already in a pair is skipped.
 // Distances are edge-to-edge between the outlines, in a local metric projection per district. They are cached,
 // so changing a value only re-runs the cheap checks.
-const NEED = ['volume_m3','elev_min','ref_mean'];
-let dyn = false, groups = [], pairSig = '', lastRun = null, missing = [], qlvl = {}, nDynQ = 0, USE_PCT = 80;
+const NEED = ['water_m3_0m','elev_min','ref_mean'], WALLS = [0, 1, 2, 3, 4, 5];
+let dyn = false, groups = [], pairSig = '', lastRun = null, missing = [], qlvl = {}, nDynQ = 0, USE_PCT = 80, WALL = 0;
 function propNum(pr, k){
   let v = pr[k];
   if (v == null){ const kk = Object.keys(pr).find(x => x.toLowerCase() === k); if (kk) v = pr[kk]; }
@@ -902,7 +904,7 @@ const PRIO_TXT = {E:'highest energy first', H:'highest head first', dh:'lowest D
 function pairGroup(G, P){
   const N = G.qs.length, maxD = P.dist*1000, minM = P.match/100, out = [];
   let fresh = 0;
-  G.qs.forEach(q => q.uv = q.vol*P.usable/100);
+  G.qs.forEach(q => q.uv = q.vol[P.wall]*P.usable/100);
   const pool = G.qs.filter(q => q.uv > 0 && q.uv >= P.vol && stOK(qstat[q.uid], P.st)).sort((a, b) => a.bb[0] - b.bb[0]);
   for (let i = 0; i < pool.length; i++){
     const A = pool[i];
@@ -935,7 +937,7 @@ function pairGroup(G, P){
 }
 function runPairing(P){
   const t0 = performance.now(); let nPool = 0, nCand = 0, fresh = 0;
-  all = []; qvol = {}; USE_PCT = P.usable;
+  all = []; qvol = {}; USE_PCT = P.usable; WALL = P.wall;
   groups.forEach(G => {
     const r = pairGroup(G, P); nPool += r.pool; nCand += r.cand; fresh += r.fresh;
     G.qs.forEach(q => qvol[q.uid] = q.uv);
@@ -956,23 +958,24 @@ function mkPair(o){
 function pairParams(){
   const s = String($('dhmax').value).trim().replace(/,/g,''), x = parseFloat(s);
   return {head:num('head'), vol:num('vol'), dist:num('dist_km'), match:num('match'), dhmin:num('dhmin'),
-    dhmax: s === '' || !isFinite(x) ? Infinity : x, usable:Math.min(100, Math.max(1, num('usable'))), one:$('one').checked, prio:$('prio').value, st:$('stf').value, road:$('road').value};
+    dhmax: s === '' || !isFinite(x) ? Infinity : x, usable:Math.min(100, Math.max(1, num('usable'))), one:$('one').checked, prio:$('prio').value, st:$('stf').value, road:$('road').value, wall:+$('wall').value};
 }
 const PAIR_IDS = ['head','vol','dist_km','match','dhmin','dhmax','usable'];
 function changedPairing(){
   let n = 0;
   PAIR_IDS.forEach(id => { const i = $(id), d = i.dataset.d, v = String(i.value).trim();
     const ch = d === '' ? v !== '' : Math.abs(num(id) - +d) > 1e-9; i.closest('.p').classList.toggle('chg', ch); if (ch) n++; });
-  const c1 = !$('one').checked, c2 = $('prio').value !== 'E', c3 = $('stf').value !== 'any', c4 = $('road').value !== 'none';
+  const c1 = !$('one').checked, c2 = $('prio').value !== 'E', c3 = $('stf').value !== 'any', c4 = $('road').value !== 'none', c5 = $('wall').value !== '0';
+  $('wall').closest('.p').classList.toggle('chg', c5);
   $('road').closest('.p').classList.toggle('chg', c4);
   $('stf').closest('.p').classList.toggle('chg', c3); $('prio').closest('.p').classList.toggle('chg', c2);
   $('one').closest('.p').classList.toggle('chg', c1);
-  return n + c1 + c2 + c3 + c4;
+  return n + c1 + c2 + c3 + c4 + c5;
 }
 function setMode(){
   $('modeTag').textContent = dyn ? 'LIVE' : 'PRE-COMPUTED'; $('modeTag').className = 'tag' + (dyn ? '' : ' static');
   $('pairHelp').textContent = dyn ? '' : 'The default pairs are filtered: values can be tightened, not loosened.'; $('pairHelp').style.display = dyn ? 'none' : '';
-  ['usable','one','prio'].forEach(id => { $(id).disabled = !dyn; const p = $(id).closest('.p'); if (p) p.classList.toggle('off', !dyn); });
+  ['usable','one','prio','wall'].forEach(id => { $(id).disabled = !dyn; const p = $(id).closest('.p'); if (p) p.classList.toggle('off', !dyn); });
   const noRoads = !dyn || !groups.some(G => G.crossed || G.roads); $('road').disabled = noRoads; $('road').closest('.p').classList.toggle('off', noRoads);
 }
 function pairStatus(){
@@ -1025,14 +1028,14 @@ async function load(name){
   });
   nQuarries = qf.length;
 
-  // live pairing: quarries with volume_m3 and elev_min (ref_mean optional, as in GEE), grouped by district
+  // live pairing: quarries with water volumes and elev_min (ref_mean optional, as in GEE), grouped by district
   const byD = {}, seenQ = new Set();
   qlvl = {}; groups = []; pairSig = ''; lastRun = null; nDynQ = 0;
   qf.forEach(f => {
     const pr = f.properties || {}, id = qid(pr), g = f.geometry;
     if (!g || (g.type !== 'Polygon' && g.type !== 'MultiPolygon') || seenQ.has(id)) return;
-    const v = propNum(pr, 'volume_m3'), e = propNum(pr, 'elev_min'), r = propNum(pr, 'ref_mean');
-    if (v == null || e == null) return;
+    const v = WALLS.map(h => propNum(pr, 'water_m3_' + h + 'm')), e = propNum(pr, 'elev_min'), r = propNum(pr, 'ref_mean');
+    if (v.some(x => x == null) || e == null) return;
     seenQ.add(id); const lvl = (e + Math.max(r == null ? e : r, e))/2; qlvl[id] = lvl;
     (byD[f._d] = byD[f._d] || []).push({uid:id, f, vol:v, lvl});
   });
@@ -1107,6 +1110,7 @@ function apply(){
   });
   resort();
   if (selPair && !cur.includes(selPair)) selPair = cur.find(p => p.key === selPair.key) || null;
+  $('kInd').textContent = P.wall ? 'excl. wall cost' : 'indicative';
   $('kRes').textContent = fmt(nQuarries);
   $('kPairs').textContent = fmt(cur.length);
   $('kEnergy').textContent = cur.length ? fmtEK(tE) : '0';
@@ -1123,6 +1127,12 @@ function updSelLcoe(){
   const p = selPair;
   $('lSel').textContent = p && p.lcoe != null ? fmt(p.lcoe,2) : '–';
   $('lSelS').textContent = p ? '₹ / kWh · Pair #' + p.rank : 'Select a pair on the map or table';
+}
+
+// says why the list is short when few quarries hold enough water at the chosen wall height
+function shortNote(){
+  if (!dyn || !lastRun || WALL >= 5 || lastRun.nPool > nDynQ/2) return '';
+  return '<div style="padding:' + (cur.length ? 12 : 0) + 'px 16px 12px;color:var(--muted);font-weight:600;line-height:1.45">Only ' + fmt(lastRun.nPool) + ' of ' + fmt(nDynQ) + ' quarries can hold enough water ' + (WALL ? 'with a ' + WALL + ' m wall' : 'without a wall') + '. Choose a higher <b>Wall height</b> to see more pairs.</div>';
 }
 
 // ================= RESERVOIR INFO =================
@@ -1169,10 +1179,15 @@ function qInfo(uid){
 // vil (optional): the pair's own village name for this reservoir
 function resRows(uid, st, force, vil){
   if (st === undefined) st = qstat[uid];
-  const u = qvol[uid], i = qInfo(uid);
+  const u = qvol[uid], i = qInfo(uid), pr = (quarries[uid] || {}).properties || {};
+  const exc = propNum(pr, 'volume_m3'), wat = propNum(pr, 'water_m3_0m'), wat2 = propNum(pr, 'water_m3_' + (WALL || 5) + 'm'), len = propNum(pr, 'wall_len_' + WALL + 'm');
   const r = (l, v) => `<div class="rr"><i>${l}</i><span>${v}</span></div>`;
   return (st ? r('Status', statLabel(st)) : (force || hasStatus ? r('Status', '–') : '')) +
     (force ? r('Village', vil || villageName(uid)) : '') +
+    r('Excavated volume', exc != null ? fmt(exc) + ' m³' : '–') +
+    r('Water it can hold, no wall', wat != null ? fmt(wat) + ' m³' : '–') +
+    r('Water it can hold, ' + (WALL || 5) + ' m wall', wat2 != null ? fmt(wat2) + ' m³' : '–') +
+    (WALL && len != null ? r('Wall length', fmt(len) + ' m') : '') +
     r('Usable (' + fmt(USE_PCT) + '%)', u != null ? fmt(u) + ' m³' : '–') + (qlvl[uid] != null ? r('Mid-depth level', fmt(qlvl[uid],1) + ' m') : '') +
     r('Area', i.area != null ? fmt(i.area/1e4, 2) + ' ha' : '–') + (i.elev != null ? r('Elevation', fmt(i.elev,1) + ' m') : '');
 }
@@ -1271,7 +1286,7 @@ function renderTable(){
   const plain = (label, u) => `<th>${label}<small class="hu">${u || ''}</small></th>`;
   $('tbl').innerHTML = '<table><thead><tr>' + plain('#') + th('up','Upper → Lower','') + th('H','Head','m') + th('D','Dist.','m') + th('dh','D/H','ratio') + th('E','Energy',unit()) + th('P','Power',PU[unit()]) + th('lcoe','LCOE','₹/kWh') + plain('') + '</tr></thead><tbody>' +
     rows.map(p => `<tr data-k="${p.key}" class="${selPair && selPair.key===p.key ? 'sel':''}"><td>${p.rank}</td><td title="Upper ${p.up}${p.upVil ? ' (' + p.upVil + ')' : ''}: usable ${fmt(p.uv)} m³&#10;Lower ${p.lo}${p.loVil ? ' (' + p.loVil + ')' : ''}: usable ${fmt(p.lv)} m³${p.upSt || p.loSt ? '&#10;Status — upper' + (stTxt(p.upSt) || ' · unknown') + ', lower' + (stTxt(p.loSt) || ' · unknown') : ''}">${p.up} → ${p.lo}</td><td>${fmt(p.H,1)}</td><td>${fmt(p.D)}</td><td>${fmt(p.dh,1)}</td><td style="color:var(--energy)">${fmt(p.E*f,d)}</td><td style="color:var(--power)">${fmt(p.E*f/HOURS,d)}</td><td style="color:var(--lcoe)">${p.lcoe == null ? '-' : fmt(p.lcoe,2)}</td><td><button class="vb" title="Show this pair on the map" aria-label="Show pair ${p.up} to ${p.lo} on the map"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></button></td></tr>`).join('') +
-    '</tbody></table>' + (list.length ? '' : '<div style="padding:16px;color:var(--muted);font-weight:700">' + (DISTRICTS[curD] && DISTRICTS[curD].ready ? 'No pairs match the active criteria.' : 'No data yet for ' + curD + '. Select Kollam to view results.') + '</div>');
+    '</tbody></table>' + (list.length ? '' : '<div style="padding:16px;color:var(--muted);font-weight:700">' + (DISTRICTS[curD] && DISTRICTS[curD].ready ? 'No pairs match the active criteria.' : 'No data yet for ' + curD + '. Select Kollam to view results.') + '</div>') + shortNote();
   $('pInfo').textContent = list.length ? `Showing ${s+1}–${s+rows.length} of ${fmt(list.length)}` : '';
   $('pF').disabled = $('pP').disabled = page<=0; $('pN').disabled = $('pL').disabled = page>=pages-1;
   if (fitPage()) renderTable();   // re-render once if the number of rows that fit has changed
@@ -1452,8 +1467,9 @@ function renderCharts(){
 // ================= EXPORT / CONTROLS =================
 $('bExp').onclick = () => {
   const q = v => { const s = v == null ? '' : String(v); return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };   // quote only cells that need it
-  const head = ['district','rank','upper','lower','upper_village','lower_village','upper_status','lower_status','upper_usable_m3','lower_usable_m3','upper_level_m','lower_level_m','head_m','distance_m','dist_head_ratio','major_roads_crossed','local_roads_crossed','pair_volume_m3','volume_match_pct','energy_MWh','power_MW','lcoe','combination','pump','turbine','capex_inr_per_kW','net_power_kW','annual_delivered_kWh','round_trip_eff','delivered_per_cycle_kWh','no_match_reason'];
-  const rows = filtered().slice(0,5000).map(p => [p.dist, p.rank, p.up, p.lo, p.upVil || villageOf(p.up), p.loVil || villageOf(p.lo), p.upSt ? statLabel(p.upSt) : '', p.loSt ? statLabel(p.loSt) : '', Math.round(p.uv), Math.round(p.lv), p.ul != null ? p.ul.toFixed(2) : '', p.ll != null ? p.ll.toFixed(2) : '', p.H.toFixed(2), Math.round(p.D), p.dh.toFixed(3), p.rMajor, p.rLocal, Math.round(p.pv), (p.match*100).toFixed(1), p.E.toFixed(5), (p.E/HOURS).toFixed(5), p.lcoe == null ? '' : p.lcoe.toFixed(3), p.best ? p.best.combo.id : '', p.best ? p.best.combo.pump : '', p.best ? p.best.combo.turbine : '', p.best ? Math.round(p.best.capex/p.best.pGen) : '', p.best ? p.best.pGen.toFixed(2) : '', p.best ? Math.round(p.best.annualKWh) : '', p.best ? p.best.rt.toFixed(3) : '', p.best ? (p.best.pGen*HOURS).toFixed(2) : '', p.why || '']);
+  const head = ['district','rank','upper','lower','upper_village','lower_village','upper_status','lower_status','wall_height_m','upper_excavated_m3','lower_excavated_m3','upper_water_m3','lower_water_m3','upper_wall_length_m','lower_wall_length_m','upper_usable_m3','lower_usable_m3','upper_level_m','lower_level_m','head_m','distance_m','dist_head_ratio','major_roads_crossed','local_roads_crossed','pair_volume_m3','volume_match_pct','energy_MWh','power_MW','lcoe','combination','pump','turbine','capex_inr_per_kW','net_power_kW','annual_delivered_kWh','round_trip_eff','delivered_per_cycle_kWh','no_match_reason'];
+  const qp = (id, k) => { const v = propNum((quarries[id] || {}).properties || {}, k); return v == null ? '' : Math.round(v); };
+  const rows = filtered().slice(0,5000).map(p => [p.dist, p.rank, p.up, p.lo, p.upVil || villageOf(p.up), p.loVil || villageOf(p.lo), p.upSt ? statLabel(p.upSt) : '', p.loSt ? statLabel(p.loSt) : '', WALL, qp(p.up, 'volume_m3'), qp(p.lo, 'volume_m3'), qp(p.up, 'water_m3_' + WALL + 'm'), qp(p.lo, 'water_m3_' + WALL + 'm'), WALL ? qp(p.up, 'wall_len_' + WALL + 'm') : 0, WALL ? qp(p.lo, 'wall_len_' + WALL + 'm') : 0, Math.round(p.uv), Math.round(p.lv), p.ul != null ? p.ul.toFixed(2) : '', p.ll != null ? p.ll.toFixed(2) : '', p.H.toFixed(2), Math.round(p.D), p.dh.toFixed(3), p.rMajor, p.rLocal, Math.round(p.pv), (p.match*100).toFixed(1), p.E.toFixed(5), (p.E/HOURS).toFixed(5), p.lcoe == null ? '' : p.lcoe.toFixed(3), p.best ? p.best.combo.id : '', p.best ? p.best.combo.pump : '', p.best ? p.best.combo.turbine : '', p.best ? Math.round(p.best.capex/p.best.pGen) : '', p.best ? p.best.pGen.toFixed(2) : '', p.best ? Math.round(p.best.annualKWh) : '', p.best ? p.best.rt.toFixed(3) : '', p.best ? (p.best.pGen*HOURS).toFixed(2) : '', p.why || '']);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([[head].concat(rows).map(r => r.map(q).join(',')).join('\n')], {type:'text/csv'}));
   a.download = 'phs_pairs_' + $('dist').value.toLowerCase().replace(/\s+/g,'_') + '.csv'; a.click();
@@ -1471,7 +1487,7 @@ document.querySelectorAll(TXT_IN).forEach(i => {
 });
 let t; const commit = () => { clearTimeout(t); apply(); advLabel(); };
 const deb = () => { clearTimeout(t); t = setTimeout(commit, 200); };
-['one','prio','stf','road'].forEach(id => $(id).addEventListener('change', commit));
+['one','prio','stf','road','wall'].forEach(id => $(id).addEventListener('change', commit));
 document.querySelectorAll(TXT_IN).forEach(i => {
   i.value = i.dataset.d;
   i.addEventListener('input', deb);
@@ -1490,7 +1506,7 @@ function advLabel(){
 // Reset restores the default pairing (the LCOE assumptions keep their values)
 $('bReset').onclick = () => {
   document.querySelectorAll('#sPair ' + TXT_IN).forEach(i => i.value = i.dataset.d);
-  $('one').checked = true; $('prio').value = 'E'; $('stf').value = 'any'; $('road').value = 'none'; advLabel(); apply();
+  $('one').checked = true; $('prio').value = 'E'; $('stf').value = 'any'; $('road').value = 'none'; $('wall').value = '0'; advLabel(); apply();
 };
 document.querySelectorAll('#adv .p input').forEach(i => i.addEventListener('input', advLabel));
 $('unit').onchange = () => apply();
@@ -1527,13 +1543,13 @@ const TOUR = [
   {t:'Welcome 👋', b:'<p>This tool pairs <b>quarries in Kerala</b> for pumped hydro storage and estimates the energy, power and cost of each pair.</p>'},
   {sel:'#sDist', t:'District and unit', b:'<p>Choose a <b>district</b>, or <b>All Kerala</b>, and the <b>energy unit</b>.</p>'},
   {sel:'#sPair .pgrid:not(.rules)', t:'Pairing parameters', b:'<p>Change a value and the quarries are <b>paired again</b> at once.</p>'},
-  {sel:'#sPair .rules', t:'Priority, status and roads', b:'<p>Choose which pairs come first, whether to use <b>abandoned quarries only</b>, and whether a pair may <b>cross a road</b>.</p>'},
+  {sel:'#sPair .rules', t:'Wall, priority, status and roads', b:'<p>Choose a <b>wall height</b> to hold more water, which pairs come first, whether to use <b>abandoned quarries only</b>, and whether a pair may <b>cross a road</b>.</p>'},
   {sel:'#sAdv', t:'LCOE assumptions', b:'<p>These change the <b>cost</b>, not the pairs. <b>Discharge hours</b> is the same as storage hours, and it also sets the power.</p>'},
   {sel:'.kpis', t:'Key results', b:'<p>Totals and LCOE range for all pairs found. Press <b>i</b> on a card for its meaning.</p>'},
   {sel:'#mapwrap', pair:true, t:'A pair on the map', b:'<p>The arrow runs from the <b>upper</b> to the <b>lower</b> reservoir. Details and <b>capital cost per kW</b> are under the map.</p><p>Click another quarry or table row to change the pair.</p>', pad:0},
   {sel:'.leaflet-control-layers', layers:true, t:'Map layers', b:'<p>Change the background, turn <b>Elevation</b> off, or turn <b>Roads</b> on.</p>', pad:4},
   {sel:'#tableCol', t:'Ranked pairs', b:'<p>Click a <b>column header</b> to sort. <b>Link</b> copies this view and <b>CSV</b> downloads the list.</p>'},
-  {sel:'#bCharts', t:'Charts', b:'<p>Compare the pairs by <b>energy, LCOE and D/H</b>.</p><p>LCOE leaves out the pipe and grid connection. See the <b>User guide</b> for details.</p>', pad:4}
+  {sel:'#bCharts', t:'Charts', b:'<p>Compare the pairs by <b>energy, LCOE and D/H</b>.</p><p>LCOE leaves out the walls, pipe and grid connection. See the <b>User guide</b> for details.</p>', pad:4}
 ];
 let tourSelPair = false;
 function tourSync(st){   // select the top pair / open the layer list only while the step needs it
@@ -1614,6 +1630,7 @@ function writeHash(){
   if ($('prio').value !== 'E') h.set('prio', $('prio').value);
   if ($('stf').value !== 'any') h.set('st', $('stf').value);
   if ($('road').value !== 'none') h.set('road', $('road').value);
+  if ($('wall').value !== '0') h.set('wall', $('wall').value);
   if (sortField !== 'E' || sortDir !== -1) h.set('sort', sortField + (sortDir < 0 ? '-' : '+'));
   if (selPair) h.set('pair', selPair.key);
   const s = h.toString();
@@ -1626,6 +1643,7 @@ function readHash(){
   if (h.has('prio') && [...$('prio').options].some(o => o.value === h.get('prio'))) $('prio').value = h.get('prio');
   if (h.has('st') && [...$('stf').options].some(o => o.value === h.get('st'))) $('stf').value = h.get('st');
   if (h.has('road') && [...$('road').options].some(o => o.value === h.get('road'))) $('road').value = h.get('road');
+  if (h.has('wall') && [...$('wall').options].some(o => o.value === h.get('wall'))) $('wall').value = h.get('wall');
   if (h.has('u') && UF[h.get('u')]) $('unit').value = h.get('u');
   const m = /^(\w+)([+-])$/.exec(h.get('sort') || '');
   if (m && m[1] in DEF_DIR){ sortField = m[1]; sortDir = m[2] === '-' ? -1 : 1; }
@@ -1641,15 +1659,16 @@ $('bLink').onclick = () => {
 // ================= INFO (i) BUTTONS on the summary cards: tap / click / hover shows the description from the user guide =================
 const INFO = {
   head:['Head', 'Elevation difference between the mid-depth levels of the upper and lower reservoir. Mid-depth level = (pit floor + rim reference level) ÷ 2. Pairs need at least this head.'],
-  vol:['Usable volume', 'The usable share (default 80%) of the excavated pit volume. Each reservoir must have at least this much; for a pair, the smaller of the two governs.'],
+  vol:['Usable volume', 'The usable share (default 80%) of the water the pit can hold with the chosen wall height. Each reservoir must have at least this much; for a pair, the smaller of the two governs.'],
   dist_km:['Distance', 'Shortest horizontal edge-to-edge distance between the two reservoir outlines. Outlines that touch or overlap (under 1 m) are not paired.'],
   match:['Volume match', '(Smaller usable volume ÷ larger usable volume) × 100. Pairs need at least this match.'],
   dhmin:['D/H min', 'Distance ÷ head: metres of waterway needed for each metre of head. Lower is better: a lower D/H means a shorter penstock for the same head.'],
   dhmax:['D/H max', 'Upper limit for distance ÷ head. Leave it empty for no limit. Lower D/H means a shorter penstock for the same head.'],
-  usable:['Usable share', 'Share of the calculated pit volume that can be used for storage (default 80%).'],
+  usable:['Usable share', 'Share of the water the pit can hold that can be used for storage (default 80%).'],
   one:['Quarry use', 'One pair per quarry: all pairs that meet the values are ranked by the priority. Going down the list, a pair is kept only if neither quarry is already in a kept pair. Untick to allow a quarry in several pairs.'],
   prio:['Priority', 'When a quarry fits several pairs, which pair keeps it: the one with the highest energy, or the one with the lowest D/H.'],
   stf:['Status', 'Which quarries may be paired: all quarries, or only abandoned ones (including water-filled pits). Quarries with no recorded status are left out of "Abandoned only".'],
+  wall:['Wall height', 'A wall is built where the rim is lower than the wall top, so the pit holds more water. No part of it is higher than the chosen height. The wall cost is not in the LCOE.'],
   road:['Road constraint', 'Whether the straight line between the two reservoirs may cross a road. Major roads are national and state highways and major district roads. Minor roads are village, town and residential roads. Quarry tracks, private access roads and footpaths are ignored.'],
   pumph:['Pumping hours', 'Hours of pumping to fill the upper reservoir. Sets the pump motor power.'],
   dish:['Discharge hours', 'Hours of generation at full power, the same as storage hours. Sets the generating power and the Power totals (Power = Energy ÷ discharge hours).'],
