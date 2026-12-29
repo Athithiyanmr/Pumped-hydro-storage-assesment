@@ -178,7 +178,7 @@ To make the low or high figures, change `GAP` in the script to 0 or 2.
 
 - These are likely estimates, not measurements: the elevation has one height per 30 m. A narrow rim can be missed, and a real gap, such as a truck road into the pit, can be ignored.
 - Where a pit already has water, only the space above the water surface is counted.
-- Water is counted up to the top of the wall, with no safety margin.
+- Water is counted up to the chosen wall height. A real wall needs about 1.5 m more above the water (the value in ANU's pumped hydro software), which is not included in the wall height.
 - The cost of the wall is not in the LCOE.
 - The head does not change with the wall: it stays the difference between the mid-depth levels.
 
