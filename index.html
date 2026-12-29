@@ -419,7 +419,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 
 <dt>3. Set the rules</dt><dd><b>Wall height</b> sets how high a wall may be, from no wall (default) to 5 m. A higher wall holds more water, and the quarries are paired again.<br><b>Priority</b> decides which pair keeps a quarry that fits several: the one with the highest energy, or the one with the lowest D/H.<br><b>Status</b> pairs all quarries or abandoned ones only. Abandoned includes water-filled pits and leaves out quarries with no recorded status.<br><b>Road constraint</b> avoids all roads (default), avoids major roads only, or ignores roads.<br><b>Reset to default pairing</b> restores steps 2 and 3. It does not change the LCOE assumptions.</dd>
 
-<dt>4. Set the LCOE assumptions</dt><dd>These change the cost, not the pairs. Choosing a wall height fills in a rough <b>Reservoir cost</b>, which you can overwrite. <b>Discharge hours</b> also changes the power.</dd>
+<dt>4. Set the LCOE assumptions</dt><dd>These change the cost, not the pairs. <b>Discharge hours</b> also changes the power.</dd>
 
 <dt>5. Read the summary cards</dt><dd>They show the totals and the LCOE range for all pairs found, and the LCOE of the pair you select. Press <b>i</b> on a card for its meaning.</dd>
 
@@ -435,8 +435,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 <div class="card gc"><div class="hd">BEFORE YOU USE A RESULT</div><dl>
 <dt>These are screening estimates</dt><dd>Use them to shortlist pairs, then check each one on site.</dd>
 <dt>Water volumes are rough</dt><dd>They are worked out from 30 m elevation data, so check them on site. For a pit that already has water, only the space above the water surface is counted, so it can hold more. With a wall, water is counted right up to the wall top.</dd>
-<dt>Some costs are left out</dt><dd>LCOE and capital cost do not include the pipe between the quarries or the grid connection.</dd>
-<dt>The wall cost is rough</dt><dd>With a wall, the reservoir cost starts at ₹900/m³ for every pair. It comes from about ₹12,000 per m² of wall face, a published rate for walls that hold back soil. The real cost of a pair can be less than half or more than double this, so replace it with your own estimate.</dd>
+<dt>Some costs are left out</dt><dd>LCOE and capital cost do not include the walls, the pipe between the quarries or the grid connection.</dd>
 <dt>The road check is approximate</dt><dd>It tests a straight line between the two reservoirs against OpenStreetMap roads. Small roads can be missing, and a real pipe may take another route.</dd>
 </dl></div>
 
@@ -460,7 +459,7 @@ tbody tr:nth-child(even) td{background:#F7F9F8}tbody tr:hover td{background:#EAF
 <dt>LCOE (₹/kWh)</dt><dd>Average cost of each kWh returned to the grid over the project life. It covers equipment, operation and maintenance, replacement and the electricity used for pumping. The average on the card is weighted by energy.</dd>
 <dt>Pump and turbine</dt><dd>The tool picks the lowest-LCOE set that suits the head, generating power and pump motor power of the pair. A dash means no set matches.</dd>
 <dt>Capital cost per kW</dt><dd>Total capital cost ÷ net output in kW, after losses. It includes the pump and turbine, balance of plant (70% of the machine cost), any reservoir cost, indirect costs (12%) and contingency (10%).</dd>
-<dt>Values you can change</dt><dd>Defaults: pumping 6 h, discharge 6 h, reservoir cost ₹0/m³ without a wall and ₹900/m³ with one, charging cost ₹3/kWh, project life 40 years, 300 cycles per year.</dd>
+<dt>Values you can change</dt><dd>Defaults: pumping 6 h, discharge 6 h, reservoir cost ₹0/m³, charging cost ₹3/kWh, project life 40 years, 300 cycles per year.</dd>
 <dt>Fixed values</dt><dd>Discount rate 9.38%, fixed O&amp;M 4% of capital cost per year, variable O&amp;M ₹0.185/kWh, availability 95%. Machine costs and efficiencies are from the PSH Master Table.</dd></dl></div>
 
 </div></div>
@@ -1111,7 +1110,7 @@ function apply(){
   });
   resort();
   if (selPair && !cur.includes(selPair)) selPair = cur.find(p => p.key === selPair.key) || null;
-  $('kInd').textContent = !P.wall ? 'indicative' : rc > 0 ? 'rough wall cost' : 'excl. wall cost';
+  $('kInd').textContent = P.wall ? 'excl. wall cost' : 'indicative';
   $('kRes').textContent = fmt(nQuarries);
   $('kPairs').textContent = fmt(cur.length);
   $('kEnergy').textContent = cur.length ? fmtEK(tE) : '0';
@@ -1488,7 +1487,7 @@ document.querySelectorAll(TXT_IN).forEach(i => {
 });
 let t; const commit = () => { clearTimeout(t); apply(); advLabel(); };
 const deb = () => { clearTimeout(t); t = setTimeout(commit, 200); };
-['one','prio','stf','road'].forEach(id => $(id).addEventListener('change', commit));
+['one','prio','stf','road','wall'].forEach(id => $(id).addEventListener('change', commit));
 document.querySelectorAll(TXT_IN).forEach(i => {
   i.value = i.dataset.d;
   i.addEventListener('input', deb);
@@ -1497,15 +1496,6 @@ document.querySelectorAll(TXT_IN).forEach(i => {
 });
 
 const ICON_CH = '<svg class="ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>';
-// Reservoir cost suggested for a wall, in ₹ per m³ of usable volume, for each of the two reservoirs. From ₹12,000 per m² of wall face:
-// the middle value of all Kollam pairs is about ₹900 at every height from 1 to 5 m, because the water grows with the wall.
-const WALL_COST = [0, 900, 900, 900, 900, 900];
-const ownCost = () => Math.abs(num('rcost') - +$('rcost').dataset.d) > 1e-9;
-function wallCost(keepOwn){
-  const i = $('rcost'), own = keepOwn && ownCost();
-  i.dataset.d = WALL_COST[+$('wall').value]; if (!own) i.value = i.dataset.d;
-}
-$('wall').addEventListener('change', () => { wallCost(false); commit(); });
 function advLabel(){
   const open = !$('adv').hidden;
   const ins = [...document.querySelectorAll('#adv .p input')], n = ins.filter(i => Math.abs(num(i.id) - +i.dataset.d) > 1e-9).length;
@@ -1516,7 +1506,7 @@ function advLabel(){
 // Reset restores the default pairing (the LCOE assumptions keep their values)
 $('bReset').onclick = () => {
   document.querySelectorAll('#sPair ' + TXT_IN).forEach(i => i.value = i.dataset.d);
-  $('one').checked = true; $('prio').value = 'E'; $('stf').value = 'any'; $('road').value = 'none'; $('wall').value = '0'; wallCost(true); advLabel(); apply();
+  $('one').checked = true; $('prio').value = 'E'; $('stf').value = 'any'; $('road').value = 'none'; $('wall').value = '0'; advLabel(); apply();
 };
 document.querySelectorAll('#adv .p input').forEach(i => i.addEventListener('input', advLabel));
 $('unit').onchange = () => apply();
@@ -1559,7 +1549,7 @@ const TOUR = [
   {sel:'#mapwrap', pair:true, t:'A pair on the map', b:'<p>The arrow runs from the <b>upper</b> to the <b>lower</b> reservoir. Details and <b>capital cost per kW</b> are under the map.</p><p>Click another quarry or table row to change the pair.</p>', pad:0},
   {sel:'.leaflet-control-layers', layers:true, t:'Map layers', b:'<p>Change the background, turn <b>Elevation</b> off, or turn <b>Roads</b> on.</p>', pad:4},
   {sel:'#tableCol', t:'Ranked pairs', b:'<p>Click a <b>column header</b> to sort. <b>Link</b> copies this view and <b>CSV</b> downloads the list.</p>'},
-  {sel:'#bCharts', t:'Charts', b:'<p>Compare the pairs by <b>energy, LCOE and D/H</b>.</p><p>LCOE leaves out the pipe and grid connection, and the wall cost is rough. See the <b>User guide</b> for details.</p>', pad:4}
+  {sel:'#bCharts', t:'Charts', b:'<p>Compare the pairs by <b>energy, LCOE and D/H</b>.</p><p>LCOE leaves out the walls, pipe and grid connection. See the <b>User guide</b> for details.</p>', pad:4}
 ];
 let tourSelPair = false;
 function tourSync(st){   // select the top pair / open the layer list only while the step needs it
@@ -1648,13 +1638,12 @@ function writeHash(){
 }
 function readHash(){
   const h = new URLSearchParams(location.hash.slice(1));
-  if (h.has('wall') && [...$('wall').options].some(o => o.value === h.get('wall'))) $('wall').value = h.get('wall');
-  wallCost(false);   // before the inputs, so a cost in the link wins
   document.querySelectorAll(TXT_IN).forEach(i => { if (h.has(i.id)) i.value = h.get(i.id); });
   if (h.get('one') === '0') $('one').checked = false;
   if (h.has('prio') && [...$('prio').options].some(o => o.value === h.get('prio'))) $('prio').value = h.get('prio');
   if (h.has('st') && [...$('stf').options].some(o => o.value === h.get('st'))) $('stf').value = h.get('st');
   if (h.has('road') && [...$('road').options].some(o => o.value === h.get('road'))) $('road').value = h.get('road');
+  if (h.has('wall') && [...$('wall').options].some(o => o.value === h.get('wall'))) $('wall').value = h.get('wall');
   if (h.has('u') && UF[h.get('u')]) $('unit').value = h.get('u');
   const m = /^(\w+)([+-])$/.exec(h.get('sort') || '');
   if (m && m[1] in DEF_DIR){ sortField = m[1]; sortDir = m[2] === '-' ? -1 : 1; }
@@ -1679,11 +1668,11 @@ const INFO = {
   one:['Quarry use', 'One pair per quarry: all pairs that meet the values are ranked by the priority. Going down the list, a pair is kept only if neither quarry is already in a kept pair. Untick to allow a quarry in several pairs.'],
   prio:['Priority', 'When a quarry fits several pairs, which pair keeps it: the one with the highest energy, or the one with the lowest D/H.'],
   stf:['Status', 'Which quarries may be paired: all quarries, or only abandoned ones (including water-filled pits). Quarries with no recorded status are left out of "Abandoned only".'],
-  wall:['Wall height', 'A wall is built where the rim is lower than the wall top, so the pit holds more water. No part of it is higher than the chosen height. Choosing a height fills in a rough reservoir cost.'],
+  wall:['Wall height', 'A wall is built where the rim is lower than the wall top, so the pit holds more water. No part of it is higher than the chosen height. The wall cost is not in the LCOE.'],
   road:['Road constraint', 'Whether the straight line between the two reservoirs may cross a road. Major roads are national and state highways and major district roads. Minor roads are village, town and residential roads. Quarry tracks, private access roads and footpaths are ignored.'],
   pumph:['Pumping hours', 'Hours of pumping to fill the upper reservoir. Sets the pump motor power.'],
   dish:['Discharge hours', 'Hours of generation at full power, the same as storage hours. Sets the generating power and the Power totals (Power = Energy ÷ discharge hours).'],
-  rcost:['Reservoir cost', 'Construction cost per m³ of usable volume, for each of the two reservoirs, added to the capital cost before indirect costs and contingency. ₹0 = the existing quarries are used as they are. With a wall it starts at a rough ₹900.'],
+  rcost:['Reservoir cost', 'Construction cost per m³ of usable volume, added to the capital cost before indirect costs and contingency. ₹0 = the existing quarries are used as they are.'],
   chg:['Charging cost', 'Off-peak electricity tariff paid for pumping, in ₹ per kWh (default ₹3.00).'],
   yrs:['Project life', 'Economic operating lifetime in years (default 40).'],
   cyc:['Annual cycles', 'Charge–discharge cycles per year (default 300).'],
