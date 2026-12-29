@@ -4,7 +4,9 @@ Work out how much water each quarry can hold, without a wall and with a wall of 
 and write it into the district's quarries.geojson.
 
 Without a wall: the water level is the lowest level at which water runs out of the pit. The rim is searched up to 60 m
-outside the outline, because outlines are not exact.
+outside the outline, because outlines are not exact. A low gap in the rim that is only one 30 m square wide is ignored,
+because it can be an error in the elevation (GAP = 1; use 0 for the lowest estimate and 2 for the highest).
+The water without a wall is never more than the excavated volume (volume_m3).
 With a wall: the pit gets one reservoir at one level, placed where it holds the most water. The wall top is the level at
 which that part of the pit spills today + the wall height, so no part of the wall is higher than that height. The wall
 runs along the outline where the rim is lower than the wall top and, if part of the pit lies below the spill level,
@@ -33,15 +35,18 @@ from scipy import ndimage as nd
 from shapely.geometry import shape, Polygon
 from shapely.affinity import scale
 
-HEIGHTS = list(range(0, 6)); SEARCH = 60; STEP = 5.0; HALF = 15.0
+HEIGHTS = list(range(0, 6)); GAP = 1; SEARCH = 60; STEP = 5.0; HALF = 15.0
 MY = 110574.0
 
-def settle(z, dom):                      # lowest level at which water leaves, for every cell of dom
-    w = np.where(dom, 1e4, z)
+def settle(z, dom, gap=None):            # lowest level at which water leaves, for every cell of dom
+    k = (GAP if gap is None else gap) + 1  # water needs an opening k squares wide: follow k x k blocks instead of cells
+    b = nd.maximum_filter(z, k, origin=-1 if k == 2 else 0) if k > 1 else z
+    w = np.where(dom, 1e4, b)
     while True:
-        q = np.where(dom, np.maximum(z, nd.minimum_filter(w, 3)), z)
-        if np.array_equal(q, w): return w
+        q = np.where(dom, np.maximum(b, nd.minimum_filter(w, 3)), b)
+        if np.array_equal(q, w): break
         w = q
+    return w if k == 1 else np.where(dom, np.maximum(z, nd.minimum_filter(w, k)), z)
 
 def analyse(z, T, g, mx):
     """z: elevation, T: transform (degrees), g: outline, mx: metres per degree of longitude"""
@@ -88,7 +93,7 @@ def analyse(z, T, g, mx):
         for ax, side in ((0, T.a*mx), (1, abs(T.e)*MY)):
             for sh in (1, -1):
                 e = reg & pit & np.roll(low, sh, ax)
-                length += e.sum()*side; face += ((top - Z)[e]).sum()*side
+                length += e.sum()*side; face += np.clip(top - natural, 0, h)[e].sum()*side
         res.append((base + gain*cell, length, face, spill))
     return res, S, m.length
 
@@ -102,10 +107,14 @@ def test():                              # square pit in a tilted plane: worked 
     # 3 m wall: whole low side (10 cells) + on each of 2 sides the cells at 165 and 166 (164+3=167 is level)
     assert abs(r[3][1] - 14*c) < 4*STEP, (r[3][1], 14*c)
     # stepped pit: closed upper part (floor 150, spills at 170 over a ridge), lower part drains away at 140
-    Z = np.full((60, 60), 200.); Z[26:36, 26:32] = 150.; Z[26:36, 32] = 170.; Z[26:36, 33:36] = 140.; Z[30, 36:] = 130.
+    Z = np.full((60, 60), 200.); Z[26:36, 26:32] = 150.; Z[26:36, 32] = 170.; Z[26:36, 33:36] = 140.; Z[30:32, 36:] = 130.
     r, S, per = analyse(Z, T, g, mx)
     assert abs(r[0][0] - 60*20*c*c) < 1 and r[5][3] == 170
     assert abs(r[5][0] - (60*25 + 10*5)*c*c) < 1 and abs(r[5][1] - 10*c) < 4*STEP and abs(r[5][2] - 50*c) < 25*STEP, r[5]
+    # flat ground, 50 m deep, one square of the rim missing: the gap is ignored, so the pit fills to the ground
+    Z = np.full((60, 60), 200.); Z[26:36, 26:36] = 150.; Z[30, 36:] = 130.
+    assert abs(analyse(Z, T, g, mx)[0][0][0] - 100*50*c*c) < 1
+    Z[31, 36:] = 130.; assert analyse(Z, T, g, mx)[0][0][0] < 1           # two squares missing: it drains
     print('hand-worked pits: OK')
 
 def main():
@@ -124,8 +133,9 @@ def main():
         if b[0] < box[0] + .003 or b[1] < box[1] + .003 or b[2] > box[2] - .003 or b[3] > box[3] - .003:
             raise SystemExit(f"{p['quarry_uid']} is not fully inside the elevation file")
         res, _, _ = analyse(z, T, g, 111320 * math.cos(math.radians(g.centroid.y)))
+        over = max(res[0][0] - p['volume_m3'], 0) if p.get('volume_m3') is not None else 0   # natural hollow, not the pit
         for h, r in enumerate(res):
-            p[f"water_m3_{h}m"] = round(float(r[0])); total[h] += p[f"water_m3_{h}m"]
+            p[f"water_m3_{h}m"] = round(float(r[0] - over)); total[h] += p[f"water_m3_{h}m"]
             if h: p[f"wall_len_{h}m"] = round(float(r[1]))
     path.write_text(json.dumps(fc, ensure_ascii=False), encoding="utf-8")
     for h, v in enumerate(total): print("no wall:" if h == 0 else f"{h} m wall:", f"{v:,} m3")

@@ -163,16 +163,20 @@ Enable gzip for `.geojson` files to keep loading fast.
 
 `scripts/build_water_volumes.py` works out how much water each quarry can hold, from the same FABDEM elevation.
 
-- **No wall:** water rises until it runs out over the lowest point of the rim.
+- **No wall:** water rises until it runs out over the lowest part of the rim. A low gap only one 30 m square wide is ignored, because it can be an error in the elevation. The result is never more than the excavated volume.
 - **With a wall of 1 to 5 m:** the pit gets one reservoir, placed where it gains the most water. No part of the wall is higher than the chosen height. If part of the pit is too low, the wall crosses the pit to shut that part off.
 
-| Kollam, 121 quarries | No wall | 1 m | 2 m | 3 m | 4 m | 5 m |
+| Kollam, 121 quarries (million m³) | No wall | 1 m | 2 m | 3 m | 4 m | 5 m |
 |---|---|---|---|---|---|---|
-| Water (million m³) | 0.27 | 0.62 | 1.09 | 1.63 | 2.22 | 2.88 |
+| **Likely, used in the page** (gaps 1 square wide ignored) | **0.89** | **1.27** | **1.75** | **2.30** | **2.90** | **3.60** |
+| Low (no gap ignored) | 0.27 | 0.62 | 1.09 | 1.63 | 2.22 | 2.88 |
+| High (gaps 2 squares wide ignored) | 1.69 | 2.09 | 2.58 | 3.15 | 3.79 | 4.48 |
+
+To make the low or high figures, change `GAP` in the script to 0 or 2.
 
 **Limits**
 
-- These are rough: the elevation has one height per 30 m, so a narrow rim can be missed.
+- These are likely estimates, not measurements: the elevation has one height per 30 m. A narrow rim can be missed, and a real gap, such as a truck road into the pit, can be ignored.
 - Where a pit already has water, only the space above the water surface is counted.
 - Water is counted up to the top of the wall, with no safety margin.
 - The cost of the wall is not in the LCOE.
