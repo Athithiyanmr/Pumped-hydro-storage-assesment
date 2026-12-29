@@ -175,8 +175,14 @@ Enable gzip for `.geojson` files to keep loading fast.
 - These are rough: the elevation has one height per 30 m, so a narrow rim can be missed.
 - Where a pit already has water, only the space above the water surface is counted.
 - Water is counted up to the top of the wall, with no safety margin.
-- The cost of the wall is not in the LCOE.
+- The wall cost is a rough screening value, see below.
 - The head does not change with the wall: it stays the difference between the mid-depth levels.
+
+**Wall cost.** Choosing a wall height sets the **Reservoir cost** to ₹900 per m³ of usable volume, and no wall sets it to ₹0. You can type your own value. The cost is charged for both reservoirs of a pair.
+
+- It comes from ₹12,000 per m² of wall face, about the middle of a [published range](https://constructionestimatorindia.com/retaining-wall-design-and-estimation-cost/) for retaining walls. A wall that holds water can cost more.
+- It is the middle value of the Kollam pairs, rounded. It is about the same for 1 to 5 m, because the water grows with the wall. The total cost of a pair still rises with the height.
+- Single pairs differ a lot: from about ₹130 to ₹2,000 per m³. Check the walls of a shortlisted pair one by one.
 
 ## Adding a district
 
