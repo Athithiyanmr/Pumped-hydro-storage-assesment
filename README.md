@@ -85,7 +85,7 @@ Libraries are loaded from a public CDN: [Leaflet](https://leafletjs.com) (maps) 
 | `quarry_uid` | Quarry ID (must match `upper_uid` / `lower_uid`) |
 | `is_duplicate` | Features marked `yes` are ignored |
 | `operating_`, `village` | Status and village (optional) |
-| `volume_m3` | Calculated pit volume (m³), before the 80% usable share. Needed to make the pairs |
+| `volume_m3` | Excavated volume (m³), before the 80% usable share. Needed to make the pairs |
 | `elev_min` | Lowest elevation inside the outline (m). Needed to make the pairs |
 | `ref_mean` | Mean original ground level over the pit (m). Needed to make the pairs |
 
@@ -125,7 +125,7 @@ Enable gzip for `.geojson` files to keep loading fast.
 1. The elevation is FABDEM (30 m, trees and buildings removed).
 2. The ground in a 200 m ring around each pit, without water or other quarries, gives the original ground level.
 3. That level is filled into the pit from its edge, one 30 m pixel at a time, for 20 steps. Anything not reached gets the mean level of the ring, so no part of the pit is left out.
-4. Depth = original ground level − elevation (never below 0). Volume = sum of depth × pixel area.
+4. Depth = original ground level − elevation (never below 0). Volume = sum of depth × pixel area. Pixels along the pit edge are counted for the part inside the outline, as well as the pixels fully inside.
 
 **Flags in the CSV**
 
@@ -142,15 +142,16 @@ Enable gzip for `.geojson` files to keep loading fast.
 
 **Limits**
 
-- The volume from this script is the rock removed, not the water a pit can hold. A pit that is open on one side holds less.
+- The volume is the rock removed, not the water a pit can hold. A pit that is open on one side holds less.
 - Depth below standing water, and digging after the elevation survey, are missing.
 - For shortlisted pairs, use a drone survey and measured water depths.
 
-**Kollam volumes in use (since 29 December 2026).** The dashboard uses the first Kollam volumes again (total 1.04 million m³), not the output of `scripts/earth_engine/quarry_volume.js` (total 3.51 million m³). For most quarries over 4,000 m² the first volumes are lower than the script's. They are not measured water capacities.
+**Kollam volumes in use (since 29 December 2026).** The dashboard uses the output of `scripts/earth_engine/quarry_volume.js` (total 3.51 million m³). This is the rock dug out, not the water a pit can hold.
 
-- Both sets are in `docs/kollam-corrections/quarry_volume_old_new.csv`: `volume_m3_old` is in use, `volume_m3_new` is the script's output.
-- The lowest elevations (`elev_min`) and the original ground levels (`ref_mean`) are still the script's corrected values.
-- To use the script's volumes again, copy `volume_m3_new` into `volume_m3` in `data/kollam/quarries.geojson` and run `python3 scripts/build_pairs.py`.
+- The first Kollam volumes (total 1.04 million m³) were too low for most quarries over 4,000 m². They match a calculation that counts only the pixels along the pit edge and leaves out those fully inside.
+- The first volumes were used again for a short time on 29 December 2026 (commit `5575d3c`).
+- Both sets are in `docs/kollam-corrections/quarry_volume_old_new.csv`: `volume_m3_new` is in use, `volume_m3_old` is the first set.
+- The lowest elevations (`elev_min`) and the original ground levels (`ref_mean`) also come from the script. Their old and new values are in the same folder.
 
 ## Adding a district
 
@@ -190,7 +191,7 @@ All values are screening-level estimates.
 
 | Quantity | Definition |
 |---|---|
-| Usable volume | 80% of the calculated pit volume; for a pair, the smaller usable volume governs |
+| Usable volume | 80% of the excavated pit volume; for a pair, the smaller usable volume governs |
 | Head | Mid-depth level of the upper reservoir − mid-depth level of the lower one. Mid-depth level = (`elev_min` + `ref_mean`) ÷ 2 |
 | Energy storage | `E = ρ · g · H · V` (gross), with `H` in m and `V` in m³ |
 | Power | `P = E ÷ 6 h` (6-hour discharge) |
